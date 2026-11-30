@@ -26,6 +26,7 @@ class Term:
         fcntl.ioctl(self.fd, termios.TIOCSWINSZ,
                     struct.pack('HHHH', 30, 100, 0, 0))
         self.buf = b''
+        self.log = []
 
     def read(self, secs=0.6):
         # Wait up to 10s for the first output, then until idle for secs.
@@ -51,6 +52,7 @@ class Term:
         self.buf = b''
         os.write(self.fd, keys.encode())
         self.read(secs)
+        self.log.append((keys, self.buf))
         return self.buf.decode(errors='replace')
 
     def close(self):
@@ -74,6 +76,11 @@ class TuiTest(unittest.TestCase):
         self.t.read(1.0)
 
     def tearDown(self):
+        res = self._outcome.result
+        if any(t is self for t, _ in res.failures + res.errors):
+            for keys, out in self.t.log[-8:]:
+                print('--- sent %r\n%r' % (keys, out[-600:]),
+                      file=sys.stderr)
         self.t.close()
 
     def test_start_answer_undo(self):

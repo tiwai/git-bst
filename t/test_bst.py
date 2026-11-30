@@ -74,6 +74,9 @@ class T(unittest.TestCase):
     def setUp(self):
         self.r = Repo('regression')
 
+    def test_version(self):
+        self.assertRegex(self.r.bst('--version').stdout, r'^git-bst \d+\.\d+')
+
     def test_regression(self):
         r = self.r
         r.bst('start', r.c[20], r.c[1])

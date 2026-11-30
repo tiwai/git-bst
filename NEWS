@@ -1,0 +1,14 @@
+git-bst 0.1.0
+=============
+
+Initial release.
+
+* Wrapper over git bisect that keeps git's own state compatible.
+* Rollback: undo/redo and amend of any past answer, one checkout only.
+* Find-fix mode (--fix); answers are yes/no/skip in both modes.
+* Saved sessions, stacked sessions (push/pop), adoption of plain
+  git bisect sessions.
+* Per-step notes and files (e.g. kernel .config), captured at each
+  answer; add, edit, diff, restore.
+* run: automatic bisection with timeout and exit-status mapping.
+* Full-screen interface (curses) with a bare "git bst".

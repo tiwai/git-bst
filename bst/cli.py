@@ -5,7 +5,7 @@ import os
 import subprocess
 import sys
 
-from . import gitx
+from . import __version__, gitx
 from .core import SESS, STACK, Bst
 from .gitx import Error
 from .model import fmt_time, label_of
@@ -239,6 +239,8 @@ def start_opts(p):
 def build_parser():
     ap = argparse.ArgumentParser(
         prog='git bst', description='Enhanced front end for git bisect.')
+    ap.add_argument('--version', action='version',
+                    version='git-bst %s' % __version__)
     sub = ap.add_subparsers(dest='cmd', metavar='<command>')
 
     def add(name, func, help, **kw):

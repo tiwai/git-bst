@@ -1,0 +1,258 @@
+"""End-to-end tests: drive git-bst on synthetic repositories.
+
+Run: python3 -m unittest discover -s t
+"""
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+BST = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'git-bst')
+
+
+class Repo:
+    """Linear history c1..c20; the file `bug` marks "bug present"."""
+
+    def __init__(self, kind):
+        self.dir = tempfile.mkdtemp(prefix='bst-test-')
+        self.env = dict(os.environ, GIT_EDITOR='true', GIT_CONFIG_GLOBAL='/dev/null',
+                        GIT_CONFIG_SYSTEM='/dev/null',
+                        GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@e',
+                        GIT_COMMITTER_NAME='t', GIT_COMMITTER_EMAIL='t@e')
+        self.git('init', '-q', '-b', 'main')
+        self.c = {}
+        for i in range(1, 21):
+            bug = os.path.join(self.dir, 'bug')
+            if kind == 'regression' and i == 10:
+                open(bug, 'w').close()
+            if kind == 'fix':
+                if i == 1:
+                    open(bug, 'w').close()
+                if i == 15:
+                    os.unlink(bug)
+            with open(os.path.join(self.dir, 'f'), 'w') as f:
+                f.write('%d\n' % i)
+            self.git('add', '-A')
+            self.git('commit', '-q', '-m', 'c%d' % i)
+            self.c[i] = self.git('rev-parse', 'HEAD').strip()
+        self.culprit = self.c[10 if kind == 'regression' else 15]
+
+    def git(self, *a, check=True):
+        p = subprocess.run(('git',) + a, cwd=self.dir, env=self.env,
+                           capture_output=True, text=True)
+        if check and p.returncode:
+            raise AssertionError('git %s: %s' % (a, p.stderr))
+        return p.stdout
+
+    def bst(self, *a, check=True):
+        p = subprocess.run((sys.executable, BST) + a, cwd=self.dir,
+                           env=self.env, capture_output=True, text=True)
+        if check and p.returncode:
+            raise AssertionError('bst %s: %s%s' % (a, p.stdout, p.stderr))
+        return p
+
+    def has_bug(self):
+        return os.path.exists(os.path.join(self.dir, 'bug'))
+
+    def head(self):
+        return self.git('rev-parse', 'HEAD').strip()
+
+    def answer_until_done(self, **kw):
+        for _ in range(20):
+            p = self.bst('yes' if self.has_bug() else 'no', **kw)
+            if 'is the first' in p.stdout:
+                return p
+        raise AssertionError('no culprit found')
+
+    def reflog_len(self):
+        return len(self.git('reflog', 'show', 'HEAD').splitlines())
+
+
+class T(unittest.TestCase):
+    def setUp(self):
+        self.r = Repo('regression')
+
+    def test_regression(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        p = r.answer_until_done()
+        self.assertIn(r.culprit, p.stdout)
+
+    def test_fix_mode(self):
+        r = Repo('fix')
+        r.bst('start', '--fix', r.c[20], r.c[1])
+        self.assertIn('find-fix', r.bst('status').stdout)
+        p = r.answer_until_done()
+        self.assertIn(r.culprit, p.stdout)
+        self.assertIn('is the first fixed commit', p.stdout)
+
+    def test_undo_redo(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        h0 = r.head()
+        r.bst('yes' if r.has_bug() else 'no')
+        h1 = r.head()
+        r.bst('yes')                    # wrong answer on purpose
+        n = r.reflog_len()
+        r.bst('undo')
+        self.assertEqual(r.head(), h1)
+        self.assertEqual(r.reflog_len(), n + 1)     # exactly one checkout
+        r.bst('redo')
+        self.assertNotEqual(r.head(), h1)
+        r.bst('undo', '2')
+        self.assertEqual(r.head(), h0)
+        self.assertEqual(r.bst('undo', check=False).returncode, 1)
+        # same state as plain git: log replays
+        r.bst('redo', '2')
+        log = r.git('bisect', 'log')
+        self.assertEqual(log.count('git bisect'), 3)
+
+    def test_undo_matches_plain_git(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        r.bst('yes' if r.has_bug() else 'no')
+        refs = r.git('for-each-ref', 'refs/bisect')
+        log = r.git('bisect', 'log')
+        r.bst('yes' if r.has_bug() else 'no')
+        r.bst('undo')
+        self.assertEqual(r.git('for-each-ref', 'refs/bisect'), refs)
+        self.assertEqual(r.git('bisect', 'log'), log)
+
+    def test_new_answer_drops_redo(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        r.bst('yes' if r.has_bug() else 'no')
+        r.bst('yes' if r.has_bug() else 'no')
+        r.bst('undo')
+        r.bst('yes' if r.has_bug() else 'no')
+        self.assertEqual(r.bst('redo', check=False).returncode, 1)
+
+    def test_wrong_answer_amend(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        r.bst('no' if r.has_bug() else 'yes')       # wrong
+        for _ in range(3):
+            r.bst('yes' if r.has_bug() else 'no')
+        r.bst('amend', '1', 'yes' if r.has_bug() else 'no')
+        # correct facts only now: the final answer must be the culprit
+        for _ in range(6):
+            if r.bst('status').stdout.count('finished'):
+                break
+            r.bst('yes' if r.has_bug() else 'no')
+        self.assertIn(r.culprit, r.git('bisect', 'log'))
+
+    def test_notes_and_artifacts(self):
+        r = self.r
+        r.git('config', 'bst.artifact', '.config')
+        r.git('config', 'bst.capture.kver', 'echo built-$BST_X')
+        cfg = os.path.join(r.dir, '.config')
+        r.bst('start', '--desc', 'sound bug', r.c[20], r.c[1])
+        with open(cfg, 'w') as f:
+            f.write('CONFIG_A=y\n')
+        r.bst('yes' if r.has_bug() else 'no', '-m', 'first\nsecond line')
+        with open(cfg, 'w') as f:
+            f.write('CONFIG_A=n\n')
+        r.bst('yes' if r.has_bug() else 'no')
+        self.assertIn('first', r.bst('log').stdout)
+        self.assertIn('artifacts/.config', r.bst('show', '1').stdout)
+        self.assertEqual(r.bst('artifact', 'cat', '1', '.config').stdout,
+                         'CONFIG_A=y\n')
+        d = r.bst('artifact', 'diff', '1', '2').stdout
+        self.assertIn('-CONFIG_A=y', d)
+        self.assertIn('+CONFIG_A=n', d)
+        r.bst('artifact', 'restore', '1', '.config')
+        with open(cfg) as f:
+            self.assertEqual(f.read(), 'CONFIG_A=y\n')
+        # notes are comments in the bisect log; replay still works
+        log = r.git('bisect', 'log')
+        self.assertIn('# note: first', log)
+        with open(os.path.join(r.dir, 'saved.log'), 'w') as f:
+            f.write(log)
+        r.git('bisect', 'reset')
+        r.git('bisect', 'replay', 'saved.log')
+        # undo/redo keep the artifacts
+        r.bst('undo')
+        r.bst('redo')
+        self.assertIn('CONFIG_A=n', r.bst('artifact', 'cat', '2', '.config').stdout)
+        r.bst('note', '2', '-m', 'later note')
+        self.assertIn('later note', r.bst('show', '2').stdout)
+
+    def test_save_restore(self):
+        r = self.r
+        r.bst('start', '--desc', 'x', r.c[20], r.c[1])
+        r.bst('yes' if r.has_bug() else 'no', '-m', 'keepme')
+        r.bst('yes' if r.has_bug() else 'no')
+        head = r.head()
+        r.bst('save', 'one')
+        self.assertEqual(r.git('rev-parse', '--abbrev-ref', 'HEAD').strip(), 'main')
+        self.assertFalse(os.path.exists(os.path.join(r.dir, '.git', 'BISECT_LOG')))
+        r.git('gc', '-q', '--prune=now')
+        self.assertIn('one', r.bst('list').stdout)
+        r.bst('restore', 'one')
+        self.assertEqual(r.head(), head)
+        self.assertIn('keepme', r.bst('log').stdout)
+        r.answer_until_done()
+
+    def test_stack(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        r.bst('yes' if r.has_bug() else 'no')
+        head = r.head()
+        r.bst('push', '--desc', 'nested', r.c[12], r.c[3])
+        self.assertIn('nested', r.bst('status').stdout)
+        r.answer_until_done()
+        r.bst('pop')
+        self.assertEqual(r.head(), head)
+        self.assertEqual(r.bst('log').stdout.count('\n'), 2)
+        r.bst('reset')
+        self.assertEqual(r.git('rev-parse', '--abbrev-ref', 'HEAD').strip(), 'main')
+
+    def test_run(self):
+        r = self.r
+        with open(os.path.join(r.dir, '..', 'bst-t.sh'), 'w') as f:
+            f.write('#!/bin/sh\ntest ! -e bug\n')
+        script = os.path.abspath(os.path.join(r.dir, '..', 'bst-t.sh'))
+        os.chmod(script, 0o755)
+        r.bst('start', r.c[20], r.c[1])
+        p = r.bst('run', '--', script)
+        self.assertIn(r.culprit, r.git('bisect', 'log'))
+        self.assertIn('run.log', r.bst('show', '1').stdout)
+        os.unlink(script)
+
+    def test_run_fix(self):
+        r = Repo('fix')
+        script = os.path.abspath(os.path.join(r.dir, '..', 'bst-t2.sh'))
+        with open(script, 'w') as f:
+            f.write('#!/bin/sh\ntest ! -e bug\n')     # same script: passes = fixed
+        os.chmod(script, 0o755)
+        r.bst('start', '--fix', r.c[20], r.c[1])
+        r.bst('run', '--', script)
+        self.assertIn(r.culprit, r.git('bisect', 'log'))
+        os.unlink(script)
+
+    def test_adopt_plain_git(self):
+        r = self.r
+        r.git('bisect', 'start', r.c[20], r.c[1])
+        r.git('bisect', 'bad' if r.has_bug() else 'good')
+        self.assertIn('1 answered', r.bst('status').stdout)
+        r.bst('yes' if r.has_bug() else 'no', '-m', 'mixed')
+        r.git('bisect', 'bad' if r.has_bug() else 'good')
+        r.bst('undo')
+        log = r.bst('log').stdout
+        self.assertIn('mixed', log)
+        self.assertIn('x  3', log)              # the plain-git answer is undone
+        r.git('bisect', 'reset')
+        self.assertIn('No bisect', r.bst('status').stdout)
+
+    def test_skip_and_terms(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        r.bst('skip')
+        r.bst('good' if not r.has_bug() else 'bad')
+        r.bst('undo', '2')
+        self.assertEqual(r.bst('log').stdout.count('\n'), 3)
+
+
+if __name__ == '__main__':
+    unittest.main()

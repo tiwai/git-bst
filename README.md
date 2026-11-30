@@ -1,0 +1,71 @@
+# git-bst
+
+A front end for `git bisect` adding rollback, saved/stacked sessions,
+find-fix mode and per-step notes/artifacts (e.g. kernel `.config`).
+It drives plain `git bisect`; the on-disk state stays compatible, so
+`git bisect`, `gitk` and friends keep working on the same session.
+
+Python 3 standard library only.  Put `git-bst` and `bst/` together in
+`$PATH` (or `git --exec-path`) and run `git bst <command>`.
+
+## Quick tour
+
+    git bst start [--fix] [--desc TEXT] [--run CMD] <new> [<old>...] [-- paths]
+    git bst yes | no | skip [-m NOTE]    # "does the bug reproduce?"
+    git bst undo [N] / redo [N]          # roll back, one checkout only
+    git bst amend STEP yes|no|skip       # fix a wrong past answer
+    git bst log | status | show [STEP]
+    git bst note [STEP] [-m TEXT]
+    git bst save [NAME] [--keep] / restore NAME / list / drop NAME
+    git bst push [start args] / pop      # nested bisection
+    git bst run [--timeout S] -- CMD...  # automatic
+    git bst artifact list | diff A B [PATH] | cat N PATH | restore N PATH
+    git bst set mode|desc|run|artifact VALUE
+    git bst reset
+
+`<new>` is the first revision of the pair: the bad one when finding a
+regression, the fixed one with `--fix`.  The answer words `good`, `bad`,
+`old`, `new`, `fixed`, `broken` work too.
+
+Sessions started with plain `git bisect` are adopted automatically.
+
+### Find-fix mode
+
+`--fix` uses the terms `broken` (old) and `fixed` (new).  `yes` always
+means "the bug is still there", so no good/bad inversion is needed.
+
+### `run`
+
+The test passes (exit 0) when the bug is absent: 0 = no, 125 = skip,
+126/127 and >= 128 abort, anything else = yes.  Same in both modes.
+A timeout counts as skip.  `BST_STEP` and `BST_REV` are exported.
+
+### Notes and artifacts
+
+    git config --add bst.artifact .config        # files/globs to save
+    git config bst.capture.kver 'make -s kernelrelease'   # command output
+
+They are captured when a step is answered.  Notes (`-m`) are also written
+to `BISECT_LOG` as `# note:` comments, which `git bisect replay` ignores.
+
+## How it works
+
+* Answers live in git's own `BISECT_LOG` and `refs/bisect/*`.  Undo,
+  redo and amend rewrite those and run one `git bisect next`.
+* The journal is a commit chain at `refs/worktree/bst/journal`
+  (`.../redo` holds undone steps).  Each step commit has `step.json`,
+  `log`, optional `note`, and `artifacts/<path>` blobs; tested revisions
+  are extra parents, so they survive `git gc`.
+* `save` stores the journal tip at `refs/bst/sessions/<name>`; the stack
+  uses `refs/bst/stack/<n>`.  Both are shared between worktrees.
+
+## Limitations
+
+* `restore` makes the *current* branch/HEAD the point `reset` returns to.
+* A session with no answers beyond the start revisions does not protect
+  those revisions from `gc` once saved.
+* Run `git bst` for a status summary; the TUI is not implemented yet.
+
+## Tests
+
+    python3 -m unittest discover -s t

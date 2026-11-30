@@ -1,3 +1,11 @@
+git-bst 0.1.2
+=============
+
+* TUI: open the result pager with newer git, which quotes the term in
+  "is the first 'bad' commit".
+* Close the cat-file pipe (ResourceWarning).
+* Packaging: python3-curses is required for the TUI.
+
 git-bst 0.1.1
 =============
 

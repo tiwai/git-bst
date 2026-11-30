@@ -58,7 +58,8 @@ library only) that offers every operation; `?` lists the keys.
 * Running session: the step list with the selected step's details below.
   `y`/`n`/`s` answer (`Y`/`N`/`S` ask for a note first), `u`/`r` undo and
   redo, `e` amends the selected step, `m` edits its note, `a` adds, edits,
-  views, diffs, restores or removes its saved files, `A` runs a test
+  views, diffs, restores or removes its saved files (adding opens a
+  file browser), `A` runs a test
   command, `v` lists the commits still in range, `S` saves, `L` picks a session, `P`/`p` push and
   pop, `x` resets, `q` quits (the session stays as it is).
 

@@ -180,6 +180,65 @@ class Tui:
             elif k in (curses.KEY_UP, 'k'):
                 i = max(i - 1, 0)
 
+    def browse(self, start):
+        """Pick a file; returns its path or None.  Up/Down/Enter, Left or
+        Backspace = parent, '.' toggles hidden files, '/' types a path."""
+        d = os.path.abspath(start)
+        hidden = False
+        i = 0
+        while True:
+            try:
+                names = os.listdir(d)
+            except OSError as e:
+                self.say(str(e), 1)
+                d, names = os.path.dirname(d), []
+                continue
+            if not hidden:
+                names = [n for n in names if not n.startswith('.')]
+            ents = ['..'] + sorted(
+                names, key=lambda n: (not os.path.isdir(os.path.join(d, n)),
+                                      n.lower()))
+            i = max(0, min(i, len(ents) - 1))
+            h, w = self.scr.getmaxyx()
+            page = h - 2
+            top = max(0, i - page + 1)
+            self.scr.erase()
+            self.put(0, 0, ' %s ' % d, curses.A_REVERSE)
+            self.scr.chgat(0, 0, w, curses.A_REVERSE)
+            for r, n in enumerate(ents[top:top + page]):
+                isd = os.path.isdir(os.path.join(d, n))
+                self.put(1 + r, 1, n + ('/' if isd and n != '..' else ''),
+                         (curses.A_REVERSE if top + r == i else 0) |
+                         (curses.color_pair(4) if isd else 0))
+            self.put(h - 1, 0, ' Enter: open/choose  Left: parent  .: hidden'
+                     '  /: type path  Esc: cancel ', curses.A_DIM)
+            self.scr.refresh()
+            k = self.key()
+            if k in ('q', '\x1b'):
+                return None
+            if k in (curses.KEY_DOWN, 'j'):
+                i += 1
+            elif k in (curses.KEY_UP, 'k'):
+                i -= 1
+            elif k == curses.KEY_NPAGE:
+                i += page
+            elif k == curses.KEY_PPAGE:
+                i -= page
+            elif k == '.':
+                hidden = not hidden
+            elif k == '/':
+                t = self.prompt('Path: ', d + os.sep)
+                if t:
+                    return os.path.expanduser(t)
+            elif k in (curses.KEY_LEFT, curses.KEY_BACKSPACE, '\x7f', 'h'):
+                d, i = os.path.dirname(d), 0
+            elif k in ('\n', '\r', curses.KEY_ENTER, curses.KEY_RIGHT, 'l'):
+                full = os.path.normpath(os.path.join(d, ents[i]))
+                if os.path.isdir(full):
+                    d, i = full, 0
+                elif k not in (curses.KEY_RIGHT, 'l'):
+                    return full
+
     def suspended(self, fn):
         """Run fn on the plain terminal (editor, test command)."""
         curses.def_prog_mode()
@@ -371,7 +430,7 @@ class Tui:
         if i is None:
             return
         if i == 0:
-            path = self.prompt('File to add: ')
+            path = self.browse(self.b.top)
             if path:
                 self.do(lambda: print('added', self.b.add_artifact(n, path)))
             return

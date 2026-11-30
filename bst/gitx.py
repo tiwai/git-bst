@@ -164,6 +164,7 @@ class Cat:
     def close(self):
         self.p.stdin.close()
         self.p.wait()
+        self.p.stdout.close()
 
 
 def edit_text(text, suffix='.txt'):

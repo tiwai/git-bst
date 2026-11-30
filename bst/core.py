@@ -81,6 +81,9 @@ class Bst:
         gitx.update_refs({JOURNAL_REF: None, REDO_REF: None})
 
     # -- journal <-> BISECT_LOG ------------------------------------------
+    def ancestors_ok(self):
+        return os.path.exists(self.path('BISECT_ANCESTORS_OK'))
+
     def live_files(self):
         return {n: self.read(n) for n in FILES if self.read(n) is not None}
 
@@ -95,6 +98,10 @@ class Bst:
         meta.update(extra or {})
         for s in steps:
             s.info.update(ts=now(), src='git')
+        if steps:
+            steps[-1].info['aok'] = self.ancestors_ok()
+        else:
+            meta['aok'] = self.ancestors_ok()
         j = Journal(meta, pre, steps)
         j.dirty = True
         return j
@@ -119,6 +126,8 @@ class Bst:
             if p != len(cur) or len(steps) != len(cur):
                 for s in steps[p:]:
                     s.info.update(ts=now(), src='git')
+                if steps[p:]:
+                    steps[-1].info['aok'] = self.ancestors_ok()
                 j.steps = cur[:p] + steps[p:]
                 j.applied = len(j.steps)
                 j.dirty = True
@@ -142,6 +151,27 @@ class Bst:
         with open(self.path('BISECT_LOG'), 'w') as f:
             f.write(''.join(l + '\n' for l in lines + tail))
 
+    def set_ancestors_ok(self, j):
+        """Git checks only once that the good revs are ancestors of the bad
+        one (and caches that in BISECT_ANCESTORS_OK); repeating the check
+        later can ask for a merge base that the original run never needed.
+        Recreate the state of the last applied step.  Unknown: keep as is.
+        """
+        want = None
+        for s in reversed(j.steps[:j.applied]):
+            if s.info.get('aok') is not None:
+                want = s.info['aok']
+                break
+        else:
+            want = j.meta.get('aok')
+        if want is None:
+            return
+        path = self.path('BISECT_ANCESTORS_OK')
+        if want and not os.path.exists(path):
+            open(path, 'w').close()
+        elif not want and os.path.exists(path):
+            os.unlink(path)
+
     def apply_state(self, j):
         """Make refs/bisect and BISECT_LOG match the applied steps."""
         new, old = j.meta['terms']
@@ -153,10 +183,7 @@ class Bst:
         upd.update(want)
         upd['BISECT_EXPECTED_REV'] = None
         gitx.update_refs(upd)
-        try:
-            os.unlink(self.path('BISECT_ANCESTORS_OK'))
-        except FileNotFoundError:
-            pass
+        self.set_ancestors_ok(j)
         gitx.passthru('bisect', 'next')
 
     # -- artifacts --------------------------------------------------------
@@ -227,7 +254,8 @@ class Bst:
             raise Error('answer not recorded (git bisect exit %d)' % rc)
         s = j.steps[-1]
         s.files.update(got)
-        s.info.update(ts=now(), src='bst', **(info or {}))
+        s.info.update(ts=now(), src='bst', aok=self.ancestors_ok(),
+                      **(info or {}))
         if note:
             s.note = note
         s.commit = None

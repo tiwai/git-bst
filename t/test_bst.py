@@ -198,6 +198,38 @@ class T(unittest.TestCase):
         with open(cfg) as f:
             self.assertEqual(f.read(), 'B')
 
+    def test_undo_keeps_ancestors_check(self):
+        # A bad answer on a side branch makes the good rev a non-ancestor of
+        # the new bad one; git only checked this once, at the start.
+        r = Repo('none')
+        r.git('checkout', '-q', '-b', 'side', r.c[3])
+        for n in ('s1', 's2'):
+            with open(os.path.join(r.dir, 'bug'), 'w') as f:
+                f.write(n)
+            r.git('add', '-A')
+            r.git('commit', '-qm', n)
+        r.git('checkout', '-q', 'main')
+        r.git('merge', '-q', '--no-ff', '-m', 'merge', 'side')
+        r.bst('start', 'HEAD', r.c[5])
+        n = 0
+        while True:
+            p = r.bst('yes' if r.has_bug() else 'no')
+            n += 1
+            if 'is the first' in p.stdout:
+                break
+        rev = r.git('bisect', 'log').split('git bisect ')[-1].split()[1]
+        p = r.bst('undo')
+        self.assertNotIn('merge base', p.stdout)
+        self.assertEqual(r.head(), rev)         # the commit tested at that step
+        r.bst('redo')
+        r.bst('undo')
+        head = r.head()
+        r.bst('save')
+        self.assertNotIn('merge base', r.bst('restore', 's1').stdout)
+        self.assertEqual(r.head(), head)
+        for _ in range(n - 1):
+            self.assertNotIn('merge base', r.bst('undo').stdout)
+
     def test_save_restore(self):
         r = self.r
         r.bst('start', '--desc', 'x', r.c[20], r.c[1])

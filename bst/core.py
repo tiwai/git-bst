@@ -1,0 +1,424 @@
+"""Session engine: keeps git's BISECT_* state and the journal in sync."""
+import glob
+import os
+import signal
+import subprocess
+import sys
+import threading
+from collections import deque
+
+from . import gitx
+from .gitx import Error
+from .model import (INIT_RE, JOURNAL_REF, REDO_REF, Journal, label_of,
+                    load_journal, now, parse_log)
+
+FILES = ('BISECT_START', 'BISECT_TERMS', 'BISECT_NAMES',
+         'BISECT_FIRST_PARENT', 'BISECT_RESET_WHEN_FOUND')
+SESS = 'refs/bst/sessions/'
+STACK = 'refs/bst/stack/'
+
+
+def ref_name(term, rev, new, old):
+    """The refs/bisect ref git uses for an answer."""
+    if term == new:
+        return 'refs/bisect/' + new
+    return 'refs/bisect/%s-%s' % (term, rev)
+
+
+def role_for(word, mode, new, old):
+    w = word.lower()
+    if w in ('yes', 'y'):
+        return 'old' if mode == 'fix' else 'new'
+    if w in ('no', 'n'):
+        return 'new' if mode == 'fix' else 'old'
+    if w == 'skip':
+        return 'skip'
+    if word == new:
+        return 'new'
+    if word == old:
+        return 'old'
+    raise Error("unknown answer '%s' (use yes, no, skip, '%s' or '%s')"
+                % (word, new, old))
+
+
+class Bst:
+    def __init__(self):
+        self.gd = gitx.gitdir()
+        self.top = gitx.toplevel()
+
+    # -- live git state -------------------------------------------------
+    def path(self, name):
+        return os.path.join(self.gd, name)
+
+    def read(self, name):
+        try:
+            with open(self.path(name)) as f:
+                return f.read()
+        except FileNotFoundError:
+            return None
+
+    def running(self):
+        return bool((self.read('BISECT_START') or '').strip())
+
+    def terms(self):
+        t = (self.read('BISECT_TERMS') or '').split()
+        return (t[0], t[1]) if len(t) >= 2 else ('bad', 'good')
+
+    def finished(self):
+        return any(l.startswith('# first ')
+                   for l in (self.read('BISECT_LOG') or '').splitlines())
+
+    def current_rev(self):
+        return gitx.ref_value('BISECT_HEAD') or gitx.ref_value('HEAD')
+
+    def start_point(self):
+        b = gitx.run('symbolic-ref', '-q', '--short', 'HEAD',
+                     check=False).stdout.strip()
+        return b or gitx.rev_parse('HEAD')
+
+    def drop_journal(self):
+        gitx.update_refs({JOURNAL_REF: None, REDO_REF: None})
+
+    # -- journal <-> BISECT_LOG ------------------------------------------
+    def adopt(self, pre, steps, extra=None):
+        new, old = self.terms()
+        files = {n: self.read(n) for n in FILES if self.read(n) is not None}
+        meta = {'mode': 'fix' if (new, old) == ('fixed', 'broken')
+                else 'regression',
+                'desc': '', 'run': '', 'artifacts': [], 'terms': [new, old],
+                'files': files, 'created': now(),
+                'no_checkout': bool(gitx.ref_value('BISECT_HEAD'))}
+        meta.update(extra or {})
+        for s in steps:
+            s.info.update(ts=now(), src='git')
+        j = Journal(meta, pre, steps)
+        j.dirty = True
+        return j
+
+    def sync(self, write=True, extra=None):
+        """Bring the journal in line with BISECT_LOG; None if no session."""
+        if not self.running():
+            if gitx.ref_value(JOURNAL_REF):
+                self.drop_journal()
+            return None
+        new, old = self.terms()
+        pre, steps, _ = parse_log(self.read('BISECT_LOG') or '', new, old)
+        j = load_journal()
+        if j is None or j.pre != pre:
+            j = self.adopt(pre, steps, extra)
+        else:
+            cur = j.steps[:j.applied]
+            p = 0
+            while (p < min(len(cur), len(steps)) and
+                   cur[p].cmd[-1] == steps[p].cmd[-1]):
+                p += 1
+            if p != len(cur) or len(steps) != len(cur):
+                for s in steps[p:]:
+                    s.info.update(ts=now(), src='git')
+                j.steps = cur[:p] + steps[p:]
+                j.applied = len(j.steps)
+                j.dirty = True
+        if write and j.dirty:
+            j.write(self.gd)
+        return j
+
+    def need(self, write=True):
+        j = self.sync(write)
+        if not j:
+            raise Error('no bisect session in progress (try: git bst start)')
+        return j
+
+    def write_log(self, j, tail=None):
+        if tail is None:
+            tail = parse_log(self.read('BISECT_LOG') or '',
+                             *j.meta['terms'])[2]
+        lines = list(j.pre)
+        for s in j.steps[:j.applied]:
+            lines += s.log_lines()
+        with open(self.path('BISECT_LOG'), 'w') as f:
+            f.write(''.join(l + '\n' for l in lines + tail))
+
+    def apply_state(self, j):
+        """Make refs/bisect and BISECT_LOG match the applied steps."""
+        new, old = j.meta['terms']
+        self.write_log(j, tail=[])
+        seen = [m.groups() for m in map(INIT_RE.match, j.pre) if m]
+        seen += [(s.term, s.rev) for s in j.steps[:j.applied]]
+        want = {ref_name(t, r, new, old): r for t, r in seen}
+        upd = {r: None for r in gitx.refs('refs/bisect/') if r not in want}
+        upd.update(want)
+        upd['BISECT_EXPECTED_REV'] = None
+        gitx.update_refs(upd)
+        try:
+            os.unlink(self.path('BISECT_ANCESTORS_OK'))
+        except FileNotFoundError:
+            pass
+        gitx.passthru('bisect', 'next')
+
+    # -- artifacts --------------------------------------------------------
+    def tree_path(self, path):
+        rel = os.path.relpath(path, self.top)
+        if rel.startswith('..'):
+            return 'artifacts/_abs/' + os.path.abspath(path).lstrip('/')
+        return 'artifacts/' + rel
+
+    def real_path(self, tpath):
+        rel = tpath[len('artifacts/'):]
+        if rel.startswith('_abs/'):
+            return '/' + rel[5:]
+        return os.path.join(self.top, rel)
+
+    def capture(self, j):
+        files = {}
+        pats = gitx.config_all('bst.artifact') + j.meta.get('artifacts', [])
+        for pat in pats:
+            full = pat if os.path.isabs(pat) else os.path.join(self.top, pat)
+            for path in sorted(glob.glob(full, recursive=True)):
+                if os.path.isfile(path):
+                    files[self.tree_path(path)] = gitx.hash_file(path)
+        for key, cmd in gitx.config_regexp(r'^bst\.capture\.'):
+            p = subprocess.run(cmd, shell=True, cwd=self.top,
+                               capture_output=True)
+            files['artifacts/captures/' + key.split('.', 2)[2]] = \
+                gitx.hash_data(p.stdout)
+        return files
+
+    # -- operations -------------------------------------------------------
+    def start(self, mode='regression', revs=(), paths=(), desc='', run='',
+              artifacts=(), first_parent=False, no_checkout=False,
+              reset_when_found=None):
+        if self.running():
+            raise Error('a bisect session is in progress '
+                        '(see: git bst save / push)')
+        args = ['bisect', 'start']
+        if mode == 'fix':
+            args += ['--term-old=broken', '--term-new=fixed']
+        if first_parent:
+            args.append('--first-parent')
+        if no_checkout:
+            args.append('--no-checkout')
+        if reset_when_found is not None:
+            args.append('--reset-when-found' +
+                        ('=' + reset_when_found if reset_when_found else ''))
+        args += list(revs)
+        if paths:
+            args += ['--'] + list(paths)
+        rc = gitx.passthru(*args)
+        if rc and not self.running():
+            raise Error('git bisect start failed')
+        self.sync(extra={'mode': mode, 'desc': desc, 'run': run,
+                         'artifacts': list(artifacts)})
+
+    def answer(self, word, rev=None, note=None, files=None, info=None):
+        j = self.need()
+        new, old = j.meta['terms']
+        role = role_for(word, j.meta['mode'], new, old)
+        term = {'new': new, 'old': old, 'skip': 'skip'}[role]
+        got = self.capture(j)
+        got.update(files or {})
+        before = j.applied
+        rc = gitx.passthru('bisect', term, *([rev] if rev else []))
+        j = self.sync(write=False)
+        if not j or j.applied <= before:
+            raise Error('answer not recorded (git bisect exit %d)' % rc)
+        s = j.steps[-1]
+        s.files.update(got)
+        s.info.update(ts=now(), src='bst', **(info or {}))
+        if note:
+            s.note = note
+        s.commit = None
+        j.write(self.gd)
+        self.write_log(j)
+        print('bst: step %d: %s %s%s%s' % (
+            j.applied, label_of(j.meta['mode'], s.role), s.rev[:12],
+            ', note' if s.note else '',
+            ', %d artifacts' % sum(k.startswith('artifacts/') for k in s.files)
+            if any(k.startswith('artifacts/') for k in s.files) else ''))
+
+    def goto(self, n):
+        j = self.need()
+        if not 0 <= n <= len(j.steps):
+            raise Error('no such state: %d answered steps (have %d)'
+                        % (n, len(j.steps)))
+        j.applied = n
+        j.write(self.gd)
+        self.apply_state(j)
+
+    def undo(self, count=1):
+        j = self.need()
+        if count > j.applied:
+            raise Error('only %d steps to undo' % j.applied)
+        self.goto(j.applied - count)
+
+    def redo(self, count=1):
+        j = self.need()
+        if j.applied + count > len(j.steps):
+            raise Error('only %d steps to redo' % (len(j.steps) - j.applied))
+        self.goto(j.applied + count)
+
+    def amend(self, n, word):
+        j = self.need()
+        if not 1 <= n <= j.applied:
+            raise Error('no such step: %d' % n)
+        new, old = j.meta['terms']
+        s = j.steps[n - 1]
+        s.role = role_for(word, j.meta['mode'], new, old)
+        s.term = {'new': new, 'old': old, 'skip': 'skip'}[s.role]
+        subj = gitx.subjects([s.rev]).get(s.rev, '')
+        s.cmd = ['# %s: [%s] %s' % (s.term, s.rev, subj),
+                 'git bisect %s %s' % (s.term, s.rev)]
+        s.commit = None
+        j.write(self.gd)
+        self.apply_state(j)
+
+    def set_note(self, n, text):
+        j = self.need()
+        if not 1 <= n <= j.applied:
+            raise Error('no such step: %d' % n)
+        j.steps[n - 1].note = text
+        j.steps[n - 1].commit = None
+        j.write(self.gd)
+        self.write_log(j)
+
+    def recapture(self, n):
+        j = self.need()
+        if not 1 <= n <= j.applied:
+            raise Error('no such step: %d' % n)
+        j.steps[n - 1].files.update(self.capture(j))
+        j.steps[n - 1].commit = None
+        j.write(self.gd)
+
+    def set_meta(self, key, value):
+        j = self.need()
+        if key == 'mode' and value not in ('regression', 'fix'):
+            raise Error('mode must be regression or fix')
+        if key == 'artifact':
+            j.set_meta(artifacts=j.meta.get('artifacts', []) + [value])
+        elif key in ('mode', 'desc', 'run'):
+            j.set_meta(**{key: value})
+        else:
+            raise Error('unknown setting: %s' % key)
+        j.write(self.gd)
+
+    def reset(self, args=()):
+        rc = gitx.passthru('bisect', 'reset', *args)
+        if rc:
+            raise Error('git bisect reset failed')
+        self.drop_journal()
+
+    # -- sessions -------------------------------------------------------
+    def auto_name(self, prefix):
+        names = [r[len(prefix):] for r in gitx.refs(prefix)]
+        if prefix == STACK:
+            return '%03d' % (max([int(n) for n in names if n.isdigit()] or [0]) + 1)
+        i = 1
+        while 's%d' % i in names:
+            i += 1
+        return 's%d' % i
+
+    def save(self, name=None, keep=False, force=False, prefix=SESS):
+        j = self.need()
+        name = name or self.auto_name(prefix)
+        ref = prefix + name
+        if gitx.ref_value(ref) and not force:
+            raise Error("'%s' exists (use --force)" % name)
+        gitx.update_refs({ref: j.tip()})
+        print("bst: saved %d steps as '%s'" % (j.applied, name))
+        if not keep:
+            self.reset()
+        return name
+
+    def restore(self, name, drop=False, prefix=SESS):
+        if self.running():
+            raise Error('a bisect session is in progress '
+                        '(save or reset it first)')
+        ref = prefix + name
+        tip = gitx.ref_value(ref)
+        if not tip:
+            raise Error("no saved session '%s'" % name)
+        j = load_journal(tip)
+        files = dict(j.meta['files'])
+        files['BISECT_START'] = self.start_point() + '\n'
+        for n, c in files.items():
+            with open(self.path(n), 'w') as f:
+                f.write(c)
+        if j.meta.get('no_checkout'):
+            gitx.run('update-ref', 'BISECT_HEAD', 'HEAD')
+        j.write(self.gd)
+        self.apply_state(j)
+        if drop:
+            gitx.update_refs({ref: None})
+
+    def sessions(self, prefix):
+        res = []
+        for ref, tip in sorted(gitx.refs(prefix).items()):
+            j = load_journal(tip)
+            res.append((ref[len(prefix):], j))
+        return res
+
+    def push(self, **startargs):
+        if not self.running():
+            raise Error('no bisect session to push')
+        self.save(prefix=STACK)
+        if startargs.get('revs') or startargs.get('paths'):
+            self.start(**startargs)
+
+    def pop(self, force=False):
+        stack = sorted(gitx.refs(STACK))
+        if not stack:
+            raise Error('the stack is empty')
+        if self.running():
+            j = self.sync()
+            if j.applied and not self.finished() and not force:
+                raise Error('the current session is unfinished (use --force)')
+            self.reset()
+        name = stack[-1][len(STACK):]
+        self.restore(name, drop=True, prefix=STACK)
+
+    # -- automatic run ----------------------------------------------------
+    def run_test(self, cmd, timeout=None):
+        """Run `cmd` per step: exit 0 = bug absent, 125 = skip, other = bug."""
+        while True:
+            j = self.need()
+            if self.finished():
+                return
+            if any(l.startswith('# possible first ') for l in
+                   (self.read('BISECT_LOG') or '').splitlines()):
+                print('bst: only skipped commits are left; stopping')
+                return
+            env = dict(os.environ, BST_STEP=str(j.applied + 1),
+                       BST_REV=self.current_rev() or '')
+            sh = isinstance(cmd, str)
+            sys.stdout.flush()
+            p = subprocess.Popen(cmd, shell=sh, cwd=self.top, env=env,
+                                 stdout=subprocess.PIPE,
+                                 stderr=subprocess.STDOUT, text=True,
+                                 errors='replace', start_new_session=True)
+            timed_out = []
+
+            def kill():
+                timed_out.append(1)
+                os.killpg(p.pid, signal.SIGKILL)
+            timer = threading.Timer(timeout, kill) if timeout else None
+            if timer:
+                timer.start()
+            tail = deque(maxlen=50)
+            for line in p.stdout:
+                sys.stdout.write(line)
+                tail.append(line)
+            rc = p.wait()
+            if timer:
+                timer.cancel()
+            if timed_out:
+                word, note = 'skip', 'run: timed out'
+            elif rc == 0:
+                word, note = 'no', ''
+            elif rc == 125:
+                word, note = 'skip', ''
+            elif rc >= 126:
+                raise Error('test exited with %d, aborting' % rc)
+            else:
+                word, note = 'yes', ''
+            log = gitx.hash_data(''.join(tail).encode())
+            self.answer(word, note=note, files={'run.log': log},
+                        info={'exit': rc})

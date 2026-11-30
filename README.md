@@ -65,6 +65,55 @@ A timeout counts as skip.  `BST_STEP` and `BST_REV` are exported.
 They are captured when a step is answered.  Notes (`-m`) are also written
 to `BISECT_LOG` as `# note:` comments, which `git bisect replay` ignores.
 
+## Examples
+
+Find a regression by hand, keeping the kernel config of every build:
+
+    git config --add bst.artifact .config
+    git bst start --desc "no HDMI audio" v6.8 v6.6    # <bad> <good>
+    # build, boot, test, then:
+    git bst yes -m "no sound card listed"             # bug reproduces
+    git bst no  -m "works, HDMI codec present"
+    git bst artifact diff 1 2 .config                 # what differed?
+    git bst log
+
+Made a wrong answer:
+
+    git bst undo                  # back one step, one checkout only
+    git bst amend 3 yes           # or flip step 3 and keep the others
+
+Find which commit fixed a bug (`yes` still means "bug is there"):
+
+    git bst start --fix --desc "when was the oops fixed" v6.10 v6.5
+    git bst yes
+    git bst no
+
+Interrupt for other work, then continue:
+
+    git bst save audio            # ends the session, returns to your branch
+    ... other work ...
+    git bst restore audio
+
+A different bug shows up in the middle:
+
+    git bst push --desc "unrelated oops" HEAD v6.6   # stack, start a new one
+    ... bisect it ...
+    git bst pop                   # back to the stacked session
+
+Automatic bisection (exit 0 = bug absent, 125 = skip, else bug present):
+
+    git bst start v6.8 v6.6
+    git bst run --timeout 600 -- ./build-and-test.sh
+
+Add details after a plain `git bst start`:
+
+    git bst start
+    git bst set desc "flaky on ARM"
+    git bst set run "./test.sh"
+    git bst yes <bad-rev>
+    git bst no <good-rev>
+    git bst run
+
 ## How it works
 
 * Answers live in git's own `BISECT_LOG` and `refs/bisect/*`.  Undo,

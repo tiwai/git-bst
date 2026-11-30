@@ -154,6 +154,62 @@ Example for kernel bisection:
 git config --add bst.artifact .config
 git config bst.capture.kver 'make -s kernelrelease'
 .fi
+.SH EXAMPLES
+Find a regression by hand, keeping the kernel configuration of each build:
+.PP
+.nf
+git config --add bst.artifact .config
+git bst start --desc "no HDMI audio" v6.8 v6.6
+git bst yes -m "no sound card listed"
+git bst no -m "works, HDMI codec present"
+git bst artifact diff 1 2 .config
+.fi
+.PP
+Correct a wrong answer:
+.PP
+.nf
+git bst undo
+git bst amend 3 yes
+.fi
+.PP
+Find the commit that fixed a bug (\fByes\fR still means that the bug is
+present):
+.PP
+.nf
+git bst start --fix v6.10 v6.5
+.fi
+.PP
+Put the session aside and continue it later:
+.PP
+.nf
+git bst save audio
+git bst restore audio
+.fi
+.PP
+Investigate another bug in the middle of a bisection:
+.PP
+.nf
+git bst push --desc "unrelated oops" HEAD v6.6
+git bst pop
+.fi
+.PP
+Run the bisection automatically:
+.PP
+.nf
+git bst start v6.8 v6.6
+git bst run --timeout 600 -- ./build-and-test.sh
+.fi
+.PP
+Add details after a plain \fBstart\fR:
+.PP
+.nf
+git bst start
+git bst set desc "flaky on ARM"
+git bst set run ./test.sh
+git bst yes <bad-rev>
+git bst no <good-rev>
+git bst run
+.fi
 .SH FILES
 The journal is a chain of commits at \fBrefs/worktree/bst/journal\fR
 (undone steps at \fBrefs/worktree/bst/redo\fR).

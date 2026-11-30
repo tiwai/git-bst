@@ -230,6 +230,18 @@ git bst start v6.8 v6.6
 git bst run --timeout 600 -- ./build-and-test.sh
 .fi
 .PP
+Start without a known good commit; move with plain git:
+.PP
+.nf
+git bst start
+git bst yes
+git checkout v6.6
+git bst no
+.fi
+.PP
+The files are saved from the work tree at the time of the answer; answering
+a revision that is not checked out saves none.
+.PP
 Add details after a plain \fBstart\fR:
 .PP
 .nf

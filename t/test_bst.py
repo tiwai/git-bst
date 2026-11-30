@@ -143,6 +143,30 @@ class T(unittest.TestCase):
             r.bst('yes' if r.has_bug() else 'no')
         self.assertIn(r.culprit, r.git('bisect', 'log'))
 
+    def test_start_bare_then_checkout(self):
+        r = self.r
+        r.git('config', 'bst.artifact', '.config')
+        cfg = os.path.join(r.dir, '.config')
+        with open(cfg, 'w') as f:
+            f.write('HEAD\n')
+        r.bst('start')
+        r.bst('yes')
+        r.git('checkout', '-q', r.c[2])
+        with open(cfg, 'w') as f:
+            f.write('OLD\n')
+        r.bst('no')
+        self.assertEqual(r.bst('artifact', 'cat', '1', '.config').stdout,
+                         'HEAD\n')
+        self.assertEqual(r.bst('artifact', 'cat', '2', '.config').stdout,
+                         'OLD\n')
+        # undoing back to "bad only" must not start bisecting by itself
+        mid = r.head()
+        r.bst('undo')
+        self.assertEqual(r.head(), mid)
+        # answering another commit by name saves no files
+        r.bst('no', r.c[1])
+        self.assertNotIn('artifacts/', r.bst('show', '2').stdout)
+
     def test_artifact_add_edit_rm(self):
         r = self.r
         r.bst('start', r.c[20], r.c[1])

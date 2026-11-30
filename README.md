@@ -134,6 +134,19 @@ Automatic bisection (exit 0 = bug absent, 125 = skip, else bug present):
     git bst start v6.8 v6.6
     git bst run --timeout 600 -- ./build-and-test.sh
 
+Start from what you have, without knowing a good commit yet:
+
+    git bst start                 # no revisions
+    # build and test the current HEAD, then
+    git bst yes                   # saves HEAD's .config as step 1
+    git checkout v6.6             # move around with plain git
+    # build and test it, then
+    git bst no                    # saves this .config as step 2; bisecting begins
+
+Files are taken from the work tree when you answer, so build first and
+answer while that commit is checked out.  `git bst no <rev>` for a commit
+that is not checked out answers it but saves no files.
+
 Add details after a plain `git bst start`:
 
     git bst start

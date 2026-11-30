@@ -202,7 +202,10 @@ class Bst:
         upd['BISECT_EXPECTED_REV'] = None
         gitx.update_refs(upd)
         self.set_ancestors_ok(j)
-        gitx.passthru('bisect', 'next')
+        # with only one side known, git would bisect the whole history
+        if (any(t == new for t, _ in seen) and
+                any(t == old for t, _ in seen)):
+            gitx.passthru('bisect', 'next')
 
     # -- artifacts --------------------------------------------------------
     def tree_path(self, path):
@@ -285,7 +288,13 @@ class Bst:
         if not force:
             self.check_contradiction(j, role, rev)
         term = {'new': new, 'old': old, 'skip': 'skip'}[role]
-        got = self.capture(j)
+        got = {}
+        full = rev and gitx.run('rev-parse', '-q', '--verify',
+                                rev + '^{commit}', check=False).stdout.strip()
+        if full and full != self.current_rev():
+            print('bst: %s is not checked out; saving no files' % full[:12])
+        else:
+            got = self.capture(j)
         got.update(files or {})
         before = j.applied
         rc = gitx.passthru('bisect', term, *([rev] if rev else []))

@@ -3,6 +3,7 @@
 import contextlib
 import curses
 import os
+import re
 import shlex
 import sys
 import tempfile
@@ -259,8 +260,8 @@ class Tui:
                 ok = False
                 out.extend(str(e).splitlines())
         out = [l for l in out if l.strip()]
-        done = any('is the first bad commit' in l or 'first bad commit:' in l
-                   for l in out)
+        # git >= 2.5x quotes the term: "is the first 'bad' commit"
+        done = any(re.search(r"first '?\w+'? commit", l) for l in out)
         if len(out) > 2 and (done or not ok or show_all):
             self.pager('Result' if ok else 'Error', out)
         if out:

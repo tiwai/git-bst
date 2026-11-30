@@ -68,10 +68,13 @@ Save this file at every step (repeatable; globs allowed).
 Passed to \fBgit bisect start\fR.
 .RE
 .TP
-\fByes\fR | \fBno\fR | \fBskip\fR [\fIrev\fR] [\fB-m\fR \fInote\fR]
+\fByes\fR | \fBno\fR | \fBskip\fR [\fB-f\fR] [\fIrev\fR] [\fB-m\fR \fInote\fR]
 Answer for the current commit (or \fIrev\fR) and check out the next one.
 The note, the files configured for capture and the time are recorded with
 the step.
+Answering a commit the opposite way of an earlier answer is refused, since
+git cannot work with such a contradiction; correct the earlier answer with
+\fBundo\fR or \fBamend\fR, or use \fB--force\fR.
 .TP
 \fBundo\fR [\fB--keep\fR] [\fIN\fR], \fBredo\fR [\fIN\fR]
 Roll back the last \fIN\fR answers (default 1), or redo undone ones.

@@ -52,7 +52,7 @@ def cmd_start(b, a):
 
 
 def cmd_answer(b, a):
-    b.answer(a.word, a.rev, a.message)
+    b.answer(a.word, a.rev, a.message, force=a.force)
 
 
 def cmd_undo(b, a):
@@ -259,6 +259,9 @@ def build_parser():
         p.set_defaults(word=w)
         p.add_argument('rev', nargs='?')
         p.add_argument('-m', '--message', help='note for this step')
+        p.add_argument('-f', '--force', action='store_true',
+                       help='allow the opposite answer for a commit already '
+                            'answered')
     p = add('undo', cmd_undo, 'roll back the last answer(s)')
     p.add_argument('count', nargs='?', type=int, default=1)
     p.add_argument('--keep', action='store_true',

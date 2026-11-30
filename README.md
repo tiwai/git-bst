@@ -79,7 +79,8 @@ Find a regression by hand, keeping the kernel config of every build:
     git bst artifact diff 1 2 .config                 # what differed?
     git bst log
 
-Made a wrong answer:
+Made a wrong answer (answering the same commit the other way is refused
+unless `--force` is given, as git can't handle the contradiction):
 
     git bst undo                  # back one step, one checkout only;
                                   # puts back the .config used then

@@ -230,6 +230,34 @@ class T(unittest.TestCase):
         for _ in range(n - 1):
             self.assertNotIn('merge base', r.bst('undo').stdout)
 
+    def test_opposite_answer_refused(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        h = r.head()
+        r.bst('no')
+        p = r.bst('yes', h, check=False)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn('already answered "no" at step 1', p.stderr)
+        self.assertIn('amend 1 yes', p.stderr)
+        self.assertEqual(r.bst('log').stdout.count('\n'), 2)   # nothing added
+        r.bst('yes', h, '--force')
+        self.assertEqual(r.bst('log').stdout.count('\n'), 3)
+
+    def test_undo_then_other_answer(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        r.bst('no')                     # wrong, whatever the commit has
+        r.bst('undo')
+        r.bst('yes')                    # the standard way to correct it
+        self.assertEqual(r.bst('log').stdout.count('\n'), 2)
+
+    def test_skip_then_answer_allowed(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        h = r.head()
+        r.bst('skip')
+        r.bst('yes', h)
+
     def test_save_restore(self):
         r = self.r
         r.bst('start', '--desc', 'x', r.c[20], r.c[1])

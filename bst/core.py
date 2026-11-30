@@ -240,10 +240,32 @@ class Bst:
         self.sync(extra={'mode': mode, 'desc': desc, 'run': run,
                          'artifacts': list(artifacts)})
 
-    def answer(self, word, rev=None, note=None, files=None, info=None):
+    def check_contradiction(self, j, role, rev):
+        """Refuse the opposite answer for an already answered commit."""
+        if role == 'skip':
+            return
+        full = self.current_rev()
+        if rev:
+            full = gitx.run('rev-parse', '-q', '--verify', rev + '^{commit}',
+                            check=False).stdout.strip()
+        for n, s in enumerate(j.steps[:j.applied], 1):
+            if s.rev == full and s.role not in (role, 'skip'):
+                was = label_of(j.meta['mode'], s.role)
+                raise Error(
+                    '%s was already answered "%s" at step %d.\n'
+                    'To correct it: "git bst undo" (if it is the last '
+                    'steps) and answer again, or "git bst amend %d %s".\n'
+                    'Use --force to answer anyway.' % (
+                        full[:12], was, n, n,
+                        label_of(j.meta['mode'], role)))
+
+    def answer(self, word, rev=None, note=None, files=None, info=None,
+               force=False):
         j = self.need()
         new, old = j.meta['terms']
         role = role_for(word, j.meta['mode'], new, old)
+        if not force:
+            self.check_contradiction(j, role, rev)
         term = {'new': new, 'old': old, 'skip': 'skip'}[role]
         got = self.capture(j)
         got.update(files or {})

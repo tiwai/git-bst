@@ -5,8 +5,22 @@ find-fix mode and per-step notes/artifacts (e.g. kernel `.config`).
 It drives plain `git bisect`; the on-disk state stays compatible, so
 `git bisect`, `gitk` and friends keep working on the same session.
 
-Python 3 standard library only.  Put `git-bst` and `bst/` together in
-`$PATH` (or `git --exec-path`) and run `git bst <command>`.
+## Installation
+
+Requirements: Python 3.7+ (tested with 3.13) and a git with per-worktree
+`refs/worktree/` support (tested with 2.53).  No other dependencies.
+
+    make install                  # to ~/.local; make sure ~/.local/bin is in $PATH
+    make install prefix=/usr/local
+    make uninstall
+
+This puts `git-bst` and its `bst/` package under `$(prefix)/lib/git-bst`
+and links `git-bst` into `$(prefix)/bin`; git then finds it as `git bst`.
+
+Without installing, run it in place from a checkout, or link the script
+(it resolves symlinks to find its package):
+
+    ln -s "$PWD/git-bst" ~/bin/git-bst
 
 ## Quick tour
 
@@ -68,4 +82,9 @@ to `BISECT_LOG` as `# note:` comments, which `git bisect replay` ignores.
 
 ## Tests
 
-    python3 -m unittest discover -s t
+    make test
+
+## License
+
+GPL-2.0-only, the same as git itself; see `LICENSE`.  Every source file
+carries an SPDX identifier.

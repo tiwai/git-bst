@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Session engine: keeps git's BISECT_* state and the journal in sync."""
 import glob
 import os

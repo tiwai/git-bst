@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """BISECT_LOG parsing and the step journal.
 
 The journal is a chain of git commits (first parents), one root commit

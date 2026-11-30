@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """Thin wrappers around the git command line."""
 import os
 import subprocess

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
 """End-to-end tests: drive git-bst on synthetic repositories.
 
 Run: python3 -m unittest discover -s t

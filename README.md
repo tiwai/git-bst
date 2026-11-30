@@ -121,16 +121,78 @@ Add details after a plain `git bst start`:
     git bst no <good-rev>
     git bst run
 
-## How it works
+## Implementation
 
-* Answers live in git's own `BISECT_LOG` and `refs/bisect/*`.  Undo,
-  redo and amend rewrite those and run one `git bisect next`.
-* The journal is a commit chain at `refs/worktree/bst/journal`
-  (`.../redo` holds undone steps).  Each step commit has `step.json`,
-  `log`, optional `note`, and `artifacts/<path>` blobs; tested revisions
-  are extra parents, so they survive `git gc`.
-* `save` stores the journal tip at `refs/bst/sessions/<name>`; the stack
-  uses `refs/bst/stack/<n>`.  Both are shared between worktrees.
+git-bst keeps no database and no files of its own.  Everything lives in
+the repository where you bisect, as ordinary git refs and objects.
+The objects are shared by all worktrees; which refs are per worktree is
+shown below.
+
+### Where things are stored
+
+| What | Where |
+|---|---|
+| Answers (what `git bisect` itself uses) | `.git/BISECT_LOG`, `.git/BISECT_*`, `refs/bisect/*` (per worktree) |
+| Live journal: description, mode, per-step notes and artifacts | commit chain at `refs/worktree/bst/journal` (per worktree) |
+| Undone steps, for `redo` | `refs/worktree/bst/redo` (tip of the full chain) |
+| Saved sessions (`save`) | `refs/bst/sessions/<name>` (shared by worktrees) |
+| Stacked sessions (`push`) | `refs/bst/stack/<NNN>` (shared by worktrees) |
+| Notes | the journal, and `# note:` comments in `BISECT_LOG` |
+| Artifacts (e.g. `.config`) | blobs in the journal |
+
+### The journal
+
+It is a chain of commits (first parents), oldest first:
+
+    root   "bst: start"            tree: meta.json, log
+    step 1 "bst: step 1 bad <sha>" tree: step.json, log, note,
+    step 2 ...                           artifacts/<path>, artifacts/captures/<name>, run.log
+
+* `meta.json`: mode (regression/fix), description, run command, extra
+  artifact patterns, the terms, and a copy of git's `BISECT_START`,
+  `BISECT_TERMS`, `BISECT_NAMES`, ... files, needed to restore a session.
+* `step.json`: answer (term, revision, time, test exit code); `log`: the
+  lines this step contributes to `BISECT_LOG`; `note`: your note.
+* Artifacts are plain blobs named `artifacts/<path relative to the top
+  directory>`; files outside it go to `artifacts/_abs/<path>`; output of
+  `bst.capture.<name>` commands to `artifacts/captures/<name>`.  Identical
+  content is stored once, so many similar `.config` files cost little.
+* The tested revision is an extra parent of its step commit (the start
+  revisions of step 1), so those commits survive `git gc`.
+
+Building these commits checks nothing out and does not touch your index
+(a temporary one is used).
+
+### Operations
+
+* Every command first *syncs*: it reads `BISECT_LOG`, and imports answers
+  made with plain `git bisect` into the journal.  A session started
+  without git-bst is adopted this way.
+* A new answer runs `git bisect <term>`, captures the artifacts, and
+  appends one commit.
+* `undo`/`redo`/`amend` only move or rewrite the journal refs; then
+  `refs/bisect/*` and `BISECT_LOG` are rebuilt from the applied steps,
+  followed by one `git bisect next` (the only checkout).
+* `save` copies the journal tip ref to `refs/bst/sessions/<name>` (no data
+  is copied) and ends the live session.  `restore` writes the `BISECT_*`
+  files and refs back from that commit chain.  `push`/`pop` do the same
+  with `refs/bst/stack/`.
+* `reset` deletes the live journal refs.  Its objects become unreachable
+  and are removed by a later `git gc`; saved sessions stay until `drop`.
+
+### Looking at it with plain git
+
+    git for-each-ref refs/bst refs/worktree/bst
+    git log --first-parent --format='%h %s' refs/bst/sessions/s1
+    git ls-tree -r refs/bst/sessions/s1                 # latest step
+    git show refs/bst/sessions/s1~2:artifacts/.config   # config of step N-2
+    git show refs/bst/sessions/s1~2:note
+
+Being ordinary refs, sessions can be shared with another repository:
+
+    git push <remote> refs/bst/sessions/s1
+    git fetch <remote> +refs/bst/sessions/s1:refs/bst/sessions/s1
+    git bst restore s1
 
 ## Limitations
 

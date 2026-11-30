@@ -227,12 +227,40 @@ git bst no <good-rev>
 git bst run
 .fi
 .SH FILES
-The journal is a chain of commits at \fBrefs/worktree/bst/journal\fR
-(undone steps at \fBrefs/worktree/bst/redo\fR).
-Saved sessions are kept at \fBrefs/bst/sessions/\fIname\fR and the stack
-at \fBrefs/bst/stack/\fIn\fR.
-Tested revisions are parents of the step commits, so they survive
+git-bst has no files of its own; everything is kept in the repository as
+refs and objects.
+.TP
+.B .git/BISECT_LOG, .git/BISECT_*, refs/bisect/*
+git's own bisect state (per worktree).
+git-bst rewrites it on undo, redo, amend and restore.
+.TP
+.B refs/worktree/bst/journal
+The journal of the running session (per worktree): a chain of commits,
+one root commit with \fBmeta.json\fR (mode, description, terms, copies of
+the \fBBISECT_*\fR files) and one commit per answer with \fBstep.json\fR,
+\fBlog\fR, \fBnote\fR and the saved files as \fBartifacts/\fIpath\fR.
+The tested revision is a parent of its step commit, so it survives
 .BR "git gc" .
+.TP
+.B refs/worktree/bst/redo
+Tip of the whole chain while steps are undone; used by \fBredo\fR.
+.TP
+.BI refs/bst/sessions/ name
+Saved session: the journal tip at the time of \fBsave\fR.
+Shared by all worktrees.
+.TP
+.BI refs/bst/stack/ NNN
+Stacked session (\fBpush\fR); \fBpop\fR takes the highest number.
+.PP
+The refs are ordinary refs and can be inspected with plain git, e.g.
+.PP
+.nf
+git log --first-parent refs/bst/sessions/s1
+git show refs/bst/sessions/s1~2:artifacts/.config
+.fi
+.PP
+or sent to another repository with \fBgit push\fR and \fBgit fetch\fR.
+\fBreset\fR deletes the journal refs; saved sessions stay until \fBdrop\fR.
 .SH SEE ALSO
 .BR git-bisect (1)
 .SH GIT

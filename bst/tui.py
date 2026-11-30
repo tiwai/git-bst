@@ -417,24 +417,41 @@ class Tui:
         if t is not None:
             self.do(self.b.set_note, n, t)
 
-    def files(self):
-        n = self.sel + 1
-        s = self.j.steps[n - 1]
-        names = sorted(k for k in s.files
-                       if k.startswith('artifacts/') or k == 'run.log')
-        if n > self.j.applied:
-            self.say('step %d is undone' % n, 1)
+    def pattern(self):
+        """Capture a file at every future answer."""
+        path = self.browse(self.b.top)
+        if not path:
             return
-        i = self.menu('Files of step %d (first entry adds a file)' % n,
-                      ['+ add a file from the disk'] + names)
+        rel = os.path.relpath(path, self.b.top)
+        self.do(self.b.set_meta, 'artifact',
+                path if rel.startswith('..') else rel)
+
+    def files(self):
+        j = self.j
+        n = self.sel + 1
+        have = bool(j.steps) and n <= j.applied
+        s = j.steps[n - 1] if have else None
+        names = sorted(k for k in s.files
+                       if k.startswith('artifacts/') or k == 'run.log') \
+            if have else []
+        pats = gitx.config_all('bst.artifact') + j.meta.get('artifacts', [])
+        head = ['+ capture a file at every answer' +
+                (' (now: %s)' % ', '.join(pats) if pats else '')]
+        if have:
+            head.append('+ add a file to step %d' % n)
+        i = self.menu('Files' + (' of step %d' % n if have else ''),
+                      head + names)
         if i is None:
             return
         if i == 0:
+            self.pattern()
+            return
+        if have and i == 1:
             path = self.browse(self.b.top)
             if path:
                 self.do(lambda: print('added', self.b.add_artifact(n, path)))
             return
-        k = names[i - 1]
+        k = names[i - len(head)]
         a = self.ask_key('[v]iew  [d]iff with previous  [e]dit  [r]estore  '
                          're[m]ove?', 'vder' + 'm')
         if a == 'e' and k.startswith('artifacts/'):
@@ -610,8 +627,7 @@ class Tui:
                 if j.steps:
                     self.note()
             elif k == 'a':
-                if j.steps:
-                    self.files()
+                self.files()
             elif k in ('\n', '\r', curses.KEY_ENTER):
                 if j.steps:
                     self.pager('Step %d' % (self.sel + 1),

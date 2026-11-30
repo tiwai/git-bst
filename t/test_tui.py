@@ -100,12 +100,29 @@ class TuiTest(unittest.TestCase):
         self.t = t = Term(r)
         t.read(1.0)
         t.send('y')
-        t.send('a')                 # menu: first entry adds a file
+        t.send('a')                 # menu: second entry adds a file
+        t.send('\x1bOB')
         t.send('\n')
         t.send('/')                 # in the browser: type a path
         t.send('\x15oops.txt\n')
         self.assertEqual(r.bst('artifact', 'cat', '1', 'oops.txt').stdout,
                          'trace\n')
+
+    def test_pattern_before_first_answer(self):
+        r, t = self.r, self.t
+        r.bst('start', r.c[20], r.c[1])
+        with open(os.path.join(r.dir, '.config'), 'w') as f:
+            f.write('CFG\n')
+        t.send('q')
+        self.t = t = Term(r)
+        t.read(1.0)
+        t.send('a')                 # no steps yet: capture pattern only
+        t.send('\n')
+        t.send('/')
+        t.send('\x15.config\n')
+        t.send('y')
+        self.assertEqual(r.bst('artifact', 'cat', '1', '.config').stdout,
+                         'CFG\n')
 
     def test_browse_artifact(self):
         r, t = self.r, self.t
@@ -118,6 +135,7 @@ class TuiTest(unittest.TestCase):
         t.read(1.0)
         t.send('y')
         t.send('a')
+        t.send('\x1bOB')
         t.send('\n')               # add a file: the browser opens
         t.send('\x1bOB')           # entries: .., sub/, f: down to sub/
         t.send('\n')               # enter it

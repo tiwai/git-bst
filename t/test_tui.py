@@ -85,7 +85,8 @@ class TuiTest(unittest.TestCase):
         self.assertEqual(mid, r.head())
         t.send('r')
         self.assertIn('1 answered', r.bst('status').stdout)
-        t.send('N')                 # answer with a note
+        t.send('n')
+        t.send('m')                 # note for the answered step
         t.send('slow boot\n')
         self.assertIn('slow boot', r.bst('log').stdout)
         s = t.send('?')
@@ -107,6 +108,18 @@ class TuiTest(unittest.TestCase):
         t.send('\x15oops.txt\n')
         self.assertEqual(r.bst('artifact', 'cat', '1', 'oops.txt').stdout,
                          'trace\n')
+
+    def test_save_key(self):
+        r, t = self.r, self.t
+        r.bst('start', r.c[20], r.c[1])
+        t.send('q')
+        self.t = t = Term(r)
+        t.read(1.0)
+        t.send('y')
+        t.send('S')                 # save, not skip
+        t.send('\n')               # automatic name
+        self.assertIn('saved', r.bst('list').stdout)
+        self.assertIn('No bisect session', r.bst('status').stdout)
 
     def test_pattern_before_first_answer(self):
         r, t = self.r, self.t

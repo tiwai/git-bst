@@ -14,13 +14,12 @@ from .model import fmt_time, label_of
 
 HELP = """\
  Answer         y / n / s     yes (bug present) / no / skip
-                Y / N / S     the same, asking for a note first
  Rollback       u             undo the last answer
                 r             redo an undone answer
                 e             amend the selected step
  Steps          Up/Down       select a step
                 Enter         details of the selected step
-                m             edit its note
+                m             edit its note (also right after an answer)
                 a             saved files (add, view, diff, edit, remove)
  Automation     A             run a test command until the end
                 v             commits still in range
@@ -397,12 +396,8 @@ class Tui:
         self.scr.refresh()
 
     # -- actions --------------------------------------------------------
-    def answer(self, word, note):
-        if note:
-            note = self.prompt('Note: ')
-            if note is None:
-                return
-        self.do(self.b.answer, word, note=note or None)
+    def answer(self, word):
+        self.do(self.b.answer, word)
 
     def amend(self):
         n = self.sel + 1
@@ -610,9 +605,8 @@ class Tui:
                     self.new()
                 elif k == 'p':
                     self.pop()
-            elif k in ('y', 'n', 's', 'Y', 'N', 'S'):
-                self.answer({'y': 'yes', 'n': 'no', 's': 'skip'}[k.lower()],
-                            k.isupper())
+            elif k in ('y', 'n', 's'):
+                self.answer({'y': 'yes', 'n': 'no', 's': 'skip'}[k])
                 self.sel = 10 ** 6
             elif k == 'u':
                 self.do(self.b.undo)

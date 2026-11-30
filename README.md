@@ -56,8 +56,9 @@ library only) that offers every operation; `?` lists the keys.
 * No session: `n` starts one (asks for mode, revisions, description, test
   command, paths), `L` lists saved and stacked sessions.
 * Running session: the step list with the selected step's details below.
-  `y`/`n`/`s` answer (`Y`/`N`/`S` ask for a note first), `u`/`r` undo and
-  redo, `e` amends the selected step, `m` edits its note, `a` adds, edits,
+  `y`/`n`/`s` answer, `u`/`r` undo and
+  redo, `e` amends the selected step, `m` edits its note (right after an
+  answer, that is the answered step), `a` adds, edits,
   views, diffs, restores or removes its saved files (a file
   browser picks the file; it can also set files to capture at every
   answer, e.g. before the first answer), `A` runs a test

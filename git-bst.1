@@ -172,10 +172,19 @@ git bst no -m "works, HDMI codec present"
 git bst artifact diff 1 2 .config
 .fi
 .PP
-Correct a wrong answer:
+Correct a wrong answer: undo it and answer the same commit again.
+The undo also puts back the files saved for that build (such as the kernel
+configuration):
 .PP
 .nf
+git bst no
 git bst undo
+git bst yes
+.fi
+.PP
+Or change an older answer without undoing the later ones:
+.PP
+.nf
 git bst amend 3 yes
 .fi
 .PP

@@ -82,10 +82,12 @@ Find a regression by hand, keeping the kernel config of every build:
 Made a wrong answer (answering the same commit the other way is refused
 unless `--force` is given, as git can't handle the contradiction):
 
+    git bst no                    # oops, the bug did reproduce on this one
     git bst undo                  # back one step, one checkout only;
                                   # puts back the .config used then
-    git bst undo --keep           # same, but leave .config alone
-    git bst amend 3 yes           # or flip step 3 and keep the others
+    git bst yes                   # answer the same commit again, correctly
+    git bst undo --keep           # (undo, but leave .config alone)
+    git bst amend 3 yes           # or flip an older step, keep the others
 
 Find which commit fixed a bug (`yes` still means "bug is there"):
 

@@ -27,6 +27,7 @@ class Term:
                     struct.pack('HHHH', 30, 100, 0, 0))
         self.buf = b''
         self.log = []
+        self.start = None
 
     def read(self, secs=0.6):
         # Wait up to 10s for the first output, then until idle for secs.
@@ -46,6 +47,10 @@ class Term:
                 if not data:
                     break
                 self.buf += data
+                if self.start is None:
+                    self.start = b''
+                if len(self.start) < 2000:
+                    self.start += data
                 last = time.time()
 
     def send(self, keys, secs=0.6):
@@ -78,6 +83,7 @@ class TuiTest(unittest.TestCase):
     def tearDown(self):
         res = self._outcome.result
         if any(t is self for t, _ in res.failures + res.errors):
+            print('--- startup %r' % self.t.start, file=sys.stderr)
             for keys, out in self.t.log[-8:]:
                 print('--- sent %r\n%r' % (keys, out[-600:]),
                       file=sys.stderr)

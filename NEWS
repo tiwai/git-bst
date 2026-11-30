@@ -1,3 +1,9 @@
+git-bst 0.1.1
+=============
+
+* Tests: accept the quoted find-fix message of newer git and wait for
+  the TUI to settle instead of using fixed delays.
+
 git-bst 0.1.0
 =============
 

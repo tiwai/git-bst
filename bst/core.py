@@ -77,6 +77,24 @@ class Bst:
                      check=False).stdout.strip()
         return b or gitx.rev_parse('HEAD')
 
+    def range_left(self, j):
+        """(revisions, steps) still to test, or None."""
+        if self.finished():
+            return None
+        new, old = j.meta['terms']
+        r = gitx.refs('refs/bisect/')
+        bad = r.get('refs/bisect/' + new)
+        goods = [v for k, v in r.items()
+                 if k.startswith('refs/bisect/%s-' % old)]
+        if not (bad and goods):
+            return None
+        p = gitx.run('rev-list', '--bisect-vars', bad, '--not', *goods,
+                     check=False)
+        v = dict(l.split('=', 1) for l in p.stdout.splitlines() if '=' in l)
+        if 'bisect_all' not in v:
+            return None
+        return v['bisect_all'], v.get('bisect_steps', '?')
+
     def drop_journal(self):
         gitx.update_refs({JOURNAL_REF: None, REDO_REF: None})
 

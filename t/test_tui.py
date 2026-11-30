@@ -1,0 +1,112 @@
+# SPDX-License-Identifier: GPL-2.0-only
+"""Drive the curses interface through a pseudo terminal."""
+import os
+import pty
+import select
+import struct
+import subprocess
+import sys
+import termios
+import time
+import fcntl
+import unittest
+
+from test_bst import BST, Repo
+
+
+class Term:
+    def __init__(self, repo):
+        self.repo = repo
+        self.pid, self.fd = pty.fork()
+        if self.pid == 0:
+            os.chdir(repo.dir)
+            os.environ.update(repo.env, TERM='xterm', LINES='30',
+                              COLUMNS='100')
+            os.execv(sys.executable, [sys.executable, BST])
+        fcntl.ioctl(self.fd, termios.TIOCSWINSZ,
+                    struct.pack('HHHH', 30, 100, 0, 0))
+        self.buf = b''
+
+    def read(self, secs=0.6):
+        end = time.time() + secs
+        while time.time() < end:
+            if select.select([self.fd], [], [], 0.05)[0]:
+                try:
+                    self.buf += os.read(self.fd, 65536)
+                except OSError:
+                    break
+
+    def send(self, keys, secs=0.6):
+        self.buf = b''
+        os.write(self.fd, keys.encode())
+        self.read(secs)
+        return self.buf.decode(errors='replace')
+
+    def close(self):
+        try:
+            os.write(self.fd, b'q')
+            self.read(0.3)
+        except OSError:
+            pass
+        try:
+            os.kill(self.pid, 9)
+        except OSError:
+            pass
+        os.waitpid(self.pid, 0)
+        os.close(self.fd)
+
+
+class TuiTest(unittest.TestCase):
+    def setUp(self):
+        self.r = Repo('regression')
+        self.t = Term(self.r)
+        self.t.read(1.0)
+
+    def tearDown(self):
+        self.t.close()
+
+    def test_start_answer_undo(self):
+        r, t = self.r, self.t
+        t.send('n')
+        t.send('r')
+        t.send('%s\n' % r.c[20])
+        t.send('%s\n' % r.c[1])
+        t.send('tui test\n')
+        t.send('\n')
+        t.send('\n')
+        t.send('n')                 # no first-parent
+        self.assertIn('tui test', r.bst('status').stdout)
+        mid = r.head()
+        t.send('y')
+        self.assertIn('1 answered', r.bst('status').stdout)
+        self.assertNotEqual(mid, r.head())
+        t.send('u')
+        self.assertIn('0 answered', r.bst('status').stdout)
+        self.assertEqual(mid, r.head())
+        t.send('r')
+        self.assertIn('1 answered', r.bst('status').stdout)
+        t.send('N')                 # answer with a note
+        t.send('slow boot\n')
+        self.assertIn('slow boot', r.bst('log').stdout)
+        s = t.send('?')
+        self.assertIn('undo the last answer', s)
+
+    def test_finish_and_reset(self):
+        r, t = self.r, self.t
+        r.bst('start', r.c[20], r.c[1])
+        t.send('q')
+        self.t = t = Term(r)
+        t.read(1.0)
+        for _ in range(8):
+            t.send('y' if r.has_bug() else 'n')
+            if 'finished' in r.bst('status').stdout:
+                break
+        self.assertIn('finished', r.bst('status').stdout)
+        t.send('q')                 # close the result pager
+        t.send('x')
+        t.send('y')
+        self.assertIn('No bisect session', r.bst('status').stdout)
+
+
+if __name__ == '__main__':
+    unittest.main()

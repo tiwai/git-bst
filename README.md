@@ -27,6 +27,7 @@ Without installing, run it in place from a checkout, or link the script
 
 ## Quick tour
 
+    git bst                              # full-screen interface (below)
     git bst start [--fix] [--desc TEXT] [--run CMD] <new> [<old>...] [-- paths]
     git bst yes | no | skip [-m NOTE]    # "does the bug reproduce?"
     git bst undo [N] [--keep] / redo [N]      # roll back, one checkout only
@@ -45,6 +46,23 @@ regression, the fixed one with `--fix`.  The answer words `good`, `bad`,
 `old`, `new`, `fixed`, `broken` work too.
 
 Sessions started with plain `git bisect` are adopted automatically.
+
+### Full-screen interface
+
+A bare `git bst` on a terminal opens a curses interface (Python standard
+library only) that offers every operation; `?` lists the keys.
+
+* No session: `n` starts one (asks for mode, revisions, description, test
+  command, paths), `L` lists saved and stacked sessions.
+* Running session: the step list with the selected step's details below.
+  `y`/`n`/`s` answer (`Y`/`N`/`S` ask for a note first), `u`/`r` undo and
+  redo, `e` amends the selected step, `m` edits its note, `a` views, diffs
+  or restores its saved files, `A` runs a test command, `v` lists the
+  commits still in range, `S` saves, `L` picks a session, `P`/`p` push and
+  pop, `x` resets, `q` quits (the session stays as it is).
+
+It is only a view: everything goes through the same code as the commands,
+so both can be mixed.  Without a terminal, bare `git bst` prints the status.
 
 ### Find-fix mode
 
@@ -199,7 +217,8 @@ Being ordinary refs, sessions can be shared with another repository:
 * `restore` makes the *current* branch/HEAD the point `reset` returns to.
 * A session with no answers beyond the start revisions does not protect
   those revisions from `gc` once saved.
-* Run `git bst` for a status summary; the TUI is not implemented yet.
+* The full-screen interface has no mouse support and shows notes as a
+  single line when editing (use `git bst note` for an editor).
 
 ## Tests
 

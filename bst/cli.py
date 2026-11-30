@@ -144,16 +144,9 @@ def cmd_status(b, a):
     cur = b.current_rev()
     if cur:
         print('Current : %s %s' % (short(cur), gitx.subjects([cur]).get(cur, '')))
-    r = gitx.refs('refs/bisect/')
-    bad = r.get('refs/bisect/' + new)
-    goods = [v for k, v in r.items() if k.startswith('refs/bisect/%s-' % old)]
-    if bad and goods and not b.finished():
-        p = gitx.run('rev-list', '--bisect-vars', bad, '--not', *goods,
-                     check=False)
-        v = dict(l.split('=', 1) for l in p.stdout.splitlines() if '=' in l)
-        if 'bisect_all' in v:
-            print('Range   : ~%s revisions, ~%s steps left' % (
-                v['bisect_all'], v.get('bisect_steps', '?')))
+    left = b.range_left(j)
+    if left:
+        print('Range   : ~%s revisions, ~%s steps left' % left)
     if j.applied:
         s = j.steps[j.applied - 1]
         print('Last    : #%d %s %s%s' % (j.applied, label_of(m['mode'], s.role),
@@ -329,7 +322,13 @@ def main(argv=None):
     a.paths = paths
     try:
         b = Bst()
-        (getattr(a, 'func', None) or cmd_status)(b, a)
+        if getattr(a, 'func', None):
+            a.func(b, a)
+        elif sys.stdin.isatty() and sys.stdout.isatty():
+            from . import tui
+            tui.main(b)
+        else:
+            cmd_status(b, a)
     except Error as e:
         print('bst: %s' % e, file=sys.stderr)
         return 1

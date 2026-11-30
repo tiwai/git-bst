@@ -127,6 +127,10 @@ Without \fIcmd\fR the command given to \fBstart --run\fR is used.
 \fBset\fR \fIkey\fR \fIvalue\fR
 Change \fBmode\fR (\fBregression\fR or \fBfix\fR), \fBdesc\fR or \fBrun\fR,
 or add an \fBartifact\fR.
+This works at any time, e.g. after a plain \fBstart\fR.
+The \fBmode\fR only changes what \fByes\fR and \fBno\fR mean; the terms are
+chosen by \fBstart --fix\fR, so \fBfix\fR is refused for the default
+\fBbad\fR/\fBgood\fR terms and \fBregression\fR for \fBfixed\fR/\fBbroken\fR.
 .TP
 \fBreset\fR
 End the session (\fBgit bisect reset\fR) and forget its journal.

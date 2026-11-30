@@ -293,6 +293,11 @@ class Bst:
         j = self.need()
         if key == 'mode' and value not in ('regression', 'fix'):
             raise Error('mode must be regression or fix')
+        terms = tuple(j.meta['terms'])
+        if key == 'mode' and (value, terms) in (
+                ('fix', ('bad', 'good')), ('regression', ('fixed', 'broken'))):
+            raise Error("mode '%s' doesn't fit the session terms %s/%s "
+                        "(--fix must be given at start)" % ((value,) + terms))
         if key == 'artifact':
             j.set_meta(artifacts=j.meta.get('artifacts', []) + [value])
         elif key in ('mode', 'desc', 'run'):

@@ -246,6 +246,23 @@ class T(unittest.TestCase):
         r.git('bisect', 'reset')
         self.assertIn('No bisect', r.bst('status').stdout)
 
+    def test_set_meta(self):
+        r = self.r
+        r.bst('start')
+        r.bst('set', 'desc', 'later')
+        self.assertIn('later', r.bst('status').stdout)
+        p = r.bst('set', 'mode', 'fix', check=False)
+        self.assertEqual(p.returncode, 1)               # bad/good terms
+        self.assertIn('--fix', p.stderr)
+        r.bst('reset')
+        r.bst('start', '--fix')
+        self.assertEqual(r.bst('set', 'mode', 'regression',
+                               check=False).returncode, 1)
+        r.git('bisect', 'reset')
+        r.git('bisect', 'start', '--term-old=old', '--term-new=new')
+        r.bst('set', 'mode', 'fix')                     # custom terms: allowed
+        self.assertIn('find-fix', r.bst('status').stdout)
+
     def test_skip_and_terms(self):
         r = self.r
         r.bst('start', r.c[20], r.c[1])

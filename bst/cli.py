@@ -2,10 +2,8 @@
 """Command line interface of git-bst."""
 import argparse
 import os
-import shlex
 import subprocess
 import sys
-import tempfile
 
 from . import gitx
 from .core import SESS, STACK, Bst
@@ -27,17 +25,7 @@ def pick_step(j, arg):
 
 
 def edit_text(text):
-    fd, path = tempfile.mkstemp(prefix='BST_NOTE_', suffix='.txt')
-    with os.fdopen(fd, 'w') as f:
-        f.write(text)
-    try:
-        ed = gitx.out('var', 'GIT_EDITOR')
-        if subprocess.call('%s %s' % (ed, shlex.quote(path)), shell=True):
-            raise Error('editor failed')
-        with open(path) as f:
-            return f.read().strip()
-    finally:
-        os.unlink(path)
+    return gitx.edit_text(text).strip()
 
 
 def arts(s):
@@ -207,6 +195,19 @@ def cmd_artifact(b, a):
                                                   a.step, a.step2))
                 gitx.passthru('--no-pager', 'diff', s1.files[k], s2.files[k])
         return
+    if a.what == 'add':
+        n = pick_step(j, a.step)[0]
+        for f in a.files:
+            print('added %s to step %d' % (b.add_artifact(n, f), n))
+        return
+    if a.what in ('edit', 'rm'):
+        n = pick_step(j, a.step)[0]
+        k = 'artifacts/' + a.path
+        if a.what == 'rm':
+            b.rm_artifact(n, k)
+        elif not b.edit_artifact(n, k):
+            print('unchanged')
+        return
     _, s = pick_step(j, a.step)
     k = 'artifacts/' + a.path
     if k not in s.files:
@@ -277,14 +278,17 @@ def build_parser():
     p.add_argument('step', nargs='?', type=int)
     p = add('capture', cmd_capture, 're-capture artifacts into a step')
     p.add_argument('step', nargs='?', type=int)
-    p = add('artifact', cmd_artifact, 'list/diff/cat/restore saved artifacts')
+    p = add('artifact', cmd_artifact, 'list/diff/cat/restore/add/edit/rm saved artifacts')
     asub = p.add_subparsers(dest='what', metavar='<what>', required=True)
     asub.add_parser('list').set_defaults(what='list')
     q = asub.add_parser('diff', help='diff <step> <step2> [path]')
     q.add_argument('step', type=int)
     q.add_argument('step2', type=int)
     q.add_argument('path', nargs='?')
-    for w in ('cat', 'restore'):
+    q = asub.add_parser('add', help='add <step> <file>... from the disk')
+    q.add_argument('step', type=int)
+    q.add_argument('files', nargs='+', metavar='file')
+    for w in ('cat', 'restore', 'edit', 'rm'):
         q = asub.add_parser(w, help='%s <step> <path>' % w)
         q.add_argument('step', type=int)
         q.add_argument('path')

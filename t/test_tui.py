@@ -91,6 +91,21 @@ class TuiTest(unittest.TestCase):
         s = t.send('?')
         self.assertIn('undo the last answer', s)
 
+    def test_add_artifact(self):
+        r, t = self.r, self.t
+        r.bst('start', r.c[20], r.c[1])
+        with open(os.path.join(r.dir, 'oops.txt'), 'w') as f:
+            f.write('trace\n')
+        t.send('q')
+        self.t = t = Term(r)
+        t.read(1.0)
+        t.send('y')
+        t.send('a')                 # menu: first entry adds a file
+        t.send('\n')
+        t.send('oops.txt\n')
+        self.assertEqual(r.bst('artifact', 'cat', '1', 'oops.txt').stdout,
+                         'trace\n')
+
     def test_finish_and_reset(self):
         r, t = self.r, self.t
         r.bst('start', r.c[20], r.c[1])

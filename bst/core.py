@@ -323,6 +323,47 @@ class Bst:
             f.write(gitx.run('cat-file', 'blob', sha, binary=True).stdout)
         return dest
 
+    def put_artifact(self, n, tpath, data=None, src=None):
+        """Store data (bytes) or the file `src` as artifact of step n."""
+        j = self.need()
+        if not 1 <= n <= j.applied:
+            raise Error('no such step: %d' % n)
+        sha = gitx.hash_data(data) if src is None else gitx.hash_file(src)
+        j.steps[n - 1].files[tpath] = sha
+        j.steps[n - 1].commit = None
+        j.write(self.gd)
+
+    def add_artifact(self, n, path):
+        if not os.path.isfile(path):
+            raise Error('not a file: %s' % path)
+        self.put_artifact(n, self.tree_path(path), src=path)
+        return self.tree_path(path)
+
+    def edit_artifact(self, n, tpath):
+        j = self.need()
+        if not 1 <= n <= j.applied:
+            raise Error('no such step: %d' % n)
+        sha = j.steps[n - 1].files.get(tpath)
+        if not sha:
+            raise Error("step has no artifact '%s'" % tpath)
+        old = gitx.run('cat-file', 'blob', sha, binary=True).stdout
+        new = gitx.edit_text(old.decode(errors='replace'),
+                             '-' + os.path.basename(tpath))
+        if new.encode() == old:
+            return False
+        self.put_artifact(n, tpath, data=new.encode())
+        return True
+
+    def rm_artifact(self, n, tpath):
+        j = self.need()
+        if not 1 <= n <= j.applied:
+            raise Error('no such step: %d' % n)
+        if tpath not in j.steps[n - 1].files:
+            raise Error("step has no artifact '%s'" % tpath)
+        del j.steps[n - 1].files[tpath]
+        j.steps[n - 1].commit = None
+        j.write(self.gd)
+
     def undo(self, count=1, keep=False):
         j = self.need()
         if count > j.applied:

@@ -38,6 +38,7 @@ Without installing, run it in place from a checkout, or link the script
     git bst push [start args] / pop      # nested bisection
     git bst run [--timeout S] -- CMD...  # automatic
     git bst artifact list | diff A B [PATH] | cat N PATH | restore N PATH
+    git bst artifact add N FILE... | edit N PATH | rm N PATH
     git bst set mode|desc|run|artifact VALUE
     git bst reset
 
@@ -56,9 +57,9 @@ library only) that offers every operation; `?` lists the keys.
   command, paths), `L` lists saved and stacked sessions.
 * Running session: the step list with the selected step's details below.
   `y`/`n`/`s` answer (`Y`/`N`/`S` ask for a note first), `u`/`r` undo and
-  redo, `e` amends the selected step, `m` edits its note, `a` views, diffs
-  or restores its saved files, `A` runs a test command, `v` lists the
-  commits still in range, `S` saves, `L` picks a session, `P`/`p` push and
+  redo, `e` amends the selected step, `m` edits its note, `a` adds, edits,
+  views, diffs, restores or removes its saved files, `A` runs a test
+  command, `v` lists the commits still in range, `S` saves, `L` picks a session, `P`/`p` push and
   pop, `x` resets, `q` quits (the session stays as it is).
 
 It is only a view: everything goes through the same code as the commands,
@@ -82,7 +83,9 @@ A timeout counts as skip.  `BST_STEP` and `BST_REV` are exported.
 
 They are captured when a step is answered.  `undo` writes back the
 files of the undone step (the config used when that commit was tested);
-`undo --keep` leaves the files in the work tree alone.  Notes (`-m`) are also written
+`undo --keep` leaves the files in the work tree alone.
+Files can also be added to a step by hand (`artifact add 3 dmesg.txt`),
+edited in `$GIT_EDITOR` (`artifact edit 3 .config`) or removed (`artifact rm`).  Notes (`-m`) are also written
 to `BISECT_LOG` as `# note:` comments, which `git bisect replay` ignores.
 
 ## Examples

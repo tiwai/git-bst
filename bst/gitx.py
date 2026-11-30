@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """Thin wrappers around the git command line."""
 import os
+import shlex
 import subprocess
 import sys
+import tempfile
 
 
 class Error(Exception):
@@ -162,3 +164,18 @@ class Cat:
     def close(self):
         self.p.stdin.close()
         self.p.wait()
+
+
+def edit_text(text, suffix='.txt'):
+    """Edit `text` with the user's git editor; return the result."""
+    fd, path = tempfile.mkstemp(prefix='BST_EDIT_', suffix=suffix)
+    with os.fdopen(fd, 'w') as f:
+        f.write(text)
+    try:
+        if subprocess.call('%s %s' % (out('var', 'GIT_EDITOR'),
+                                      shlex.quote(path)), shell=True):
+            raise Error('editor failed')
+        with open(path) as f:
+            return f.read()
+    finally:
+        os.unlink(path)

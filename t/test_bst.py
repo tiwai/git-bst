@@ -143,6 +143,30 @@ class T(unittest.TestCase):
             r.bst('yes' if r.has_bug() else 'no')
         self.assertIn(r.culprit, r.git('bisect', 'log'))
 
+    def test_artifact_add_edit_rm(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        r.bst('yes' if r.has_bug() else 'no')
+        extra = os.path.join(r.dir, 'dmesg.txt')
+        with open(extra, 'w') as f:
+            f.write('oops\n')
+        r.bst('artifact', 'add', '1', 'dmesg.txt')
+        self.assertEqual(r.bst('artifact', 'cat', '1', 'dmesg.txt').stdout,
+                         'oops\n')
+        ed = os.path.join(r.dir, 'ed.sh')
+        with open(ed, 'w') as f:
+            f.write('#!/bin/sh\necho more >> "$1"\n')
+        os.chmod(ed, 0o755)
+        r.env['GIT_EDITOR'] = ed
+        r.bst('artifact', 'edit', '1', 'dmesg.txt')
+        self.assertEqual(r.bst('artifact', 'cat', '1', 'dmesg.txt').stdout,
+                         'oops\nmore\n')
+        r.bst('yes' if r.has_bug() else 'no')   # later steps survive edits
+        r.bst('artifact', 'rm', '1', 'dmesg.txt')
+        self.assertNotIn('dmesg', r.bst('show', '1').stdout)
+        self.assertEqual(len(r.bst('log').stdout.splitlines()), 3)
+        r.bst('artifact', 'rm', '1', 'dmesg.txt', check=False)
+
     def test_notes_and_artifacts(self):
         r = self.r
         r.git('config', 'bst.artifact', '.config')

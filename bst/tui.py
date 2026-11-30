@@ -21,7 +21,7 @@ HELP = """\
  Steps          Up/Down       select a step
                 Enter         details of the selected step
                 m             edit its note
-                a             saved files (view, diff, restore)
+                a             saved files (add, view, diff, edit, remove)
  Automation     A             run a test command until the end
                 v             commits still in range
  Sessions       S             save the session and end it
@@ -363,16 +363,26 @@ class Tui:
         s = self.j.steps[n - 1]
         names = sorted(k for k in s.files
                        if k.startswith('artifacts/') or k == 'run.log')
-        if not names:
-            self.say('no saved files in step %d' % n, 1)
+        if n > self.j.applied:
+            self.say('step %d is undone' % n, 1)
             return
-        i = self.menu('Files of step %d' % n, names)
+        i = self.menu('Files of step %d (first entry adds a file)' % n,
+                      ['+ add a file from the disk'] + names)
         if i is None:
             return
-        k = names[i]
-        a = self.ask_key('[v]iew  [d]iff with previous step  [r]estore?',
-                         'vdr')
-        if a == 'v':
+        if i == 0:
+            path = self.prompt('File to add: ')
+            if path:
+                self.do(lambda: print('added', self.b.add_artifact(n, path)))
+            return
+        k = names[i - 1]
+        a = self.ask_key('[v]iew  [d]iff with previous  [e]dit  [r]estore  '
+                         're[m]ove?', 'vder' + 'm')
+        if a == 'e' and k.startswith('artifacts/'):
+            self.suspended(lambda: self.edit(n, k))
+        elif a == 'm' and k.startswith('artifacts/'):
+            self.do(self.b.rm_artifact, n, k)
+        elif a == 'v':
             self.pager(k, self.blob(s.files[k]).splitlines())
         elif a == 'd':
             prev = [t for t in self.j.steps[:n - 1] if k in t.files]
@@ -388,6 +398,13 @@ class Tui:
         elif a == 'r' and k.startswith('artifacts/'):
             self.do(lambda: print('restored', self.b.write_artifact(
                 k, s.files[k])))
+
+    def edit(self, n, k):
+        try:
+            if not self.b.edit_artifact(n, k):
+                self.say('unchanged')
+        except Error as e:
+            self.say(str(e).splitlines()[0], 1)
 
     @staticmethod
     def blob(sha):

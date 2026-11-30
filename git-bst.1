@@ -103,6 +103,11 @@ which \fBgit bisect replay\fR ignores.
 List the saved files, diff them between two steps, print one, or write it
 back to where it came from.
 .TP
+\fBartifact add\fR \fIstep\fR \fIfile\fR..., \fBedit\fR \fIstep\fR \fIpath\fR, \fBrm\fR \fIstep\fR \fIpath\fR
+Add files from the disk to a step, edit a saved file with the git editor,
+or remove it from the step.
+Later steps are kept.
+.TP
 \fBcapture\fR [\fIstep\fR]
 Capture the configured files again into a step.
 .TP

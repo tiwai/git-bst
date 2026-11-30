@@ -1,0 +1,165 @@
+.\" SPDX-License-Identifier: GPL-2.0-only
+.TH GIT-BST 1 "" "git-bst" "Git Manual"
+.SH NAME
+git-bst \- bisect tool: git bisect with rollback, sessions, find-fix mode and notes
+.SH SYNOPSIS
+.nf
+\fBgit bst start\fR [\fB--fix\fR] [\fB--desc\fR \fItext\fR] [\fB--run\fR \fIcmd\fR] [\fB--artifact\fR \fIfile\fR]
+              [\fB--first-parent\fR] [\fB--no-checkout\fR] [\fInew\fR [\fIold\fR...]] [\fB--\fR \fIpath\fR...]
+\fBgit bst\fR {\fByes\fR|\fBno\fR|\fBskip\fR} [\fIrev\fR] [\fB-m\fR \fInote\fR]
+\fBgit bst undo\fR [\fIN\fR] | \fBredo\fR [\fIN\fR] | \fBamend\fR \fIstep\fR \fIanswer\fR
+\fBgit bst status\fR | \fBlog\fR | \fBshow\fR [\fIstep\fR]
+\fBgit bst note\fR [\fIstep\fR] [\fB-m\fR \fItext\fR]
+\fBgit bst artifact\fR {\fBlist\fR | \fBdiff\fR \fIa\fR \fIb\fR [\fIpath\fR] | \fBcat\fR|\fBrestore\fR \fIstep\fR \fIpath\fR}
+\fBgit bst save\fR [\fIname\fR] [\fB--keep\fR] | \fBrestore\fR \fIname\fR | \fBlist\fR | \fBdrop\fR \fIname\fR
+\fBgit bst push\fR [\fIstart-options\fR] | \fBpop\fR
+\fBgit bst run\fR [\fB--timeout\fR \fIsec\fR] [\fB--\fR] \fIcmd\fR...
+\fBgit bst set\fR {\fBmode\fR|\fBdesc\fR|\fBrun\fR|\fBartifact\fR} \fIvalue\fR
+\fBgit bst reset\fR
+.fi
+.SH DESCRIPTION
+.B git bst
+is a front end for
+.BR git-bisect (1).
+It adds rollback of wrong answers, saved and stacked sessions, a
+find-fix mode, and per-step notes and files (such as a kernel
+\&.config).
+It drives plain
+.B git bisect
+and keeps git's own state (\fBBISECT_LOG\fR, \fBrefs/bisect/*\fR), so
+.BR git-bisect (1)
+and
+.BR gitk (1)
+keep working on the same session.
+A session started with plain
+.B git bisect
+is adopted automatically.
+.PP
+Questions are phrased as "does the bug reproduce?":
+.B yes
+means the bug is present,
+.B no
+means it is absent.
+The git terms (\fBgood\fR, \fBbad\fR, \fBold\fR, \fBnew\fR, \fBfixed\fR,
+\fBbroken\fR) are accepted as well.
+.SH COMMANDS
+.TP
+\fBstart\fR [\fIoptions\fR] [\fInew\fR [\fIold\fR...]] [\fB--\fR \fIpath\fR...]
+Start a bisection.
+\fInew\fR is the first revision of the pair: the bad one when looking for
+a regression, the fixed one with \fB--fix\fR.
+Options:
+.RS
+.TP
+.B --fix
+Look for the commit that fixed a bug.
+Uses the terms \fBbroken\fR (old) and \fBfixed\fR (new).
+.TP
+\fB--desc\fR \fItext\fR
+Describe the goal of the bisection.
+.TP
+\fB--run\fR \fIcmd\fR
+Default test command for \fBrun\fR.
+.TP
+\fB--artifact\fR \fIfile\fR
+Save this file at every step (repeatable; globs allowed).
+.TP
+.BR --first-parent ", " --no-checkout ", " --reset-when-found [=\fIwhere\fR]
+Passed to \fBgit bisect start\fR.
+.RE
+.TP
+\fByes\fR | \fBno\fR | \fBskip\fR [\fIrev\fR] [\fB-m\fR \fInote\fR]
+Answer for the current commit (or \fIrev\fR) and check out the next one.
+The note, the files configured for capture and the time are recorded with
+the step.
+.TP
+\fBundo\fR [\fIN\fR], \fBredo\fR [\fIN\fR]
+Roll back the last \fIN\fR answers (default 1), or redo undone ones.
+Refs and \fBBISECT_LOG\fR are restored and only one checkout is done.
+A new answer discards the undone steps.
+.TP
+\fBamend\fR \fIstep\fR \fIanswer\fR
+Change the answer of a past step; the other answers are kept.
+.TP
+.BR status ", " log ", " show " [\fIstep\fR]"
+Show the session summary, the list of steps (undone steps are marked
+\fBx\fR), or one step in detail.
+.TP
+\fBnote\fR [\fIstep\fR] [\fB-m\fR \fItext\fR]
+Set the note of a step (default: the last one).
+Without \fB-m\fR an editor is started.
+Notes are also written to \fBBISECT_LOG\fR as "# note:" comment lines,
+which \fBgit bisect replay\fR ignores.
+.TP
+\fBartifact list\fR | \fBdiff\fR \fIa\fR \fIb\fR [\fIpath\fR] | \fBcat\fR \fIstep\fR \fIpath\fR | \fBrestore\fR \fIstep\fR \fIpath\fR
+List the saved files, diff them between two steps, print one, or write it
+back to where it came from.
+.TP
+\fBcapture\fR [\fIstep\fR]
+Capture the configured files again into a step.
+.TP
+\fBsave\fR [\fIname\fR] [\fB--keep\fR] [\fB-f\fR]
+Save the session under \fIname\fR (default s1, s2, ...) and end it with
+\fBgit bisect reset\fR, unless \fB--keep\fR is given.
+.TP
+\fBrestore\fR \fIname\fR [\fB--drop\fR]
+Restore a saved session.
+The current branch or HEAD becomes the place that \fBreset\fR returns to.
+.TP
+.BR list ", " "drop \fIname\fR"
+List or delete saved and stacked sessions.
+.TP
+\fBpush\fR [\fIstart-options\fR], \fBpop\fR [\fB-f\fR]
+\fBpush\fR saves the running session on a stack and ends it; if
+revisions are given, a new session is started.
+\fBpop\fR ends the current session (which must be finished unless
+\fB-f\fR is given) and restores the most recently stacked one.
+.TP
+\fBrun\fR [\fB--timeout\fR \fIsec\fR] [\fB--\fR] [\fIcmd\fR...]
+Run \fIcmd\fR in the top directory at each step until the bisection ends.
+Exit status 0 means the bug is absent, 125 skips the commit, 126, 127 and
+128 or more abort, anything else means the bug is present.
+This is the same in both modes.
+A timeout counts as skip.
+\fBBST_STEP\fR and \fBBST_REV\fR are set in the environment.
+Without \fIcmd\fR the command given to \fBstart --run\fR is used.
+.TP
+\fBset\fR \fIkey\fR \fIvalue\fR
+Change \fBmode\fR (\fBregression\fR or \fBfix\fR), \fBdesc\fR or \fBrun\fR,
+or add an \fBartifact\fR.
+.TP
+\fBreset\fR
+End the session (\fBgit bisect reset\fR) and forget its journal.
+.PP
+Running
+.B git bst
+without a command shows the status.
+.SH CONFIGURATION
+.TP
+.B bst.artifact
+File or glob, relative to the top directory or absolute, to save at each
+step.
+May be given several times.
+.TP
+.B bst.capture.\fIname\fR
+Shell command whose output is saved at each step as \fIname\fR.
+.PP
+Example for kernel bisection:
+.PP
+.nf
+git config --add bst.artifact .config
+git config bst.capture.kver 'make -s kernelrelease'
+.fi
+.SH FILES
+The journal is a chain of commits at \fBrefs/worktree/bst/journal\fR
+(undone steps at \fBrefs/worktree/bst/redo\fR).
+Saved sessions are kept at \fBrefs/bst/sessions/\fIname\fR and the stack
+at \fBrefs/bst/stack/\fIn\fR.
+Tested revisions are parents of the step commits, so they survive
+.BR "git gc" .
+.SH SEE ALSO
+.BR git-bisect (1)
+.SH GIT
+Part of the
+.BR git (1)
+suite.

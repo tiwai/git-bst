@@ -14,8 +14,11 @@ Requirements: Python 3.7+ (tested with 3.13) and a git with per-worktree
     make install prefix=/usr/local
     make uninstall
 
-This puts `git-bst` and its `bst/` package under `$(prefix)/lib/git-bst`
-and links `git-bst` into `$(prefix)/bin`; git then finds it as `git bst`.
+This puts `git-bst` and its `bst/` package under `$(prefix)/lib/git-bst`,
+links `git-bst` into `$(prefix)/bin` (git then finds it as `git bst`) and
+installs the man page `git-bst.1` under `$(prefix)/share/man/man1`.
+`git bst --help` shows that man page; `git bst -h` prints a short usage.
+If `man` doesn't find it, add `$(prefix)/share/man` to `MANPATH`.
 
 Without installing, run it in place from a checkout, or link the script
 (it resolves symlinks to find its package):

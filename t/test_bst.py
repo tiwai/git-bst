@@ -195,6 +195,41 @@ class T(unittest.TestCase):
         self.assertIn('keepme', r.bst('log').stdout)
         r.answer_until_done()
 
+    def test_save_restore_no_revs(self):
+        r = self.r
+        r.bst('start')                  # BISECT_TERMS appears later
+        r.bst('yes', r.c[20])
+        r.bst('no', r.c[1])
+        head = r.head()
+        r.bst('save')
+        r.bst('restore', 's1')
+        self.assertEqual(r.head(), head)
+
+    def test_restore_old_save_without_terms(self):
+        r = self.r
+        r.bst('start')
+        r.bst('yes', r.c[20])
+        r.bst('no', r.c[1])
+        head = r.head()
+        r.bst('save')
+        # rewrite s1 the way older versions stored it: no BISECT_TERMS
+        sys.path.insert(0, os.path.join(os.path.dirname(BST)))
+        from bst import gitx
+        from bst.model import load_journal
+        cwd = os.getcwd()
+        os.chdir(r.dir)
+        try:
+            j = load_journal(gitx.ref_value('refs/bst/sessions/s1'))
+            files = dict(j.meta['files'])
+            files.pop('BISECT_TERMS')
+            j.set_meta(files=files)
+            j.write(r.dir + '/.git')
+            gitx.update_refs({'refs/bst/sessions/s1': j.tip()})
+        finally:
+            os.chdir(cwd)
+        r.bst('restore', 's1')
+        self.assertEqual(r.head(), head)
+
     def test_stack(self):
         r = self.r
         r.bst('start', r.c[20], r.c[1])

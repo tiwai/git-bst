@@ -81,9 +81,12 @@ class Bst:
         gitx.update_refs({JOURNAL_REF: None, REDO_REF: None})
 
     # -- journal <-> BISECT_LOG ------------------------------------------
+    def live_files(self):
+        return {n: self.read(n) for n in FILES if self.read(n) is not None}
+
     def adopt(self, pre, steps, extra=None):
         new, old = self.terms()
-        files = {n: self.read(n) for n in FILES if self.read(n) is not None}
+        files = self.live_files()
         meta = {'mode': 'fix' if (new, old) == ('fixed', 'broken')
                 else 'regression',
                 'desc': '', 'run': '', 'artifacts': [], 'terms': [new, old],
@@ -328,6 +331,10 @@ class Bst:
         ref = prefix + name
         if gitx.ref_value(ref) and not force:
             raise Error("'%s' exists (use --force)" % name)
+        if j.meta['files'] != self.live_files():
+            # some files (e.g. BISECT_TERMS) only appear after the start
+            j.set_meta(files=self.live_files())
+            j.write(self.gd)
         gitx.update_refs({ref: j.tip()})
         print("bst: saved %d steps as '%s'" % (j.applied, name))
         if not keep:
@@ -344,6 +351,7 @@ class Bst:
             raise Error("no saved session '%s'" % name)
         j = load_journal(tip)
         files = dict(j.meta['files'])
+        files.setdefault('BISECT_TERMS', '%s\n%s\n' % tuple(j.meta['terms']))
         files['BISECT_START'] = self.start_point() + '\n'
         for n, c in files.items():
             with open(self.path(n), 'w') as f:

@@ -29,7 +29,7 @@ Without installing, run it in place from a checkout, or link the script
 
     git bst start [--fix] [--desc TEXT] [--run CMD] <new> [<old>...] [-- paths]
     git bst yes | no | skip [-m NOTE]    # "does the bug reproduce?"
-    git bst undo [N] / redo [N]          # roll back, one checkout only
+    git bst undo [N] [--keep] / redo [N]      # roll back, one checkout only
     git bst amend STEP yes|no|skip       # fix a wrong past answer
     git bst log | status | show [STEP]
     git bst note [STEP] [-m TEXT]
@@ -62,7 +62,9 @@ A timeout counts as skip.  `BST_STEP` and `BST_REV` are exported.
     git config --add bst.artifact .config        # files/globs to save
     git config bst.capture.kver 'make -s kernelrelease'   # command output
 
-They are captured when a step is answered.  Notes (`-m`) are also written
+They are captured when a step is answered.  `undo` writes back the
+files of the undone step (the config used when that commit was tested);
+`undo --keep` leaves the files in the work tree alone.  Notes (`-m`) are also written
 to `BISECT_LOG` as `# note:` comments, which `git bisect replay` ignores.
 
 ## Examples
@@ -79,7 +81,9 @@ Find a regression by hand, keeping the kernel config of every build:
 
 Made a wrong answer:
 
-    git bst undo                  # back one step, one checkout only
+    git bst undo                  # back one step, one checkout only;
+                                  # puts back the .config used then
+    git bst undo --keep           # same, but leave .config alone
     git bst amend 3 yes           # or flip step 3 and keep the others
 
 Find which commit fixed a bug (`yes` still means "bug is there"):

@@ -73,9 +73,13 @@ Answer for the current commit (or \fIrev\fR) and check out the next one.
 The note, the files configured for capture and the time are recorded with
 the step.
 .TP
-\fBundo\fR [\fIN\fR], \fBredo\fR [\fIN\fR]
+\fBundo\fR [\fB--keep\fR] [\fIN\fR], \fBredo\fR [\fIN\fR]
 Roll back the last \fIN\fR answers (default 1), or redo undone ones.
 Refs and \fBBISECT_LOG\fR are restored and only one checkout is done.
+The saved files of the undone step, such as \&.config, i.e. those used when
+the now checked-out commit was tested, are written back to the work tree.
+With \fB--keep\fR the files in the work tree are left alone.
+Nothing is overwritten if the checked-out commit was not tested at that step.
 A new answer discards the undone steps.
 .TP
 \fBamend\fR \fIstep\fR \fIanswer\fR

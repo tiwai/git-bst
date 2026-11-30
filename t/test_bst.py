@@ -179,6 +179,25 @@ class T(unittest.TestCase):
         r.bst('note', '2', '-m', 'later note')
         self.assertIn('later note', r.bst('show', '2').stdout)
 
+    def test_undo_restore_artifacts(self):
+        r = self.r
+        cfg = os.path.join(r.dir, '.config')
+        r.git('config', 'bst.artifact', '.config')
+        r.bst('start', r.c[20], r.c[1])
+        for text in ('A', 'B'):
+            with open(cfg, 'w') as f:
+                f.write(text)
+            r.bst('yes' if r.has_bug() else 'no')
+        with open(cfg, 'w') as f:
+            f.write('C')
+        r.bst('undo', '--keep')             # files are left alone
+        with open(cfg) as f:
+            self.assertEqual(f.read(), 'C')
+        r.bst('redo')
+        r.bst('undo')                       # default: config used for this commit
+        with open(cfg) as f:
+            self.assertEqual(f.read(), 'B')
+
     def test_save_restore(self):
         r = self.r
         r.bst('start', '--desc', 'x', r.c[20], r.c[1])

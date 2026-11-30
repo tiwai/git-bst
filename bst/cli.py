@@ -56,7 +56,7 @@ def cmd_answer(b, a):
 
 
 def cmd_undo(b, a):
-    b.undo(a.count)
+    b.undo(a.count, a.keep)
 
 
 def cmd_redo(b, a):
@@ -224,10 +224,7 @@ def cmd_artifact(b, a):
         sys.stdout.flush()
         sys.stdout.buffer.write(data)
         return
-    dest = b.real_path(k)
-    with open(dest, 'wb') as f:
-        f.write(data)
-    print('restored %s' % dest)
+    print('restored %s' % b.write_artifact(k, s.files[k]))
 
 
 # -- parser ---------------------------------------------------------------
@@ -264,6 +261,9 @@ def build_parser():
         p.add_argument('-m', '--message', help='note for this step')
     p = add('undo', cmd_undo, 'roll back the last answer(s)')
     p.add_argument('count', nargs='?', type=int, default=1)
+    p.add_argument('--keep', action='store_true',
+                   help='leave the files (e.g. .config) alone instead of '
+                        'restoring those of the undone step')
     p = add('redo', cmd_redo, 'redo undone answer(s)')
     p.add_argument('count', nargs='?', type=int, default=1)
     p = add('amend', cmd_amend, 'change the answer of a past step')

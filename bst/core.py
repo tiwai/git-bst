@@ -247,12 +247,32 @@ class Bst:
         j.applied = n
         j.write(self.gd)
         self.apply_state(j)
+        return j
 
-    def undo(self, count=1):
+    def write_artifact(self, tpath, sha):
+        dest = self.real_path(tpath)
+        with open(dest, 'wb') as f:
+            f.write(gitx.run('cat-file', 'blob', sha, binary=True).stdout)
+        return dest
+
+    def undo(self, count=1, keep=False):
         j = self.need()
         if count > j.applied:
             raise Error('only %d steps to undo' % j.applied)
-        self.goto(j.applied - count)
+        j = self.goto(j.applied - count)
+        if keep:
+            return
+        # the commit to test now is normally the one of the first undone step
+        s = j.steps[j.applied]
+        if s.rev != self.current_rev():
+            print('bst: not restoring files: the checked-out commit was not '
+                  'tested at step %d' % (j.applied + 1))
+            return
+        for k, sha in sorted(s.files.items()):
+            if k.startswith('artifacts/') and \
+                    not k.startswith('artifacts/captures/'):
+                print('bst: restored %s (step %d)' %
+                      (self.write_artifact(k, sha), j.applied + 1))
 
     def redo(self, count=1):
         j = self.need()

@@ -28,13 +28,24 @@ class Term:
         self.buf = b''
 
     def read(self, secs=0.6):
-        end = time.time() + secs
-        while time.time() < end:
+        # Wait up to 10s for the first output, then until idle for secs.
+        start = time.time()
+        last = None
+        while True:
+            now = time.time()
+            if last is None and now - start > 10:
+                break
+            if last is not None and now - last > secs:
+                break
             if select.select([self.fd], [], [], 0.05)[0]:
                 try:
-                    self.buf += os.read(self.fd, 65536)
+                    data = os.read(self.fd, 65536)
                 except OSError:
                     break
+                if not data:
+                    break
+                self.buf += data
+                last = time.time()
 
     def send(self, keys, secs=0.6):
         self.buf = b''

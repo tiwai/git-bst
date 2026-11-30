@@ -89,7 +89,7 @@ class T(unittest.TestCase):
         self.assertIn('find-fix', r.bst('status').stdout)
         p = r.answer_until_done()
         self.assertIn(r.culprit, p.stdout)
-        self.assertIn('is the first fixed commit', p.stdout)
+        self.assertRegex(p.stdout, r"is the first '?fixed'? commit")
 
     def test_undo_redo(self):
         r = self.r

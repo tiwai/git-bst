@@ -271,6 +271,8 @@ class Tui:
                 p = gitx.run('show', '--stat', '--format=fuller',
                              '--no-color', s.group(1), check=False)
                 lines = p.stdout.splitlines()
+        if self.b.pending:
+            self.suspended(self.b.run_pending)
         self.ui.text_popup(title, lines, self.ui.t.a['good'])
 
     # -- data -----------------------------------------------------------
@@ -1323,6 +1325,7 @@ def main(b=None):
     overrides, bad = load_overrides()
 
     def go(scr):
+        b.defer = True
         t = Tui(scr, b, pref, theme, overrides)
         if bad:
             t.say('ignored bad bst.color setting: %s' % ', '.join(bad), 1)

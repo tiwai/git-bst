@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Optional git-bst hook: show the result with terminaltexteffects (tte).
+#   git config --global bst.hook.finished /path/to/bst-finish-effect
+#   git config --global bst.finish-effect decrypt     # default: random
+[ -t 1 ] && command -v tte >/dev/null 2>&1 || exit 0
+eff=$(git config bst.finish-effect || echo -R)
+subj=$(git show -s --format=%s "$BST_REV" 2>/dev/null)
+printf 'First %s commit found\n%s %s\n' "$BST_TERM" \
+	"$(printf %.12s "$BST_REV")" "$subj" | tte $eff

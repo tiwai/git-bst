@@ -436,6 +436,23 @@ class T(unittest.TestCase):
         r.bst('undo', '2')
         self.assertEqual(r.bst('log').stdout.count('\n'), 3)
 
+    def test_finished_hook(self):
+        r = self.r
+        out = os.path.join(r.dir, '..', os.path.basename(r.dir) + '.hook')
+        r.git('config', 'bst.hook.finished',
+              'echo "$BST_EVENT $BST_REV $BST_TERM $BST_STEPS" >> ' + out)
+        r.git('config', '--add', 'bst.hook.finished', 'exit 3')
+        r.bst('start', r.c[20], r.c[1])
+        self.assertFalse(os.path.exists(out))
+        p = r.bst('run', 'test', '!', '-e', 'bug')
+        self.assertIn('hook finished exited with 3', p.stderr)
+        with open(out) as f:
+            lines = f.read().splitlines()
+        os.unlink(out)
+        self.assertEqual(len(lines), 1)
+        ev, rev, term, _ = lines[0].split()
+        self.assertEqual((ev, rev, term), ('finished', r.culprit, 'bad'))
+
 
 if __name__ == '__main__':
     unittest.main()

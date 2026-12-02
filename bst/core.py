@@ -2,6 +2,7 @@
 """Session engine: keeps git's BISECT_* state and the journal in sync."""
 import glob
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -46,6 +47,8 @@ class Bst:
     def __init__(self):
         self.gd = gitx.gitdir()
         self.top = gitx.toplevel()
+        self.defer = False      # TUI: queue hooks until the screen is free
+        self.pending = []
 
     # -- live git state -------------------------------------------------
     def path(self, name):
@@ -234,6 +237,31 @@ class Bst:
             return '/' + rel[5:]
         return os.path.join(self.top, rel)
 
+    def fire(self, event, **env):
+        """Run the bst.hook.<event> commands (failures only warn)."""
+        if self.defer:
+            self.pending.append((event, env))
+            return
+        cmds = gitx.config_all('bst.hook.' + event)
+        sys.stdout.flush()
+        for cmd in cmds:
+            e = dict(os.environ, BST_EVENT=event,
+                     **{'BST_' + k.upper(): str(v) for k, v in env.items()})
+            rc = subprocess.run(cmd, shell=True, cwd=self.top, env=e).returncode
+            if rc:
+                print('bst: hook %s exited with %d' % (event, rc),
+                      file=sys.stderr)
+
+    def run_pending(self):
+        """Run the hooks deferred while the TUI owned the terminal."""
+        pend, self.pending = self.pending, []
+        defer, self.defer = self.defer, False
+        try:
+            for event, env in pend:
+                self.fire(event, **env)
+        finally:
+            self.defer = defer
+
     def capture(self, j):
         files = {}
         pats = gitx.config_all('bst.artifact') + j.meta.get('artifacts', [])
@@ -311,6 +339,7 @@ class Bst:
             got = self.capture(j)
         got.update(files or {})
         before = j.applied
+        was_done = self.finished()
         rc = gitx.passthru('bisect', term, *([rev] if rev else []))
         j = self.sync(write=False)
         if not j or j.applied <= before:
@@ -329,6 +358,15 @@ class Bst:
             ', note' if s.note else '',
             ', %d artifacts' % sum(k.startswith('artifacts/') for k in s.files)
             if any(k.startswith('artifacts/') for k in s.files) else ''))
+        if self.finished() and not was_done:
+            self.fire('finished', rev=self.found_rev() or '', term=new,
+                      mode=j.meta['mode'], steps=j.applied)
+
+    def found_rev(self):
+        for l in reversed((self.read('BISECT_LOG') or '').splitlines()):
+            m = l.startswith('# first ') and re.search(r'\[([0-9a-f]{40,64})\]', l)
+            if m:
+                return m.group(1)
 
     def goto(self, n):
         j = self.need()

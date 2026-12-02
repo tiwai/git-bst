@@ -169,6 +169,15 @@ May be given several times.
 .B bst.capture.\fIname\fR
 Shell command whose output is saved at each step as \fIname\fR.
 .TP
+.B bst.hook.finished
+Shell command run once when the bisection finishes.
+May be given several times.
+It runs on the terminal with \fBBST_EVENT\fR, \fBBST_REV\fR (the found
+commit), \fBBST_TERM\fR, \fBBST_MODE\fR and \fBBST_STEPS\fR set;
+a failure only prints a warning.
+The script \fBcontrib/bst-finish-effect\fR shows the result with
+terminaltexteffects (effect from \fBbst.finish-effect\fR).
+.TP
 .B bst.theme
 Color theme of the full-screen interface: \fBauto\fR (default),
 \fBdark\fR, \fBlight\fR, \fBsolarized\fR or \fBmono\fR.

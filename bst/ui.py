@@ -5,6 +5,7 @@ import locale
 import os
 import re
 import time
+import unicodedata
 
 from . import gitx
 
@@ -395,6 +396,27 @@ class Form:
         return True
 
 
+def sgr(attr):
+    """ANSI escape for a curses attribute word."""
+    c = ['0']
+    for a, n in ((curses.A_BOLD, '1'), (curses.A_DIM, '2'),
+                 (curses.A_UNDERLINE, '4'), (curses.A_REVERSE, '7'),
+                 (curses.A_STANDOUT, '7')):
+        if attr & a:
+            c.append(n)
+    pair = curses.pair_number(attr & curses.A_COLOR)
+    if pair:
+        try:
+            fg, bg = curses.pair_content(pair)
+        except curses.error:
+            fg = bg = -1
+        if fg >= 0:
+            c.append('38;5;%d' % fg)
+        if bg >= 0:
+            c.append('48;5;%d' % bg)
+    return '\x1b[%sm' % ';'.join(c)
+
+
 class UI:
     def __init__(self, scr, theme='dark', overrides=None):
         self.scr = scr
@@ -402,6 +424,7 @@ class UI:
         self.g = glyphs()
         self.bg = None          # redraws the screen below a popup
         self.cursor = None
+        self.cells = {}         # (y, x) -> (char, attr): what is on screen
 
     # -- primitives ------------------------------------------------------
     def size(self):
@@ -414,6 +437,14 @@ class UI:
                 self.scr.addnstr(y, x, text, w - x, attr)
             except curses.error:
                 pass
+            for ch in text[:w - x]:
+                if unicodedata.combining(ch):
+                    continue
+                self.cells[y, x] = (ch, attr)
+                x += 1
+                if unicodedata.east_asian_width(ch) in 'WF' and x < w:
+                    self.cells[y, x] = ('', attr)
+                    x += 1
 
     def segs(self, y, x, parts, maxx=None):
         """Draw [(text, attr)...]; returns the x after the last one."""
@@ -481,11 +512,29 @@ class UI:
         """Redraw the background; call at the start of a modal loop.
         Popups drop the cursor the background asked for."""
         self.scr.erase()
+        self.cells.clear()
         self.cursor = None
         if self.bg:
             self.bg()
         if not keep:
             self.cursor = None
+
+    def dump_ansi(self):
+        """The screen as text with ANSI colors (no trailing newline)."""
+        h, w = self.size()
+        rows = []
+        for y in range(h):
+            line = [self.cells.get((y, x), (' ', 0)) for x in range(w)]
+            while line and line[-1] == (' ', 0):
+                line.pop()
+            out, last = [], None
+            for ch, attr in line:
+                if attr != last:
+                    out.append(sgr(attr))
+                    last = attr
+                out.append(ch)
+            rows.append(''.join(out) + '\x1b[0m')
+        return '\n'.join(rows)
 
     def flush(self):
         try:

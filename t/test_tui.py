@@ -285,6 +285,26 @@ class TuiTest(unittest.TestCase):
         t.send('y')
         self.assertIn('No bisect session', r.bst('status').stdout)
 
+    def test_finish_hook_screen(self):
+        r, t = self.r, self.t
+        out = r.dir + '.screen'
+        r.git('config', 'bst.hook.finished', 'cp "$BST_SCREEN" ' + out)
+        r.bst('start', r.c[20], r.c[1])
+        t.close()
+        self.t = t = Term(r)
+        t.read(1.0)
+        for _ in range(8):
+            t.send('y' if r.has_bug() else 'n')
+            if 'finished' in r.bst('status').stdout:
+                break
+        with open(out) as f:
+            scr = f.read()
+        os.unlink(out)
+        self.assertEqual(len(scr.split('\n')), 30)
+        self.assertIn('\x1b[', scr)
+        self.assertIn('finished', scr)
+        t.send('q')
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -93,8 +93,9 @@ A timeout counts as skip.  `BST_STEP` and `BST_REV` are exported.
     git config --add bst.artifact .config        # files/globs to save
     git config bst.capture.kver 'make -s kernelrelease'   # command output
     # optional: run a command when the bisection finishes; env: BST_EVENT,
-    # BST_REV, BST_TERM, BST_MODE, BST_STEPS.  contrib/bst-finish-effect
-    # shows the result with terminaltexteffects (tte).
+    # BST_REV, BST_TERM, BST_MODE, BST_STEPS; in the TUI BST_SCREEN is the
+    # screen as ANSI text.  contrib/bst-finish-effect runs terminaltexteffects
+    # (tte) on it.
     git config bst.hook.finished /path/to/contrib/bst-finish-effect
 
 They are captured when a step is answered.  `undo` writes back the

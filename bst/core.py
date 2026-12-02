@@ -252,13 +252,13 @@ class Bst:
                 print('bst: hook %s exited with %d' % (event, rc),
                       file=sys.stderr)
 
-    def run_pending(self):
+    def run_pending(self, **env):
         """Run the hooks deferred while the TUI owned the terminal."""
         pend, self.pending = self.pending, []
         defer, self.defer = self.defer, False
         try:
-            for event, env in pend:
-                self.fire(event, **env)
+            for event, ev in pend:
+                self.fire(event, **dict(ev, **env))
         finally:
             self.defer = defer
 

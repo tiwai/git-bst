@@ -3,7 +3,8 @@ git-bst (unreleased)
 
 * New bst.hook.finished: command(s) run when the bisection finishes,
   with BST_REV etc. in the environment; contrib/bst-finish-effect is
-  an opt-in example using terminaltexteffects.
+  an opt-in example using terminaltexteffects.  In the TUI the hook
+  gets the whole screen as ANSI text in BST_SCREEN.
 
 git-bst 0.2.0
 =============

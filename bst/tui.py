@@ -258,6 +258,15 @@ class Tui:
             self.say(out[-1] if ok else out[0], 0 if ok else 1)
         return ok
 
+    def run_hooks(self):
+        """Run deferred hooks; BST_SCREEN holds the current screen (ANSI)."""
+        self.load()
+        self.draw()
+        with tempfile.NamedTemporaryFile('w', suffix='.ans') as f:
+            f.write(self.ui.dump_ansi())
+            f.flush()
+            self.suspended(lambda: self.b.run_pending(screen=f.name))
+
     def finished_popup(self, fallback=()):
         log = self.b.read('BISECT_LOG') or ''
         m = [l for l in log.splitlines() if l.startswith('# first ')]
@@ -272,7 +281,7 @@ class Tui:
                              '--no-color', s.group(1), check=False)
                 lines = p.stdout.splitlines()
         if self.b.pending:
-            self.suspended(self.b.run_pending)
+            self.run_hooks()
         self.ui.text_popup(title, lines, self.ui.t.a['good'])
 
     # -- data -----------------------------------------------------------

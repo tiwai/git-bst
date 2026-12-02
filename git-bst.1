@@ -175,8 +175,10 @@ May be given several times.
 It runs on the terminal with \fBBST_EVENT\fR, \fBBST_REV\fR (the found
 commit), \fBBST_TERM\fR, \fBBST_MODE\fR and \fBBST_STEPS\fR set;
 a failure only prints a warning.
-The script \fBcontrib/bst-finish-effect\fR shows the result with
-terminaltexteffects (effect from \fBbst.finish-effect\fR).
+In the full-screen interface the terminal is released first and
+\fBBST_SCREEN\fR names a file with the current screen as ANSI text.
+The script \fBcontrib/bst-finish-effect\fR applies terminaltexteffects
+to that screen (or to the result in plain mode) (effect from \fBbst.finish-effect\fR).
 .TP
 .B bst.theme
 Color theme of the full-screen interface: \fBauto\fR (default),

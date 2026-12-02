@@ -3,13 +3,17 @@
 import curses
 import locale
 import os
+import re
+import time
+
+from . import gitx
 
 B, D, R, U = (curses.A_BOLD, curses.A_DIM, curses.A_REVERSE,
               curses.A_UNDERLINE)
 
-# name: (fg, bg) for 256 colours, (fg, bg) for 8 colours, attrs, attrs
-# without colours.
-PAL = {
+# entry: ((fg, bg) for 256 colours, (fg, bg) for 8 colours, attributes,
+# attributes without colours)
+DARK = {
     'text':     ((-1, -1), (-1, -1), 0, 0),
     'title':    ((231, 24), (7, 4), B, R | B),
     'frame':    ((73, -1), (6, -1), 0, 0),
@@ -32,6 +36,60 @@ PAL = {
     'field_on': ((16, 117), (0, 6), B, R),
     'tab_on':   ((16, 80), (0, 6), B, R | B),
 }
+# Darker, saturated foregrounds for a white background.
+LIGHT = {
+    'text':     ((-1, -1), (-1, -1), 0, 0),
+    'title':    ((231, 25), (7, 4), B, R | B),
+    'frame':    ((67, -1), (4, -1), 0, 0),
+    'accent':   ((25, -1), (4, -1), B, B),
+    'bad':      ((160, -1), (1, -1), 0, 0),
+    'good':     ((28, -1), (2, -1), 0, 0),
+    'skip':     ((130, -1), (5, -1), 0, 0),
+    'now':      ((127, -1), (5, -1), B, B),
+    'dim':      ((241, -1), (-1, -1), D, D),
+    'sel':      ((16, 153), (0, 6), B, R),
+    'key':      ((166, -1), (4, -1), B, B),
+    'err':      ((160, -1), (1, -1), B, B),
+    'ok':       ((28, -1), (2, -1), 0, 0),
+    'label':    ((24, -1), (4, -1), 0, 0),
+    'b_bad':    ((231, 160), (7, 1), B, R),
+    'b_good':   ((231, 28), (7, 2), B, R),
+    'b_skip':   ((231, 130), (7, 5), B, R),
+    'b_now':    ((231, 127), (7, 5), B, R | B),
+    'field':    ((16, 254), (-1, -1), U, U),
+    'field_on': ((231, 25), (7, 4), B, R),
+    'tab_on':   ((231, 25), (7, 4), B, R | B),
+}
+# Solarized-like, for a dark base03 background.
+SOLAR = {
+    'text':     ((-1, -1), (-1, -1), 0, 0),
+    'title':    ((230, 33), (7, 4), B, R | B),
+    'frame':    ((37, -1), (6, -1), 0, 0),
+    'accent':   ((33, -1), (4, -1), B, B),
+    'bad':      ((160, -1), (1, -1), 0, 0),
+    'good':     ((64, -1), (2, -1), 0, 0),
+    'skip':     ((136, -1), (3, -1), 0, 0),
+    'now':      ((162, -1), (5, -1), B, B),
+    'dim':      ((244, -1), (-1, -1), D, D),
+    'sel':      ((254, 237), (0, 6), B, R),
+    'key':      ((136, -1), (3, -1), B, B),
+    'err':      ((160, -1), (1, -1), B, B),
+    'ok':       ((64, -1), (2, -1), 0, 0),
+    'label':    ((66, -1), (6, -1), 0, 0),
+    'b_bad':    ((234, 160), (0, 1), B, R),
+    'b_good':   ((234, 64), (0, 2), B, R),
+    'b_skip':   ((234, 136), (0, 3), B, R),
+    'b_now':    ((234, 162), (0, 5), B, R | B),
+    'field':    ((254, 237), (-1, -1), U, U),
+    'field_on': ((234, 33), (0, 4), B, R),
+    'tab_on':   ((234, 37), (0, 6), B, R | B),
+}
+ENTRIES = tuple(DARK)
+THEMES = {'dark': DARK, 'light': LIGHT, 'solarized': SOLAR, 'mono': DARK}
+THEME_NAMES = ('auto', 'dark', 'light', 'solarized', 'mono')
+ATTRS = {'bold': B, 'dim': D, 'reverse': R, 'underline': U}
+COLOR_WORDS = ('black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan',
+               'white')
 
 UNI = dict(tl='┌', tr='┐', bl='└', br='┘', h='─', v='│', lt='├', rt='┤',
            tt='┬', bt='┴', hh='━', dot='●', on='■', off='·', cur='▶',
@@ -44,27 +102,152 @@ ASC = dict(tl='+', tr='+', bl='+', br='+', h='-', v='|', lt='+', rt='+',
 
 
 class Theme:
-    def __init__(self):
+    def __init__(self, name='dark', overrides=None):
+        self.overrides = overrides or {}
         self.a = {}
-        color = False
-        if curses.has_colors() and 'NO_COLOR' not in os.environ:
+        self.apply(name)
+
+    def apply(self, name):
+        """(Re)initialise the colour pairs for theme `name`."""
+        if name not in THEMES:
+            name = 'dark'
+        self.name = name
+        color = name != 'mono' and curses.has_colors() and \
+            'NO_COLOR' not in os.environ
+        if color:
             try:
                 curses.use_default_colors()
                 color = curses.COLORS >= 8
             except curses.error:
-                pass
+                color = False
         wide = color and curses.COLORS >= 256
-        for n, (c256, c8, attr, mono) in PAL.items():
+        for i, e in enumerate(ENTRIES, 1):
+            c256, c8, attr, mono = THEMES[name][e]
+            ov = self.overrides.get(e)
+            if ov:
+                mono = ov[2]
+                attr = ov[2]
+                c256 = c8 = (ov[0], ov[1])
             if not color:
-                self.a[n] = mono
+                self.a[e] = mono
                 continue
             fg, bg = c256 if wide else c8
+            lim = curses.COLORS
+            fg, bg = (fg if fg < lim else -1), (bg if bg < lim else -1)
             try:
-                curses.init_pair(len(self.a) + 1, fg, bg)
+                curses.init_pair(i, fg, bg)
             except curses.error:
-                self.a[n] = mono
+                self.a[e] = mono
                 continue
-            self.a[n] = curses.color_pair(len(self.a) + 1) | attr
+            self.a[e] = curses.color_pair(i) | attr
+
+
+def parse_color_word(w):
+    w = w.lower()
+    if w in ('default', 'normal'):
+        return -1
+    if w in COLOR_WORDS:
+        return COLOR_WORDS.index(w)
+    if w.startswith('bright') and w[6:] in COLOR_WORDS:
+        return 8 + COLOR_WORDS.index(w[6:])
+    if w.isdigit() and int(w) < 256:
+        return int(w)
+    return None
+
+
+def parse_color_spec(text):
+    """"[fg [bg]] [bold] [dim] [reverse] [underline]" as (fg, bg, attrs),
+    or None if it makes no sense."""
+    cols, attr = [], 0
+    for w in text.split():
+        if w.lower() in ATTRS:
+            attr |= ATTRS[w.lower()]
+        else:
+            c = parse_color_word(w)
+            if c is None or len(cols) == 2:
+                return None
+            cols.append(c)
+    if not cols and not attr:
+        return None
+    cols += [-1] * (2 - len(cols))
+    return cols[0], cols[1], attr
+
+
+def load_overrides():
+    """({entry: spec}, [bad keys]) from git config bst.color.<entry>;
+    entry names use '-' for '_' (b-bad, field-on, tab-on)."""
+    ov, bad = {}, []
+    for key, val in gitx.config_regexp(r'^bst\.color\.'):
+        name = key[len('bst.color.'):].replace('-', '_')
+        spec = parse_color_spec(val)
+        if name in ENTRIES and spec:
+            ov[name] = spec
+        else:
+            bad.append(key)
+    return ov, bad
+
+
+def parse_colorfgbg(v):
+    """'light' or 'dark' from COLORFGBG ("fg;bg"), or None."""
+    try:
+        bg = int((v or '').split(';')[-1])
+    except ValueError:
+        return None
+    return 'light' if bg in (7, 15) else 'dark' if 0 <= bg <= 8 else None
+
+
+def parse_osc11(data):
+    """'light' or 'dark' from a terminal's background colour reply."""
+    m = re.search(rb'rgb:([0-9a-fA-F]{1,4})/([0-9a-fA-F]{1,4})/'
+                  rb'([0-9a-fA-F]{1,4})', data)
+    if not m:
+        return None
+    r, g, b = (int(h, 16) / (16 ** len(h) - 1) for h in m.groups())
+    return 'light' if 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5 else 'dark'
+
+
+def query_background(timeout=0.15):
+    """Ask the terminal for its background colour (OSC 11)."""
+    if os.environ.get('TERM', 'dumb') in ('dumb', 'linux') or not (
+            os.isatty(0) and os.isatty(1)):
+        return None
+    import select
+    import termios
+    import tty
+    old = termios.tcgetattr(0)
+    try:
+        tty.setcbreak(0)
+        os.write(1, b'\x1b]11;?\x1b\\')
+        buf, end = b'', time.time() + timeout
+        while time.time() < end:
+            if not select.select([0], [], [], max(0, end - time.time()))[0]:
+                break
+            buf += os.read(0, 64)
+            if buf.endswith((b'\x07', b'\x1b\\')):
+                break
+        return parse_osc11(buf)
+    except (OSError, termios.error):
+        return None
+    finally:
+        termios.tcsetattr(0, termios.TCSAFLUSH, old)
+
+
+def pick_theme(pref, env=None, detect=query_background):
+    """Concrete theme name for a preference (auto, dark, ...)."""
+    pref = (pref or 'auto').strip().lower()
+    if pref in THEMES:
+        return pref
+    env = os.environ if env is None else env
+    return parse_colorfgbg(env.get('COLORFGBG')) or \
+        (detect() if detect else None) or 'dark'
+
+
+def theme_pref(env=None):
+    """Preference: BST_THEME, else git config bst.theme, else auto."""
+    env = os.environ if env is None else env
+    v = env.get('BST_THEME') or (gitx.config_all('bst.theme') or [''])[-1]
+    v = v.strip().lower()
+    return v if v in THEME_NAMES else 'auto'
 
 
 def glyphs():
@@ -213,9 +396,9 @@ class Form:
 
 
 class UI:
-    def __init__(self, scr):
+    def __init__(self, scr, theme='dark', overrides=None):
         self.scr = scr
-        self.t = Theme()
+        self.t = Theme(theme, overrides)
         self.g = glyphs()
         self.bg = None          # redraws the screen below a popup
         self.cursor = None

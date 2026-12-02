@@ -95,6 +95,20 @@ class Bst:
             return None
         return v['bisect_all'], v.get('bisect_steps', '?')
 
+    def range_revs(self, j):
+        """Commits still in the range (set), or None."""
+        if self.finished():
+            return None
+        new, old = j.meta['terms']
+        r = gitx.refs('refs/bisect/')
+        bad = r.get('refs/bisect/' + new)
+        goods = [v for k, v in r.items()
+                 if k.startswith('refs/bisect/%s-' % old)]
+        if not (bad and goods):
+            return None
+        p = gitx.run('rev-list', bad, '--not', *goods, check=False)
+        return set(p.stdout.split())
+
     def drop_journal(self):
         gitx.update_refs({JOURNAL_REF: None, REDO_REF: None})
 

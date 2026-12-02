@@ -54,7 +54,7 @@ A bare `git bst` on a terminal opens a curses interface (Python standard
 library only) that offers every operation; `?` lists the keys.
 
 * No session: `n` starts one (asks for mode, revisions, description, test
-  command, paths), `L` lists saved and stacked sessions.
+  command, paths, files to save at each step), `L` lists saved and stacked sessions.
 * Running session: the step list with the selected step's details below.
   `y`/`n`/`s` answer, `u`/`r` undo and
   redo, `e` amends the selected step, `m` edits its note (right after an

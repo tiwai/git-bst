@@ -101,13 +101,19 @@ class TuiTest(unittest.TestCase):
         self.assertIn('--desc', s)              # live preview
         t.send('\n')               # description -> test command
         t.send('\n')               # -> paths
-        t.send('\n')               # -> first-parent check
+        t.send('\n')               # -> files to save
+        s = t.send('.config\n')    # -> first-parent check
+        self.assertIn('--artifact', s)
         t.send('\n')               # -> buttons
         t.send('\n')               # [ Start ]
         self.assertIn('tui test', r.bst('status').stdout)
         mid = r.head()
+        with open(os.path.join(r.dir, '.config'), 'w') as f:
+            f.write('CFG\n')
         t.send('y')
         self.assertIn('1 answered', r.bst('status').stdout)
+        self.assertEqual(r.bst('artifact', 'cat', '1', '.config').stdout,
+                         'CFG\n')
         self.assertNotEqual(mid, r.head())
         t.send('u')
         self.assertIn('0 answered', r.bst('status').stdout)

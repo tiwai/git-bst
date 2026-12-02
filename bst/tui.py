@@ -953,9 +953,10 @@ class Tui:
         bad, good = TextField('Bad'), TextField('Good')
         desc, run = TextField('Description'), TextField('Test command')
         paths = TextField('Paths')
+        arts = TextField('Save files')
         fp = Check('', False, 'First parent only')
         btn = Buttons(['Start', 'Cancel'])
-        form = Form([mode, bad, good, desc, run, paths, fp, btn])
+        form = Form([mode, bad, good, desc, run, paths, arts, fp, btn])
         notes = {}
         st = {'last': 0}
 
@@ -967,6 +968,8 @@ class Tui:
                 cmd += ['--desc', desc.text.strip()]
             if run.text.strip():
                 cmd += ['--run', run.text.strip()]
+            for f in split(arts.text):
+                cmd += ['--artifact', f]
             if fp.on:
                 cmd.append('--first-parent')
             cmd += split(bad.text) + split(good.text)
@@ -981,11 +984,11 @@ class Tui:
             fix = mode.sel == 1
             bad.label = 'Fixed' if fix else 'Bad'
             good.label = 'Broken' if fix else 'Good'
-            if h < 18 or w < 60:
+            if h < 19 or w < 60:
                 ui.put(0, 0, 'terminal too small')
                 return
-            roomy = h >= 21
-            bw, bh = min(78, w - 2), 21 if roomy else 18
+            roomy = h >= 22
+            bw, bh = min(78, w - 2), 22 if roomy else 19
             x0, y0 = (w - bw) // 2, max(0, (h - bh) // 2)
             ui.box(y0, x0, bh, bw, 'Start a new bisection')
             fx, fw = x0 + 16, bw - 16 - 12
@@ -1018,6 +1021,7 @@ class Tui:
             row(desc)
             row(run, 'F2 browse')
             row(paths, 'F2 browse')
+            row(arts, 'F2 browse')
             row(fp)
             blank()
             ui.box(y, x0 + 2, 5, bw - 4, 'Preview')
@@ -1042,7 +1046,7 @@ class Tui:
             ok = self.do(self.b.start, 'fix' if fix else 'regression',
                          split(bad.text) + split(good.text),
                          split(paths.text), desc.text.strip(),
-                         run.text.strip(), [], fp.on, False, None)
+                         run.text.strip(), split(arts.text), fp.on, False, None)
             self.sel = 10 ** 6
             return ok
 
@@ -1069,7 +1073,7 @@ class Tui:
                         if i is not None:
                             cur.set(names[i] if cur is bad or not cur.text
                                     else cur.text + ' ' + names[i])
-                    elif cur in (run, paths):
+                    elif cur in (run, paths, arts):
                         p = self.browse(self.b.top)
                         if p:
                             rel = os.path.relpath(p, self.b.top)
@@ -1077,7 +1081,7 @@ class Tui:
                             if cur is run and not os.path.isabs(p):
                                 p = './' + p
                             q = shlex.quote(p)
-                            cur.set(cur.text + ' ' + q if cur is paths
+                            cur.set(cur.text + ' ' + q if cur is not run
                                     and cur.text else q)
                 elif k in ('\n', '\r', curses.KEY_ENTER):
                     if cur is btn:

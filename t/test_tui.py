@@ -15,16 +15,16 @@ from test_bst import BST, Repo
 
 
 class Term:
-    def __init__(self, repo):
+    def __init__(self, repo, cols=100, rows=30):
         self.repo = repo
         self.pid, self.fd = pty.fork()
         if self.pid == 0:
             os.chdir(repo.dir)
-            os.environ.update(repo.env, TERM='xterm', LINES='30',
-                              COLUMNS='100')
+            os.environ.update(repo.env, TERM='xterm', LINES=str(rows),
+                              COLUMNS=str(cols))
             os.execv(sys.executable, [sys.executable, BST])
         fcntl.ioctl(self.fd, termios.TIOCSWINSZ,
-                    struct.pack('HHHH', 30, 100, 0, 0))
+                    struct.pack('HHHH', rows, cols, 0, 0))
         self.buf = b''
         self.log = []
         self.start = None
@@ -49,7 +49,7 @@ class Term:
                 self.buf += data
                 if self.start is None:
                     self.start = b''
-                if len(self.start) < 2000:
+                if len(self.start) < 40000:
                     self.start += data
                 last = time.time()
 
@@ -91,14 +91,18 @@ class TuiTest(unittest.TestCase):
 
     def test_start_answer_undo(self):
         r, t = self.r, self.t
-        t.send('n')
-        t.send('r')
+        self.assertIn('Start a new bisection',
+                      t.start.decode(errors='replace'))
+        t.send('\t')                # the form opens by itself: to "Bad"
         t.send('%s\n' % r.c[20])
         t.send('%s\n' % r.c[1])
-        t.send('tui test\n')
-        t.send('\n')
-        t.send('\n')
-        t.send('n')                 # no first-parent
+        s = t.send('tui test')
+        self.assertIn('--desc', s)              # live preview
+        t.send('\n')               # description -> test command
+        t.send('\n')               # -> paths
+        t.send('\n')               # -> first-parent check
+        t.send('\n')               # -> buttons
+        t.send('\n')               # [ Start ]
         self.assertIn('tui test', r.bst('status').stdout)
         mid = r.head()
         t.send('y')
@@ -116,12 +120,55 @@ class TuiTest(unittest.TestCase):
         s = t.send('?')
         self.assertIn('undo the last answer', s)
 
+    def screen(self, cols):
+        """Restart the TUI at a given width; text drawn at start-up."""
+        self.t.close()
+        self.t = Term(self.r, cols=cols)
+        self.t.read(1.0)
+        return self.t.start.decode(errors='replace')
+
+    def test_layouts(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        r.bst('yes')
+        r.bst('undo')
+        s = self.screen(120)                    # two panes
+        for w in ('Steps & redo history', 'START', 'redo buffer', 'NOW'):
+            self.assertIn(w, s)
+        s = self.screen(100)                    # stacked
+        for w in ('STEP', '1 Summary', 'redo buffer', 'TESTING'):
+            self.assertIn(w, s)
+        self.assertNotIn('Steps & redo history', s)
+        s = self.t.send('2')                    # diff tab
+        self.assertIn('diff --git', s)
+        s = self.screen(70)                     # compact: no tab bar
+        self.assertIn('STEP', s)
+        self.assertNotIn('1 Summary', s)
+
+    def test_autorun_live(self):
+        r, t = self.r, self.t
+        r.bst('start', r.c[20], r.c[1])
+        t.close()
+        self.t = t = Term(r)
+        t.read(1.0)
+        t.send('A')
+        t.send('\x15test ! -e bug; echo step-done\n')   # command
+        s = t.send('\n', 3)                    # no timeout: runs
+        self.assertIn('step-done', s)
+        for _ in range(20):
+            if 'finished' in r.bst('status').stdout:
+                break
+            t.read(0.5)
+        self.assertIn('finished', r.bst('status').stdout)
+        t.send('q')                             # close the result popup
+        self.assertIn(r.culprit, r.git('bisect', 'log'))
+
     def test_add_artifact(self):
         r, t = self.r, self.t
         r.bst('start', r.c[20], r.c[1])
         with open(os.path.join(r.dir, 'oops.txt'), 'w') as f:
             f.write('trace\n')
-        t.send('q')
+        t.close()
         self.t = t = Term(r)
         t.read(1.0)
         t.send('y')
@@ -136,7 +183,7 @@ class TuiTest(unittest.TestCase):
     def test_save_key(self):
         r, t = self.r, self.t
         r.bst('start', r.c[20], r.c[1])
-        t.send('q')
+        t.close()
         self.t = t = Term(r)
         t.read(1.0)
         t.send('y')
@@ -150,7 +197,7 @@ class TuiTest(unittest.TestCase):
         r.bst('start', r.c[20], r.c[1])
         with open(os.path.join(r.dir, '.config'), 'w') as f:
             f.write('CFG\n')
-        t.send('q')
+        t.close()
         self.t = t = Term(r)
         t.read(1.0)
         t.send('a')                 # no steps yet: capture pattern only
@@ -167,7 +214,7 @@ class TuiTest(unittest.TestCase):
         os.mkdir(os.path.join(r.dir, 'sub'))
         with open(os.path.join(r.dir, 'sub', 'a.txt'), 'w') as f:
             f.write('deep\n')
-        t.send('q')
+        t.close()
         self.t = t = Term(r)
         t.read(1.0)
         t.send('y')
@@ -184,7 +231,7 @@ class TuiTest(unittest.TestCase):
     def test_finish_and_reset(self):
         r, t = self.r, self.t
         r.bst('start', r.c[20], r.c[1])
-        t.send('q')
+        t.close()
         self.t = t = Term(r)
         t.read(1.0)
         for _ in range(8):

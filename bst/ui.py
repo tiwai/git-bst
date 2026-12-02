@@ -294,12 +294,15 @@ class UI:
         except curses.error:
             return None
 
-    def frame(self):
-        """Redraw the background; call at the start of a modal loop."""
+    def frame(self, keep=False):
+        """Redraw the background; call at the start of a modal loop.
+        Popups drop the cursor the background asked for."""
         self.scr.erase()
         self.cursor = None
         if self.bg:
             self.bg()
+        if not keep:
+            self.cursor = None
 
     def flush(self):
         try:

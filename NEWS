@@ -1,6 +1,8 @@
-git-bst (unreleased)
-====================
+git-bst 0.2.0
+=============
 
+* TUI: framed dashboard with the commits still in the range, a start
+  form that also asks for the files to save, and popups.
 * TUI: color themes (auto, dark, light, solarized, mono), picked from
   the terminal background, switched with T and remembered in
   bst.theme; single colors can be set with bst.color.<entry>.

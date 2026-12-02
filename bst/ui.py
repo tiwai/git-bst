@@ -11,8 +11,8 @@ from . import gitx
 B, D, R, U = (curses.A_BOLD, curses.A_DIM, curses.A_REVERSE,
               curses.A_UNDERLINE)
 
-# entry: ((fg, bg) for 256 colours, (fg, bg) for 8 colours, attributes,
-# attributes without colours)
+# entry: ((fg, bg) for 256 colors, (fg, bg) for 8 colors, attributes,
+# attributes without colors)
 DARK = {
     'text':     ((-1, -1), (-1, -1), 0, 0),
     'title':    ((231, 24), (7, 4), B, R | B),
@@ -108,7 +108,7 @@ class Theme:
         self.apply(name)
 
     def apply(self, name):
-        """(Re)initialise the colour pairs for theme `name`."""
+        """(Re)initialize the color pairs for theme `name`."""
         if name not in THEMES:
             name = 'dark'
         self.name = name
@@ -197,7 +197,7 @@ def parse_colorfgbg(v):
 
 
 def parse_osc11(data):
-    """'light' or 'dark' from a terminal's background colour reply."""
+    """'light' or 'dark' from a terminal's background color reply."""
     m = re.search(rb'rgb:([0-9a-fA-F]{1,4})/([0-9a-fA-F]{1,4})/'
                   rb'([0-9a-fA-F]{1,4})', data)
     if not m:
@@ -207,7 +207,7 @@ def parse_osc11(data):
 
 
 def query_background(timeout=0.15):
-    """Ask the terminal for its background colour (OSC 11)."""
+    """Ask the terminal for its background color (OSC 11)."""
     if os.environ.get('TERM', 'dumb') in ('dumb', 'linux') or not (
             os.isatty(0) and os.isatty(1)):
         return None

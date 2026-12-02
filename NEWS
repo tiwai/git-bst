@@ -1,9 +1,9 @@
 git-bst (unreleased)
 ====================
 
-* TUI: colour themes (auto, dark, light, solarized, mono), picked from
+* TUI: color themes (auto, dark, light, solarized, mono), picked from
   the terminal background, switched with T and remembered in
-  bst.theme; single colours can be set with bst.color.<entry>.
+  bst.theme; single colors can be set with bst.color.<entry>.
 
 git-bst 0.1.2
 =============

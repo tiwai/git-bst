@@ -187,7 +187,7 @@ class TuiTest(unittest.TestCase):
         self.assertNotIn(b'48;5;24m', s)
         s = self.themed(BST_THEME='mono', **env)
         self.assertNotIn(b'48;5;', s)
-        r.git('config', 'bst.color.sel', 'no such colour')
+        r.git('config', 'bst.color.sel', 'no such color')
         s = self.themed(BST_THEME='dark', **env)
         self.assertIn(b'bad bst.color', s)
 

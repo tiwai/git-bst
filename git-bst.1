@@ -158,7 +158,7 @@ The interface offers every command above; press \fB?\fR for its keys.
 \fBm\fR edits its note (after an answer, that of the answered step), \fBa\fR handles its saved files
 (adding one opens a file browser),
 \fBA\fR runs a test command, \fBS\fR saves, \fBL\fR lists sessions,
-\fBP\fR and \fBp\fR push and pop, \fBx\fR resets, \fBT\fR switches the colour theme and \fBq\fR quits.
+\fBP\fR and \fBp\fR push and pop, \fBx\fR resets, \fBT\fR switches the color theme and \fBq\fR quits.
 .SH CONFIGURATION
 .TP
 .B bst.artifact
@@ -170,20 +170,20 @@ May be given several times.
 Shell command whose output is saved at each step as \fIname\fR.
 .TP
 .B bst.theme
-Colour theme of the full-screen interface: \fBauto\fR (default),
+Color theme of the full-screen interface: \fBauto\fR (default),
 \fBdark\fR, \fBlight\fR, \fBsolarized\fR or \fBmono\fR.
 \fBauto\fR uses \fBCOLORFGBG\fR, else asks the terminal for its
-background colour, else assumes dark.
+background color, else assumes dark.
 The environment variable \fBBST_THEME\fR overrides it, \fBNO_COLOR\fR
-turns colours off, and \fBBST_ASCII\fR draws frames with ASCII characters.
+turns colors off, and \fBBST_ASCII\fR draws frames with ASCII characters.
 The \fBT\fR key switches the theme and stores it in the global
 configuration.
 .TP
 .B bst.color.\fIentry\fR
-Override one colour of the theme: up to two colours (foreground,
+Override one color of the theme: up to two colors (foreground,
 background) followed by \fBbold\fR, \fBdim\fR, \fBreverse\fR or
 \fBunderline\fR.
-Colours are \fBdefault\fR, \fBblack\fR, \fBred\fR, \fBgreen\fR,
+Colors are \fBdefault\fR, \fBblack\fR, \fBred\fR, \fBgreen\fR,
 \fByellow\fR, \fBblue\fR, \fBmagenta\fR, \fBcyan\fR, \fBwhite\fR,
 a \fBbright\fR variant of these, or a number 0-255.
 Entries: text, title, frame, accent, bad, good, skip, now, dim, sel, key,

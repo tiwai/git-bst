@@ -65,14 +65,14 @@ library only) that offers every operation; `?` lists the keys.
   command, `v` lists the commits still in range, `S` saves, `L` picks a session, `P`/`p` push and
   pop, `x` resets, `q` quits (the session stays as it is).
 
-Colours follow the terminal background: `T` cycles the themes `auto`,
+Colors follow the terminal background: `T` cycles the themes `auto`,
 `dark`, `light`, `solarized` and `mono` and remembers the choice in
 `git config --global bst.theme` (also settable by hand, or with the
 `BST_THEME` environment variable).  `auto` looks at `COLORFGBG`, then
-asks the terminal for its background colour, and falls back to dark.
-Single colours can be overridden, e.g.
+asks the terminal for its background color, and falls back to dark.
+Single colors can be overridden, e.g.
 `git config bst.color.sel "black cyan bold"` (see git-bst(1));
-`NO_COLOR` turns colours off.
+`NO_COLOR` turns colors off.
 
 It is only a view: everything goes through the same code as the commands,
 so both can be mixed.  Without a terminal, bare `git bst` prints the status.

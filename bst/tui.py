@@ -40,7 +40,7 @@ HELP = """\
                 P             push: stack it and start a new one
                 p             pop: restore the stacked one
                 x             reset (end the session)
- Other          T             colour theme: auto, dark, light, solarized,
+ Other          T             color theme: auto, dark, light, solarized,
                               mono (remembered in git config bst.theme)
                 ?             this help
                 q             quit (the session stays as it is)

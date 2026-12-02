@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-only
-"""Colour themes: palettes, parsing, detection (no terminal needed)."""
+"""Color themes: palettes, parsing, detection (no terminal needed)."""
 import os
 import sys
 import unittest
@@ -11,7 +11,7 @@ from bst import ui  # noqa: E402
 
 
 def rgb(n):
-    """sRGB of an xterm 256-colour index (16-255)."""
+    """sRGB of an xterm 256-color index (16-255)."""
     if n >= 232:
         v = 8 + 10 * (n - 232)
         return v, v, v

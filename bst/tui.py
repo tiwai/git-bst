@@ -18,7 +18,8 @@ from . import gitx
 from .core import SESS, STACK, Bst
 from .gitx import Error
 from .model import INIT_RE, fmt_time, label_of, role_of
-from .ui import UI, Buttons, Check, Form, Radio, TextField, setup_locale
+from .ui import (THEME_NAMES, UI, Buttons, Check, Form, Radio, TextField,
+                 load_overrides, pick_theme, setup_locale, theme_pref)
 
 HELP = """\
  Answer         y / n / s     yes (bug present) / no / skip
@@ -39,7 +40,9 @@ HELP = """\
                 P             push: stack it and start a new one
                 p             pop: restore the stacked one
                 x             reset (end the session)
- Other          ?             this help
+ Other          T             colour theme: auto, dark, light, solarized,
+                              mono (remembered in git config bst.theme)
+                ?             this help
                 q             quit (the session stays as it is)
 """
 
@@ -80,9 +83,10 @@ def split(text):
 
 
 class Tui:
-    def __init__(self, scr, b):
+    def __init__(self, scr, b, pref='auto', theme='dark', overrides=None):
         self.scr, self.b = scr, b
-        self.ui = UI(scr)
+        self.pref, self.auto = pref, theme
+        self.ui = UI(scr, theme, overrides)
         self.ui.bg = self.paint
         self.sel = 10 ** 6
         self.top = 0
@@ -499,7 +503,8 @@ class Tui:
               [('a', 'files')] + ([] if fin else [('A', 'run'),
                                                   ('v', 'range')]),
               [('S', 'save'), ('x', 'reset')],
-              [('Tab', 'tabs'), ('?', 'help'), ('q', 'quit')]]
+              [('Tab', 'tabs'), ('T', 'theme'), ('?', 'help'),
+               ('q', 'quit')]]
         return g
 
     def paint_main(self, h, w):
@@ -735,7 +740,7 @@ class Tui:
         ui.keybar(h - 2, 0, w, [
             [('n', 'new')] + ([('Enter', 'restore'), ('d', 'drop')]
                               if self.idle else []),
-            [('L', 'list'), ('?', 'help'), ('q', 'quit')]])
+            [('L', 'list'), ('T', 'theme'), ('?', 'help'), ('q', 'quit')]])
         cw = min(w - 6, 78)
         ch = min(h - 6, max(9, len(self.idle) + 7))
         cy, cx = (h - 3 - ch) // 2 + 1, (w - cw) // 2
@@ -1090,6 +1095,21 @@ class Tui:
     def push(self):
         self.do(self.b.push)
 
+    def cycle_theme(self):
+        """T: next theme; remembered in the global git config."""
+        i = THEME_NAMES.index(self.pref) if self.pref in THEME_NAMES else 0
+        self.pref = THEME_NAMES[(i + 1) % len(THEME_NAMES)]
+        name = self.auto if self.pref == 'auto' else self.pref
+        self.ui.t.apply(name)
+        self.scr.clear()
+        if os.environ.get('BST_THEME'):
+            self.say('theme: %s (BST_THEME is set: not saved)' % self.pref)
+        elif gitx.run('config', '--global', 'bst.theme', self.pref,
+                      check=False).returncode:
+            self.say('theme: %s (could not save it)' % self.pref, 1)
+        else:
+            self.say('theme: %s' % self.pref)
+
     def pop(self):
         if self.ui.confirm('Drop the current session and restore\nthe '
                            'stacked one?', 'Pop', True):
@@ -1201,6 +1221,9 @@ class Tui:
                 continue
             self.msg = ('', 0)
             j = self.j
+            if k == 'T':
+                self.cycle_theme()
+                continue
             if self.run:
                 if k in ('\x1b', '\x03'):
                     self.stop_run()
@@ -1291,8 +1314,14 @@ def main(b=None):
     b = b or Bst()
     setup_locale()
 
+    pref = theme_pref()
+    theme = pick_theme(pref)
+    overrides, bad = load_overrides()
+
     def go(scr):
-        t = Tui(scr, b)
+        t = Tui(scr, b, pref, theme, overrides)
+        if bad:
+            t.say('ignored bad bst.color setting: %s' % ', '.join(bad), 1)
         try:
             t.loop()
         finally:

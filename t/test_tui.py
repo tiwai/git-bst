@@ -15,13 +15,14 @@ from test_bst import BST, Repo
 
 
 class Term:
-    def __init__(self, repo, cols=100, rows=30):
+    def __init__(self, repo, cols=100, rows=30, env=None):
         self.repo = repo
         self.pid, self.fd = pty.fork()
         if self.pid == 0:
             os.chdir(repo.dir)
             os.environ.update(repo.env, TERM='xterm', LINES=str(rows),
-                              COLUMNS=str(cols))
+                              COLUMNS=str(cols), BST_THEME='dark')
+            os.environ.update(env or {})
             os.execv(sys.executable, [sys.executable, BST])
         fcntl.ioctl(self.fd, termios.TIOCSWINSZ,
                     struct.pack('HHHH', rows, cols, 0, 0))
@@ -162,6 +163,40 @@ class TuiTest(unittest.TestCase):
         self.assertIn('finished', r.bst('status').stdout)
         t.send('q')                             # close the result popup
         self.assertIn(r.culprit, r.git('bisect', 'log'))
+
+    def themed(self, **env):
+        self.t.close()
+        self.t = Term(self.r, env=env)
+        self.t.read(1.0)
+        return self.t.start
+
+    def test_themes(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        env = {'TERM': 'xterm-256color'}
+        s = self.themed(BST_THEME='dark', **env)
+        self.assertIn(b'48;5;24m', s)           # dark title bar
+        s = self.themed(BST_THEME='light', **env)
+        self.assertIn(b'48;5;25m', s)
+        self.assertNotIn(b'48;5;24m', s)
+        s = self.themed(BST_THEME='mono', **env)
+        self.assertNotIn(b'48;5;', s)
+        r.git('config', 'bst.color.sel', 'no such colour')
+        s = self.themed(BST_THEME='dark', **env)
+        self.assertIn(b'bad bst.color', s)
+
+    def test_theme_key(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        cfg = os.path.join(r.dir, '.git', 'global-config')
+        r.env['GIT_CONFIG_GLOBAL'] = cfg
+        self.themed(BST_THEME='', GIT_CONFIG_GLOBAL=cfg, TERM='xterm')
+        self.t.send('T')                        # auto -> dark
+        self.t.send('T')                        # -> light
+        self.assertEqual(r.git('config', '--file', cfg, 'bst.theme').strip(),
+                         'light')
+        self.assertIn('theme: light', self.t.log[-1][1].decode(
+            errors='replace'))
 
     def test_add_artifact(self):
         r, t = self.r, self.t

@@ -1,5 +1,5 @@
-git-bst (unreleased)
-====================
+git-bst 0.2.1
+=============
 
 * New bst.hook.finished: command(s) run when the bisection finishes,
   with BST_REV etc. in the environment; contrib/bst-finish-effect is

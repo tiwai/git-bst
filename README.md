@@ -31,6 +31,7 @@ Without installing, run it in place from a checkout, or link the script
     git bst start [--fix] [--desc TEXT] [--run CMD] <new> [<old>...] [-- paths]
     git bst yes | no | skip [-m NOTE]    # "does the bug reproduce?"
     git bst undo [N] [--keep] / redo [N]      # roll back, one checkout only
+    git bst pick <rev>                        # test this commit next
     git bst amend STEP yes|no|skip       # fix a wrong past answer
     git bst log | status | show [STEP]
     git bst note [STEP] [-m TEXT]

@@ -34,6 +34,7 @@ HELP = """\
  Details        Tab, 1-5      summary / diff / files / run log / commits
                 PgUp/PgDn     scroll the detail pane
                 c             browse the commits around the selected one
+                              (t there: test the chosen commit next)
  Automation     A             run a test command until the end (live)
                 Esc           stop the run
                 v             commits still in range
@@ -694,7 +695,7 @@ class Tui:
                     parts.append((' ' * w, ui.t.a['sel']))
                 ui.segs(1 + r, 1, parts, w - 1)
             ui.put(h - 1, 2, ' Up/Down/PgUp/PgDn/g/G: move  Enter: show  '
-                   'q: close ', ui.t.a['dim'])
+                   't: test this next  q: close ', ui.t.a['dim'])
             st['page'] = page
         old, ui.bg = ui.bg, paint
         try:
@@ -708,6 +709,16 @@ class Tui:
                 if k in ('\n', '\r', curses.KEY_ENTER):
                     self.pager(lst[st['i']][0][:12],
                                self.show_lines(lst[st['i']][0], 'fuller'))
+                    continue
+                if k == 't':
+                    c = lst[st['i']][0]
+                    if self.b.finished():
+                        self.say('the bisection is finished', 1)
+                    elif self.ui.confirm('Check out %s and test it next?'
+                                         % c[:12], 'Test commit'):
+                        if self.do(self.b.pick, c):
+                            self.sel = 10 ** 6
+                            return
                     continue
                 st['i'] += {
                     curses.KEY_DOWN: 1, 'j': 1, curses.KEY_UP: -1, 'k': -1,

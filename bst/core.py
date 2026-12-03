@@ -369,6 +369,21 @@ class Bst:
             self.fire('finished', rev=self.found_rev() or '', term=new,
                       mode=j.meta['mode'], steps=j.applied)
 
+    def pick(self, rev):
+        """Test `rev` next instead of the suggested commit."""
+        j = self.need()
+        if self.finished():
+            raise Error('the bisection is finished')
+        full = gitx.run('rev-parse', '-q', '--verify', rev + '^{commit}',
+                        check=False).stdout.strip()
+        if not full:
+            raise Error('not a commit: %s' % rev)
+        if j.meta.get('no_checkout'):
+            gitx.run('update-ref', 'BISECT_HEAD', full)
+        else:
+            gitx.run('checkout', '-q', '--detach', full)
+        print('bst: testing %s next' % full[:12])
+
     def found_rev(self):
         for l in reversed((self.read('BISECT_LOG') or '').splitlines()):
             m = l.startswith('# first ') and re.search(r'\[([0-9a-f]{40,64})\]', l)

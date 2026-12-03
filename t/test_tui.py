@@ -168,6 +168,15 @@ class TuiTest(unittest.TestCase):
         s = self.t.send('q')
         self.assertNotIn('Commits around', s)
 
+    def test_pick(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        self.assertIn(r.c[5][:12], r.bst('pick', r.c[5]).stdout)
+        self.assertEqual(r.head(), r.c[5])
+        self.assertEqual(r.bst('pick', 'nonsense', check=False).returncode, 1)
+        r.bst('yes')
+        self.assertIn('1 answered', r.bst('status').stdout)
+
     def test_autorun_live(self):
         r, t = self.r, self.t
         r.bst('start', r.c[20], r.c[1])

@@ -61,6 +61,10 @@ def cmd_redo(b, a):
     b.redo(a.count)
 
 
+def cmd_pick(b, a):
+    b.pick(a.rev)
+
+
 def cmd_amend(b, a):
     b.amend(a.step, a.word)
 
@@ -275,6 +279,9 @@ def build_parser():
                         'restoring those of the undone step')
     p = add('redo', cmd_redo, 'redo undone answer(s)')
     p.add_argument('count', nargs='?', type=int, default=1)
+    p = add('pick', cmd_pick, 'test the given commit next (instead of the '
+            'suggested one)')
+    p.add_argument('rev')
     p = add('amend', cmd_amend, 'change the answer of a past step')
     p.add_argument('step', type=int)
     p.add_argument('word')

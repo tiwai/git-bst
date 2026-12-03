@@ -82,6 +82,21 @@ def subjects(revs):
     return res
 
 
+def neighbors(rev, tips, n=100):
+    """[(sha, subject)] newest first: up to n commits leading from rev to
+    the tips (rev excluded), rev itself, then n of its ancestors."""
+    def log(*a):
+        p = run('log', '--topo-order', '--format=%H %s', '-n%d' % n, *a,
+                check=False)
+        return [tuple(l.split(' ', 1)) if ' ' in l else (l, '')
+                for l in p.stdout.splitlines()]
+    newer = []
+    if tips:
+        newer = log('--ancestry-path', '%s..%s' % (rev, tips[0]),
+                    *tips[1:])
+    return newer + log(rev)
+
+
 def config_all(key):
     p = run('config', '--get-all', key, check=False)
     return p.stdout.splitlines() if p.returncode == 0 else []

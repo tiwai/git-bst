@@ -31,8 +31,9 @@ HELP = """\
                 Enter         details of the selected step
                 m             edit its note (also right after an answer)
                 a             saved files (add, view, diff, edit, remove)
- Details        Tab, 1-4      summary / diff / files / run log
+ Details        Tab, 1-5      summary / diff / files / run log / commits
                 PgUp/PgDn     scroll the detail pane
+                c             browse the commits around the selected one
  Automation     A             run a test command until the end (live)
                 Esc           stop the run
                 v             commits still in range
@@ -49,7 +50,7 @@ HELP = """\
 
 CHILD = ('import sys; sys.path.insert(0, %r); '
          'from bst.cli import main; sys.exit(main())')
-TABS = ('Summary', 'Diff', 'Files', 'Run log')
+TABS = ('Summary', 'Diff', 'Files', 'Run log', 'Commits')
 
 
 @contextlib.contextmanager
@@ -516,7 +517,7 @@ class Tui:
                     [('?', 'help')]]
         g = [] if fin else [[('y', yes), ('n', no), ('s', 'skip')]]
         g += [[('u', 'undo'), ('r', 'redo'), ('e', 'amend'), ('m', 'note')],
-              [('a', 'files')] + ([] if fin else [('A', 'run'),
+              [('a', 'files'), ('c', 'commits')] + ([] if fin else [('A', 'run'),
                                                   ('v', 'range')]),
               [('S', 'save'), ('x', 'reset')],
               [('Tab', 'tabs'), ('T', 'theme'), ('?', 'help'),
@@ -643,6 +644,79 @@ class Tui:
             return '%s..%s' % (' '.join(good), ' '.join(bad))
         return 'range not set yet'
 
+    def ent_rev(self, e):
+        kind, n = e
+        if kind == 'now':
+            return self.b.current_rev() or ''
+        if kind in ('step', 'redo'):
+            return self.j.steps[n - 1].rev
+        return ''
+
+    def around(self, rev):
+        r = gitx.refs('refs/bisect/')
+        bad = r.get('refs/bisect/' + self.j.meta['terms'][0])
+        if ('n', rev, bad) not in self.cache:
+            self.cache['n', rev, bad] = gitx.neighbors(
+                rev, [bad] if bad else [])
+        return self.cache['n', rev, bad]
+
+    def commit_row(self, c, subj, target):
+        a = self.ui.t.a
+        steps = self.j.steps[:self.j.applied]
+        mark = next((label_of(self.j.meta['mode'], s.role) for s in steps
+                     if s.rev == c), '')
+        if c == self.b.current_rev():
+            mark = 'now'
+        at = {'yes': 'bad', 'no': 'good', 'skip': 'skip',
+              'now': 'now'}.get(mark, 'dim')
+        return [('>' if c == target else ' ', a['accent']),
+                (' %s ' % c[:9], a['dim']), ('%-5s ' % mark, a[at]),
+                (subj, a['accent'] if c == target else a['text'])]
+
+    def commit_browser(self, rev):
+        """Scrollable commit list around rev; Enter shows a commit."""
+        ui = self.ui
+        lst = self.around(rev)
+        st = {'i': next((i for i, (c, _) in enumerate(lst) if c == rev), 0),
+              'top': 0}
+
+        def paint():
+            h, w = ui.size()
+            page = h - 2
+            st['i'] = max(0, min(st['i'], len(lst) - 1))
+            st['top'] = max(0, min(st['top'], len(lst) - page))
+            st['top'] = min(max(st['top'], st['i'] - page + 1), st['i'])
+            ui.box(0, 0, h, w, 'Commits around %s' % rev[:12])
+            for r, (c, s) in enumerate(lst[st['top']:st['top'] + page]):
+                parts = self.commit_row(c, s, rev)
+                if st['top'] + r == st['i']:
+                    parts = [(t, ui.t.a['sel']) for t, _ in parts]
+                    parts.append((' ' * w, ui.t.a['sel']))
+                ui.segs(1 + r, 1, parts, w - 1)
+            ui.put(h - 1, 2, ' Up/Down/PgUp/PgDn/g/G: move  Enter: show  '
+                   'q: close ', ui.t.a['dim'])
+            st['page'] = page
+        old, ui.bg = ui.bg, paint
+        try:
+            # center the target on entry
+            st['top'] = max(0, st['i'] - ui.size()[0] // 2)
+            while True:
+                self.draw()
+                k = self.key()
+                if k in ('q', '\x1b'):
+                    return
+                if k in ('\n', '\r', curses.KEY_ENTER):
+                    self.pager(lst[st['i']][0][:12],
+                               self.show_lines(lst[st['i']][0], 'fuller'))
+                    continue
+                st['i'] += {
+                    curses.KEY_DOWN: 1, 'j': 1, curses.KEY_UP: -1, 'k': -1,
+                    curses.KEY_NPAGE: st['page'], ' ': st['page'],
+                    curses.KEY_PPAGE: -st['page'], 'g': -len(lst),
+                    'G': len(lst)}.get(k, 0)
+        finally:
+            ui.bg = old
+
     def show_lines(self, rev, fmt):
         """Highlighted `git show` of rev as segment lists."""
         a = self.ui.t.a
@@ -672,6 +746,11 @@ class Tui:
             rev = (self.b.current_rev() or '') if kind == 'now' \
                 else j.steps[n - 1].rev
             return self.show_lines(rev, '%h %s%n%an, %ar')
+        if self.tab == 5:
+            rev = self.ent_rev(e)
+            if not rev:
+                return [[('no commit selected', a['dim'])]]
+            return [self.commit_row(c, s, rev) for c, s in self.around(rev)]
         if self.tab == 4:
             if self.run:
                 return [[(l, a['text'])] for l in self.run['buf']]
@@ -1289,6 +1368,12 @@ class Tui:
                 self.note()
             elif k == 'a':
                 self.files()
+            elif k == 'c':
+                rev = self.ent_rev(self.ents[self.sel])
+                if rev:
+                    self.commit_browser(rev)
+                else:
+                    self.say('no commit selected', 1)
             elif k in ('\n', '\r', curses.KEY_ENTER):
                 e = self.ents[self.sel]
                 L = self.detail_lines(e) if self.tab != 2 else []
@@ -1327,10 +1412,10 @@ class Tui:
         elif k in (curses.KEY_UP, 'k'):
             self.sel = max(self.sel - 1, 0)
         elif k == '\t':
-            self.tab = self.tab % 4 + 1
+            self.tab = self.tab % len(TABS) + 1
         elif k == curses.KEY_BTAB:
-            self.tab = (self.tab - 2) % 4 + 1
-        elif k in ('1', '2', '3', '4'):
+            self.tab = (self.tab - 2) % len(TABS) + 1
+        elif k in ('1', '2', '3', '4', '5'):
             self.tab = int(k)
         elif k == curses.KEY_NPAGE:
             self.scroll_detail(max(1, self.dh - 1))

@@ -152,6 +152,22 @@ class TuiTest(unittest.TestCase):
         self.assertIn('STEP', s)
         self.assertNotIn('1 Summary', s)
 
+    def test_commit_list(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        r.bst('yes')
+        s = self.screen(120)
+        s = self.t.send('5')                    # commits tab
+        self.assertIn('Commits', s)
+        self.assertIn(r.head()[:9], s)
+        s = self.t.send('c')                    # browser
+        self.assertIn('Commits around', s)
+        s = self.t.send('\n')                   # show one commit
+        self.assertIn('Author', s)
+        self.t.send('q')
+        s = self.t.send('q')
+        self.assertNotIn('Commits around', s)
+
     def test_autorun_live(self):
         r, t = self.r, self.t
         r.bst('start', r.c[20], r.c[1])

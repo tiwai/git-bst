@@ -133,7 +133,9 @@ class Tui:
             st['pos'] = max(0, min(st['pos'], len(lines) - page))
             ui.box(0, 0, h, w, title)
             for i, l in enumerate(lines[st['pos']:st['pos'] + page]):
-                ui.put(1 + i, 2, l.expandtabs(8)[:w - 4])
+                if isinstance(l, str):
+                    l = [(l, ui.t.a['text'])]
+                ui.segs(1 + i, 2, l, w - 2)
             ui.put(h - 1, 2, ' q: close  Up/Down/PgUp/PgDn/g/G: scroll ',
                    ui.t.a['dim'])
             st['page'] = page
@@ -641,6 +643,22 @@ class Tui:
             return '%s..%s' % (' '.join(good), ' '.join(bad))
         return 'range not set yet'
 
+    def show_lines(self, rev, fmt):
+        """Highlighted `git show` of rev as segment lists."""
+        a = self.ui.t.a
+        if (fmt, rev) not in self.cache:
+            p = gitx.run('show', '--stat', '-p', '--no-color',
+                         '--format=' + fmt, rev, check=False)
+            self.cache[fmt, rev] = p.stdout.splitlines()[:3000]
+        res = []
+        for l in self.cache[fmt, rev]:
+            at = a['good'] if l.startswith('+') else \
+                a['bad'] if l.startswith('-') else \
+                a['accent'] if l.startswith(('@@', 'diff ')) else \
+                a['text']
+            res.append([(l.expandtabs(8), at)])
+        return res
+
     def detail_lines(self, e):
         j, a = self.j, self.ui.t.a
         kind, n = e
@@ -653,18 +671,7 @@ class Tui:
                 return [[('no commit selected', a['dim'])]]
             rev = (self.b.current_rev() or '') if kind == 'now' \
                 else j.steps[n - 1].rev
-            if ('d', rev) not in self.cache:
-                p = gitx.run('show', '--stat', '-p', '--no-color',
-                             '--format=%h %s%n%an, %ar', rev, check=False)
-                self.cache['d', rev] = p.stdout.splitlines()[:3000]
-            res = []
-            for l in self.cache['d', rev]:
-                at = a['good'] if l.startswith('+') else \
-                    a['bad'] if l.startswith('-') else \
-                    a['accent'] if l.startswith(('@@', 'diff ')) else \
-                    a['text']
-                res.append([(l.expandtabs(8), at)])
-            return res
+            return self.show_lines(rev, '%h %s%n%an, %ar')
         if self.tab == 4:
             if self.run:
                 return [[(l, a['text'])] for l in self.run['buf']]
@@ -1284,8 +1291,14 @@ class Tui:
                 self.files()
             elif k in ('\n', '\r', curses.KEY_ENTER):
                 e = self.ents[self.sel]
-                self.pager('Details', [''.join(t for t, _ in p)
-                                       for p in self.detail_lines(e)])
+                L = self.detail_lines(e) if self.tab != 2 else []
+                kind, n = e
+                rev = (self.b.current_rev() or '') if kind == 'now' else \
+                    self.j.steps[n - 1].rev if kind in ('step', 'redo') \
+                    else ''
+                if rev:
+                    L = L + [[]] + self.show_lines(rev, '%B')
+                self.pager('Details', L)
             elif k == 'A':
                 if self.b.finished():
                     self.say('the bisection is finished', 1)

@@ -30,13 +30,13 @@ class Term:
         self.log = []
         self.start = None
 
-    def read(self, secs=0.6):
-        # Wait up to 10s for the first output, then until idle for secs.
+    def read(self, secs=0.25, first=10):
+        # Wait up to `first` s for output, then until idle for secs.
         start = time.time()
         last = None
         while True:
             now = time.time()
-            if last is None and now - start > 10:
+            if last is None and now - start > first:
                 break
             if last is not None and now - last > secs:
                 break
@@ -54,7 +54,7 @@ class Term:
                     self.start += data
                 last = time.time()
 
-    def send(self, keys, secs=0.6):
+    def send(self, keys, secs=0.25):
         self.buf = b''
         os.write(self.fd, keys.encode())
         self.read(secs)
@@ -64,7 +64,7 @@ class Term:
     def close(self):
         try:
             os.write(self.fd, b'q')
-            self.read(0.3)
+            self.read(0.3, first=0.5)
         except OSError:
             pass
         try:
@@ -79,7 +79,7 @@ class TuiTest(unittest.TestCase):
     def setUp(self):
         self.r = Repo('regression')
         self.t = Term(self.r)
-        self.t.read(1.0)
+        self.t.read(0.4)
 
     def tearDown(self):
         res = self._outcome.result
@@ -131,7 +131,7 @@ class TuiTest(unittest.TestCase):
         """Restart the TUI at a given width; text drawn at start-up."""
         self.t.close()
         self.t = Term(self.r, cols=cols)
-        self.t.read(1.0)
+        self.t.read(0.4)
         return self.t.start.decode(errors='replace')
 
     def test_layouts(self):
@@ -157,7 +157,7 @@ class TuiTest(unittest.TestCase):
         r.bst('start', r.c[20], r.c[1])
         t.close()
         self.t = t = Term(r)
-        t.read(1.0)
+        t.read(0.4)
         t.send('A')
         t.send('\x15test ! -e bug; echo step-done\n')   # command
         s = t.send('\n', 3)                    # no timeout: runs
@@ -173,7 +173,7 @@ class TuiTest(unittest.TestCase):
     def themed(self, **env):
         self.t.close()
         self.t = Term(self.r, env=env)
-        self.t.read(1.0)
+        self.t.read(0.4)
         return self.t.start
 
     def test_themes(self):
@@ -211,7 +211,7 @@ class TuiTest(unittest.TestCase):
             f.write('trace\n')
         t.close()
         self.t = t = Term(r)
-        t.read(1.0)
+        t.read(0.4)
         t.send('y')
         t.send('a')                 # menu: second entry adds a file
         t.send('\x1bOB')
@@ -226,7 +226,7 @@ class TuiTest(unittest.TestCase):
         r.bst('start', r.c[20], r.c[1])
         t.close()
         self.t = t = Term(r)
-        t.read(1.0)
+        t.read(0.4)
         t.send('y')
         t.send('S')                 # save, not skip
         t.send('\n')               # automatic name
@@ -240,7 +240,7 @@ class TuiTest(unittest.TestCase):
             f.write('CFG\n')
         t.close()
         self.t = t = Term(r)
-        t.read(1.0)
+        t.read(0.4)
         t.send('a')                 # no steps yet: capture pattern only
         t.send('\n')
         t.send('/')
@@ -257,7 +257,7 @@ class TuiTest(unittest.TestCase):
             f.write('deep\n')
         t.close()
         self.t = t = Term(r)
-        t.read(1.0)
+        t.read(0.4)
         t.send('y')
         t.send('a')
         t.send('\x1bOB')
@@ -274,7 +274,7 @@ class TuiTest(unittest.TestCase):
         r.bst('start', r.c[20], r.c[1])
         t.close()
         self.t = t = Term(r)
-        t.read(1.0)
+        t.read(0.4)
         for _ in range(8):
             t.send('y' if r.has_bug() else 'n')
             if 'finished' in r.bst('status').stdout:
@@ -292,7 +292,7 @@ class TuiTest(unittest.TestCase):
         r.bst('start', r.c[20], r.c[1])
         t.close()
         self.t = t = Term(r)
-        t.read(1.0)
+        t.read(0.4)
         for _ in range(8):
             t.send('y' if r.has_bug() else 'n')
             if 'finished' in r.bst('status').stdout:

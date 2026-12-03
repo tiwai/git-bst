@@ -1,3 +1,11 @@
+git-bst 0.2.3
+=============
+
+* TUI: a finished session shows the found commit in the header and
+  marks its step with a star; 'v' reopens the result.
+* Answering again for an already answered commit after the bisection
+  finished is refused instead of appending a duplicate step.
+
 git-bst 0.2.2
 =============
 

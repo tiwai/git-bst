@@ -466,6 +466,12 @@ class Tui:
             left = self.b.range_left(j)
             if self.b.finished():
                 right = 'finished'
+                rev = self.b.found_rev()
+                if rev:
+                    s = self.subj.get(rev) or gitx.subjects([rev]).get(rev, '')
+                    right = 'finished: %s %s' % (rev[:12], s)
+                    room = w - 8 - sum(len(t) for t, _ in parts)
+                    right = right[:max(8, room)]
             elif left:
                 right = '~%s steps (%s commits)' % (left[1], left[0])
         if right:
@@ -518,8 +524,8 @@ class Tui:
                     [('?', 'help')]]
         g = [] if fin else [[('y', yes), ('n', no), ('s', 'skip')]]
         g += [[('u', 'undo'), ('r', 'redo'), ('e', 'amend'), ('m', 'note')],
-              [('a', 'files'), ('c', 'commits')] + ([] if fin else [('A', 'run'),
-                                                  ('v', 'range')]),
+              [('a', 'files'), ('c', 'commits')] +
+              ([('v', 'result')] if fin else [('A', 'run'), ('v', 'range')]),
               [('S', 'save'), ('x', 'reset')],
               [('Tab', 'tabs'), ('T', 'theme'), ('?', 'help'),
                ('q', 'quit')]]
@@ -595,6 +601,9 @@ class Tui:
             ui.fill(y, x, w, base)
         mark = g['cur'] if sel else ' '
         tags = ''
+        found = self.b.found_rev() if kd in ('step', 'redo') else None
+        if found and not sel and j.steps[n - 1].rev == found:
+            mark = g['hit']
         if kd == 'start':
             num, badge, battr = '0', ' START', a['dim']
             rev, subj = '', self.start_text()

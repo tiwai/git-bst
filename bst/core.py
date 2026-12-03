@@ -337,6 +337,11 @@ class Bst:
         if not force:
             self.check_contradiction(j, role, rev)
         term = {'new': new, 'old': old, 'skip': 'skip'}[role]
+        at = (gitx.rev_parse(rev) if rev else None) or self.current_rev()
+        if self.finished() and any(s.rev == at and s.term == term
+                                   for s in j.steps[:j.applied]):
+            raise Error('the bisection is finished; %s is already marked %s'
+                        % ((at or '')[:12], term))
         got = {}
         full = rev and gitx.run('rev-parse', '-q', '--verify',
                                 rev + '^{commit}', check=False).stdout.strip()

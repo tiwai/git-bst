@@ -93,11 +93,11 @@ COLOR_WORDS = ('black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan',
                'white')
 
 UNI = dict(tl='┌', tr='┐', bl='└', br='┘', h='─', v='│', lt='├', rt='┤',
-           tt='┬', bt='┴', hh='━', dot='●', on='■', off='·', cur='▶',
+           tt='┬', bt='┴', hh='━', dot='●', on='■', off='·', cur='▶', hit='★',
            ok='✓', no='✗', bar='█', bar0='░', redo='┄', undo='↶',
            arrow='←', bullet='•', ell='…', spin='⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏')
 ASC = dict(tl='+', tr='+', bl='+', br='+', h='-', v='|', lt='+', rt='+',
-           tt='+', bt='+', hh='=', dot='o', on='#', off='.', cur='>',
+           tt='+', bt='+', hh='=', dot='o', on='#', off='.', cur='>', hit='*',
            ok='+', no='x', bar='#', bar0='-', redo='-', undo='<',
            arrow='<', bullet='*', ell='~', spin='|/-\\')
 

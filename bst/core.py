@@ -9,7 +9,7 @@ import sys
 import threading
 from collections import deque
 
-from . import gitx
+from . import effects, gitx
 from .gitx import Error
 from .model import (INIT_RE, JOURNAL_REF, REDO_REF, Journal, label_of,
                     load_journal, now, parse_log)
@@ -49,6 +49,7 @@ class Bst:
         self.top = gitx.toplevel()
         self.defer = False      # TUI: queue hooks until the screen is free
         self.pending = []
+        self.cells = None       # TUI: screen cells for the celebration
 
     # -- live git state -------------------------------------------------
     def path(self, name):
@@ -244,6 +245,12 @@ class Bst:
             return
         cmds = gitx.config_all('bst.hook.' + event)
         sys.stdout.flush()
+        if event == 'finished' and effects.enabled():
+            subj = gitx.out('show', '-s', '--format=%s', env.get('rev') or
+                            'HEAD', check=False)
+            effects.celebrate(['First %s commit found' % env.get('term', ''),
+                               '%.12s %s' % (env.get('rev', ''), subj)],
+                              self.cells)
         for cmd in cmds:
             e = dict(os.environ, BST_EVENT=event,
                      **{'BST_' + k.upper(): str(v) for k, v in env.items()})

@@ -97,6 +97,9 @@ A timeout counts as skip.  `BST_STEP` and `BST_REV` are exported.
     # screen as ANSI text.  contrib/bst-finish-effect runs terminaltexteffects
     # (tte) on it.
     git config bst.hook.finished /path/to/contrib/bst-finish-effect
+    # built-in alternative: fireworks when the bisection finishes
+    git config bst.celebrate true
+    git bst celebrate                  # preview
 
 They are captured when a step is answered.  `undo` writes back the
 files of the undone step (the config used when that commit was tested);

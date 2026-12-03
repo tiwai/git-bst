@@ -33,6 +33,16 @@ def arts(s):
 
 
 # -- commands -----------------------------------------------------------
+def cmd_celebrate(b, a):
+    import os
+    from . import effects
+    if not sys.stdout.isatty():
+        raise Error('celebrate needs a terminal')
+    w, h = os.get_terminal_size()
+    effects.fireworks(effects.text_cells(['git bst', 'Well done!'], h, w),
+                      h, w, secs=a.secs)
+
+
 def cmd_start(b, a):
     b.start('fix' if a.fix else 'regression', a.revs, a.paths, a.desc or '',
             a.run or '', a.artifact, a.first_parent, a.no_checkout,
@@ -312,6 +322,8 @@ def build_parser():
             'else bug present')
     p.add_argument('--timeout', type=int, help='seconds; a timeout skips')
     p.add_argument('cmd', nargs=argparse.REMAINDER)
+    p = add('celebrate', cmd_celebrate, 'preview the finish fireworks')
+    p.add_argument('--secs', type=float, default=4.0)
     p = add('reset', cmd_reset, 'end the session (git bisect reset)')
     p.add_argument('args', nargs='*')
     return ap

@@ -1,3 +1,10 @@
+git-bst (unreleased)
+====================
+
+* Built-in finish celebration: fireworks, enabled with
+  `git config bst.celebrate true`; `git bst celebrate` previews it.
+  In the TUI they fly over the current screen.
+
 git-bst 0.2.1
 =============
 

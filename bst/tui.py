@@ -19,7 +19,8 @@ from .core import SESS, STACK, Bst
 from .gitx import Error
 from .model import INIT_RE, fmt_time, label_of, role_of
 from .ui import (THEME_NAMES, UI, Buttons, Check, Form, Radio, TextField,
-                 load_overrides, pick_theme, setup_locale, theme_pref)
+                 load_overrides, pick_theme, setup_locale, sgr,
+                 theme_pref)
 
 HELP = """\
  Answer         y / n / s     yes (bug present) / no / skip
@@ -262,10 +263,12 @@ class Tui:
         """Run deferred hooks; BST_SCREEN holds the current screen (ANSI)."""
         self.load()
         self.draw()
+        self.b.cells = {k: (c, sgr(a)) for k, (c, a) in self.ui.cells.items()}
         with tempfile.NamedTemporaryFile('w', suffix='.ans') as f:
             f.write(self.ui.dump_ansi())
             f.flush()
             self.suspended(lambda: self.b.run_pending(screen=f.name))
+        self.b.cells = None
 
     def finished_popup(self, fallback=()):
         log = self.b.read('BISECT_LOG') or ''

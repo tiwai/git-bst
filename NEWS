@@ -1,3 +1,9 @@
+git-bst 0.2.4
+=============
+
+* Dim text is more readable on dark themes.
+* README and man page credit SUSE Hackweek.
+
 git-bst 0.2.3
 =============
 

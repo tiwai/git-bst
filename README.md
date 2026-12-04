@@ -261,6 +261,11 @@ Being ordinary refs, sessions can be shared with another repository:
 
     make test
 
+## Credits
+
+This project is part of SUSE Hackweek:
+<https://hackweek.opensuse.org/26/projects/enhance-git-bisection>
+
 ## License
 
 GPL-2.0-only, the same as git itself; see `LICENSE`.  Every source file

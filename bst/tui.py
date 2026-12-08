@@ -15,7 +15,7 @@ import time
 from collections import deque
 
 from . import gitx
-from .core import SESS, STACK, Bst
+from .core import SESS, STACK, Bst, role_for
 from .gitx import Error
 from .model import INIT_RE, fmt_time, label_of, role_of
 from .ui import (THEME_NAMES, UI, Buttons, Check, Form, Radio, TextField,
@@ -254,8 +254,11 @@ class Tui:
         out = [l for l in out if l.strip()]
         # git >= 2.5x quotes the term: "is the first 'bad' commit"
         done = any(re.search(r"first '?\w+'? commit", l) for l in out)
-        if done and ok:
+        if done and ok and self.b.finished():
             self.finished_popup(out)
+        elif done and ok:
+            self.ui.text_popup('Only skipped commits left', out,
+                               self.ui.t.a['err'])
         elif len(out) > 2 and (not ok or show_all):
             self.ui.text_popup('Result' if ok else 'Error', out,
                                None if ok else self.ui.t.a['err'])
@@ -887,6 +890,16 @@ class Tui:
 
     # -- actions --------------------------------------------------------
     def answer(self, word):
+        j = self.b.need(False)
+        try:
+            self.b.check_contradiction(j, role_for(
+                word, j.meta['mode'], *j.meta['terms']), None)
+        except Error as e:
+            msg = str(e).splitlines()[0].rstrip('.')+'.'
+            if not self.ui.confirm(msg + '  Answer anyway?', 'Answer'):
+                return
+            self.do(self.b.answer, word, force=True)
+            return
         self.do(self.b.answer, word)
 
     def amend(self):

@@ -334,6 +334,22 @@ class Bst:
                         full[:12], was, n, n,
                         label_of(j.meta['mode'], role)))
 
+    def last_testable(self, j, at):
+        """True if skipping `at` would leave nothing but skipped commits."""
+        new, old = j.meta['terms']
+        r = gitx.refs('refs/bisect/')
+        bad = r.get('refs/bisect/' + new)
+        goods = [v for k, v in r.items()
+                 if k.startswith('refs/bisect/%s-' % old)]
+        if not (bad and goods):
+            return False
+        skips = {v for k, v in r.items() if k.startswith('refs/bisect/skip-')}
+        skips.add(at)
+        p = gitx.run('rev-list', '--bisect-all', bad, '--not', *goods,
+                     check=False)
+        revs = {l.split()[0] for l in p.stdout.splitlines() if l.strip()}
+        return bool(revs) and not (revs - skips - {bad})
+
     def answer(self, word, rev=None, note=None, files=None, info=None,
                force=False):
         j = self.need()
@@ -347,6 +363,10 @@ class Bst:
                 s.rev == at for s in j.steps[:j.applied]):
             raise Error('no more commits to test; %s is already answered.\n'
                         'Use "git bst undo" or --force.' % (at or '')[:12])
+        if role == 'skip' and not force and self.last_testable(j, at):
+            raise Error('%s is the last commit that can be tested; '
+                        'it cannot be skipped.\nAnswer it, or use --force.'
+                        % (at or '')[:12])
         got = {}
         full = rev and gitx.run('rev-parse', '-q', '--verify',
                                 rev + '^{commit}', check=False).stdout.strip()

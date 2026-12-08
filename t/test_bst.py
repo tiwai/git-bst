@@ -309,18 +309,22 @@ class T(unittest.TestCase):
         r.bst('skip')
         r.bst('yes', h)
 
-    def test_skip_exhausted(self):
+    def test_skip_last_testable(self):
         r = self.r
-        r.bst('start', r.c[3], r.c[1])
-        for _ in range(5):
-            if 'possible first' in r.bst('log').stdout + (
-                    open(os.path.join(r.dir, '.git', 'BISECT_LOG')).read()):
-                break
-            r.bst('skip')
+        r.bst('start', r.c[4], r.c[1])
         n = r.bst('log').stdout.count('\n')
-        p = r.bst('skip', check=False)
+        r.bst('skip')                       # another is left
+        p = r.bst('skip', check=False)      # the last one: refused
         self.assertNotEqual(p.returncode, 0)
-        for w in ('yes', 'no'):
+        self.assertEqual(r.bst('log').stdout.count('\n'), n + 1)
+
+    def test_no_repeat_when_exhausted(self):
+        r = self.r
+        r.bst('start', r.c[4], r.c[1])
+        r.bst('skip')
+        r.bst('skip', '--force')
+        n = r.bst('log').stdout.count('\n')
+        for w in ('skip', 'yes', 'no'):
             self.assertNotEqual(r.bst(w, check=False).returncode, 0)
         self.assertEqual(r.bst('log').stdout.count('\n'), n)
 

@@ -309,6 +309,19 @@ class T(unittest.TestCase):
         r.bst('skip')
         r.bst('yes', h)
 
+    def test_skip_exhausted(self):
+        r = self.r
+        r.bst('start', r.c[3], r.c[1])
+        for _ in range(5):
+            if 'possible first' in r.bst('log').stdout + (
+                    open(os.path.join(r.dir, '.git', 'BISECT_LOG')).read()):
+                break
+            r.bst('skip')
+        n = r.bst('log').stdout.count('\n')
+        p = r.bst('skip', check=False)
+        self.assertNotEqual(p.returncode, 0)
+        self.assertEqual(r.bst('log').stdout.count('\n'), n)
+
     def test_save_restore(self):
         r = self.r
         r.bst('start', '--desc', 'x', r.c[20], r.c[1])

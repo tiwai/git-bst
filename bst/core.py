@@ -73,6 +73,11 @@ class Bst:
         return any(l.startswith('# first ')
                    for l in (self.read('BISECT_LOG') or '').splitlines())
 
+    def exhausted(self):
+        """Only skipped commits are left to test."""
+        return any(l.startswith('# possible first ')
+                   for l in (self.read('BISECT_LOG') or '').splitlines())
+
     def current_rev(self):
         return gitx.ref_value('BISECT_HEAD') or gitx.ref_value('HEAD')
 
@@ -338,9 +343,9 @@ class Bst:
             self.check_contradiction(j, role, rev)
         term = {'new': new, 'old': old, 'skip': 'skip'}[role]
         at = (gitx.rev_parse(rev) if rev else None) or self.current_rev()
-        if self.finished() and any(s.rev == at and s.term == term
-                                   for s in j.steps[:j.applied]):
-            raise Error('the bisection is finished; %s is already marked %s'
+        if (self.finished() or self.exhausted()) and any(
+                s.rev == at and s.term == term for s in j.steps[:j.applied]):
+            raise Error('no more commits to test; %s is already marked %s'
                         % ((at or '')[:12], term))
         got = {}
         full = rev and gitx.run('rev-parse', '-q', '--verify',
@@ -613,8 +618,7 @@ class Bst:
             j = self.need()
             if self.finished():
                 return
-            if any(l.startswith('# possible first ') for l in
-                   (self.read('BISECT_LOG') or '').splitlines()):
+            if self.exhausted():
                 print('bst: only skipped commits are left; stopping')
                 return
             env = dict(os.environ, BST_STEP=str(j.applied + 1),

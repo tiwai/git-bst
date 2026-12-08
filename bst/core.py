@@ -343,10 +343,10 @@ class Bst:
             self.check_contradiction(j, role, rev)
         term = {'new': new, 'old': old, 'skip': 'skip'}[role]
         at = (gitx.rev_parse(rev) if rev else None) or self.current_rev()
-        if (self.finished() or self.exhausted()) and any(
-                s.rev == at and s.term == term for s in j.steps[:j.applied]):
-            raise Error('no more commits to test; %s is already marked %s'
-                        % ((at or '')[:12], term))
+        if (self.finished() or self.exhausted()) and not force and any(
+                s.rev == at for s in j.steps[:j.applied]):
+            raise Error('no more commits to test; %s is already answered.\n'
+                        'Use "git bst undo" or --force.' % (at or '')[:12])
         got = {}
         full = rev and gitx.run('rev-parse', '-q', '--verify',
                                 rev + '^{commit}', check=False).stdout.strip()

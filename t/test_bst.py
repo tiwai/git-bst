@@ -320,6 +320,8 @@ class T(unittest.TestCase):
         n = r.bst('log').stdout.count('\n')
         p = r.bst('skip', check=False)
         self.assertNotEqual(p.returncode, 0)
+        for w in ('yes', 'no'):
+            self.assertNotEqual(r.bst(w, check=False).returncode, 0)
         self.assertEqual(r.bst('log').stdout.count('\n'), n)
 
     def test_save_restore(self):

@@ -1,3 +1,11 @@
+git-bst 0.2.5
+=============
+
+* TUI: a skip that leaves only skipped commits no longer shows the
+  "finished" popup; it warns instead.
+* TUI: an answer contradicting an earlier step asks for confirmation
+  instead of being refused.
+
 git-bst 0.2.4
 =============
 

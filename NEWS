@@ -1,3 +1,12 @@
+git-bst 0.2.6
+=============
+
+* Skipping the last commit that can still be tested is refused
+  (--force overrides), so it is no longer recorded as SKIP.
+* Once only skipped commits are left, answering an already answered
+  commit is refused instead of adding a duplicate step.
+* TUI: the NOW row and answer hints are hidden in that state.
+
 git-bst 0.2.5
 =============
 

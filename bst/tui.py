@@ -315,7 +315,7 @@ class Tui:
             revs.append(cur)
         self.subj = gitx.subjects(revs) if revs else {}
         e = [('start', 0)] + [('step', n) for n in range(1, j.applied + 1)]
-        if not self.b.finished():
+        if not (self.b.finished() or self.b.exhausted()):
             e.append(('now', 0))
         e += [('redo', n) for n in range(j.applied + 1, len(j.steps) + 1)]
         self.ents = e
@@ -525,7 +525,7 @@ class Tui:
         if self.run:
             return [[('Esc', 'stop the run')], [('Tab', 'tabs')],
                     [('?', 'help')]]
-        g = [] if fin else [[('y', yes), ('n', no), ('s', 'skip')]]
+        g = [] if fin or self.b.exhausted() else [[('y', yes), ('n', no), ('s', 'skip')]]
         g += [[('u', 'undo'), ('r', 'redo'), ('e', 'amend'), ('m', 'note')],
               [('a', 'files'), ('c', 'commits')] +
               ([('v', 'result')] if fin else [('A', 'run'), ('v', 'range')]),

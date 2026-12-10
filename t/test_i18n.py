@@ -52,6 +52,23 @@ class I18n(unittest.TestCase):
                 subprocess.run(['msgfmt', '-c', '--check-format', '-o',
                                 os.devnull, os.path.join(po, f)], check=True)
 
+    @unittest.skipUnless(HAVE_MSGFMT, 'msgfmt not available')
+    def test_start_hint_fits(self):
+        # the hint line of the start dialog is clipped to 74 cells
+        import gettext
+        msg = (' Tab/Up/Down move  Space toggle  F2 pick  '
+               'Enter next/start  Esc cancel')
+        po = os.path.join(TOP, 'po')
+        for f in sorted(os.listdir(po)):
+            if not f.endswith('.po'):
+                continue
+            mo = os.path.join(self.d, f[:-3] + '.mo')
+            subprocess.run(['msgfmt', '-o', mo, os.path.join(po, f)],
+                           check=True)
+            with open(mo, 'rb') as fp:
+                t = gettext.GNUTranslations(fp)
+            self.assertLessEqual(cells(t.gettext(msg)), 74, f)
+
     def test_width(self):
         self.assertEqual(cells('abc'), 3)
         self.assertEqual(cells('日本語'), 6)

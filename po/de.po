@@ -1092,7 +1092,7 @@ msgstr "Vorschau"
 
 #: bst/tui.py:1200
 msgid " Tab/Up/Down move  Space toggle  F2 pick  Enter next/start  Esc cancel"
-msgstr " Tab/Up/Down bewegen  Space umschalten  F2 wählen  Enter weiter/Start  Esc abbrechen"
+msgstr " Tab/Up/Down bewegen  Space schalten  F2 wählen  Enter weiter  Esc Abbruch"
 
 #: bst/tui.py:1239
 msgid "Pick a revision"

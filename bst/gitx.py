@@ -6,6 +6,8 @@ import subprocess
 import sys
 import tempfile
 
+from .i18n import _
+
 
 class Error(Exception):
     pass
@@ -17,7 +19,7 @@ def run(*args, input=None, check=True, env=None, binary=False):
                        env=e, text=not binary)
     if check and p.returncode:
         err = p.stderr.decode(errors='replace') if binary else p.stderr
-        raise Error('git %s: %s' % (' '.join(args[:2]), err.strip()))
+        raise Error(_('git %s: %s') % (' '.join(args[:2]), err.strip()))
     return p
 
 
@@ -77,7 +79,7 @@ def subjects(revs):
     if revs:
         for line in out('log', '--no-walk=unsorted', '--format=%H %s',
                         *revs).splitlines():
-            sha, _, subj = line.partition(' ')
+            sha, __, subj = line.partition(' ')
             res[sha] = subj
     return res
 
@@ -171,7 +173,7 @@ class Cat:
         self.p.stdin.flush()
         hdr = self.p.stdout.readline().split()
         if len(hdr) != 3:
-            raise Error('missing object %s' % sha)
+            raise Error(_('missing object %s') % sha)
         data = self.p.stdout.read(int(hdr[2]))
         self.p.stdout.read(1)
         return data
@@ -190,7 +192,7 @@ def edit_text(text, suffix='.txt'):
     try:
         if subprocess.call('%s %s' % (out('var', 'GIT_EDITOR'),
                                       shlex.quote(path)), shell=True):
-            raise Error('editor failed')
+            raise Error(_('editor failed'))
         with open(path) as f:
             return f.read()
     finally:

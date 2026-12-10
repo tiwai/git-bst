@@ -10,6 +10,7 @@ import threading
 from collections import deque
 
 from . import effects, gitx
+from .i18n import _
 from .gitx import Error
 from .model import (INIT_RE, JOURNAL_REF, REDO_REF, Journal, label_of,
                     load_journal, now, parse_log)
@@ -23,9 +24,9 @@ NAME_RE = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]*$')
 def check_name(name):
     if (not NAME_RE.match(name) or '..' in name
             or name.endswith(('.', '.lock'))):
-        raise Error("invalid session name '%s': use letters, digits, "
+        raise Error(_("invalid session name '%s': use letters, digits, "
                     "'_', '-' and '.' only (no spaces or slashes, "
-                    "not starting with '-' or '.')" % name)
+                    "not starting with '-' or '.')") % name)
 STACK = 'refs/bst/stack/'
 
 
@@ -48,7 +49,7 @@ def role_for(word, mode, new, old):
         return 'new'
     if word == old:
         return 'old'
-    raise Error("unknown answer '%s' (use yes, no, skip, '%s' or '%s')"
+    raise Error(_("unknown answer '%s' (use yes, no, skip, '%s' or '%s')")
                 % (word, new, old))
 
 
@@ -163,7 +164,7 @@ class Bst:
                 self.drop_journal()
             return None
         new, old = self.terms()
-        pre, steps, _ = parse_log(self.read('BISECT_LOG') or '', new, old)
+        pre, steps, __ = parse_log(self.read('BISECT_LOG') or '', new, old)
         j = load_journal()
         if j is None or j.pre != pre:
             j = self.adopt(pre, steps, extra)
@@ -188,7 +189,7 @@ class Bst:
     def need(self, write=True):
         j = self.sync(write)
         if not j:
-            raise Error('no bisect session in progress (try: git bst start)')
+            raise Error(_('no bisect session in progress (try: git bst start)'))
         return j
 
     def write_log(self, j, tail=None):
@@ -235,8 +236,8 @@ class Bst:
         gitx.update_refs(upd)
         self.set_ancestors_ok(j)
         # with only one side known, git would bisect the whole history
-        if (any(t == new for t, _ in seen) and
-                any(t == old for t, _ in seen)):
+        if (any(t == new for t, __ in seen) and
+                any(t == old for t, __ in seen)):
             gitx.passthru('bisect', 'next')
 
     # -- artifacts --------------------------------------------------------
@@ -270,7 +271,7 @@ class Bst:
                      **{'BST_' + k.upper(): str(v) for k, v in env.items()})
             rc = subprocess.run(cmd, shell=True, cwd=self.top, env=e).returncode
             if rc:
-                print('bst: hook %s exited with %d' % (event, rc),
+                print(_('bst: hook %s exited with %d') % (event, rc),
                       file=sys.stderr)
 
     def run_pending(self, **env):
@@ -303,8 +304,8 @@ class Bst:
               artifacts=(), first_parent=False, no_checkout=False,
               reset_when_found=None):
         if self.running():
-            raise Error('a bisect session is in progress '
-                        '(see: git bst save / push)')
+            raise Error(_('a bisect session is in progress '
+                        '(see: git bst save / push)'))
         args = ['bisect', 'start']
         if mode == 'fix':
             args += ['--term-old=broken', '--term-new=fixed']
@@ -320,7 +321,7 @@ class Bst:
             args += ['--'] + list(paths)
         rc = gitx.passthru(*args)
         if rc and not self.running():
-            raise Error('git bisect start failed')
+            raise Error(_('git bisect start failed'))
         self.sync(extra={'mode': mode, 'desc': desc, 'run': run,
                          'artifacts': list(artifacts)})
 
@@ -336,10 +337,10 @@ class Bst:
             if s.rev == full and s.role not in (role, 'skip'):
                 was = label_of(j.meta['mode'], s.role)
                 raise Error(
-                    '%s was already answered "%s" at step %d.\n'
+                    _('%s was already answered "%s" at step %d.\n'
                     'To correct it: "git bst undo" (if it is the last '
                     'steps) and answer again, or "git bst amend %d %s".\n'
-                    'Use --force to answer anyway.' % (
+                    'Use --force to answer anyway.') % (
                         full[:12], was, n, n,
                         label_of(j.meta['mode'], role)))
 
@@ -350,14 +351,14 @@ class Bst:
         only overrides an earlier skip; a real yes/no stays.
         """
         if self.finished():
-            raise Error('the bisection is finished; nothing left to test.\n'
-                        'Use "git bst undo" or "git bst amend".')
+            raise Error(_('the bisection is finished; nothing left to test.\n'
+                        'Use "git bst undo" or "git bst amend".'))
         if not self.exhausted():
             return
         prev = [s for s in j.steps[:j.applied] if s.rev == at]
         if prev and not (force and all(s.role == 'skip' for s in prev)):
-            raise Error('no more commits to test; %s is already answered.\n'
-                        'Use "git bst undo" or "git bst amend".'
+            raise Error(_('no more commits to test; %s is already answered.\n'
+                        'Use "git bst undo" or "git bst amend".')
                         % (at or '')[:12])
 
     def last_testable(self, j, at):
@@ -387,14 +388,14 @@ class Bst:
         at = (gitx.rev_parse(rev) if rev else None) or self.current_rev()
         self.check_repeat(j, at, force)
         if role == 'skip' and not force and self.last_testable(j, at):
-            raise Error('%s is the last commit that can be tested; '
-                        'it cannot be skipped.\nAnswer it, or use --force.'
+            raise Error(_('%s is the last commit that can be tested; '
+                        'it cannot be skipped.\nAnswer it, or use --force.')
                         % (at or '')[:12])
         got = {}
         full = rev and gitx.run('rev-parse', '-q', '--verify',
                                 rev + '^{commit}', check=False).stdout.strip()
         if full and full != self.current_rev():
-            print('bst: %s is not checked out; saving no files' % full[:12])
+            print(_('bst: %s is not checked out; saving no files') % full[:12])
         else:
             got = self.capture(j)
         got.update(files or {})
@@ -403,7 +404,7 @@ class Bst:
         rc = gitx.passthru('bisect', term, *([rev] if rev else []))
         j = self.sync(write=False)
         if not j or j.applied <= before:
-            raise Error('answer not recorded (git bisect exit %d)' % rc)
+            raise Error(_('answer not recorded (git bisect exit %d)') % rc)
         s = j.steps[-1]
         s.files.update(got)
         s.info.update(ts=now(), src='bst', aok=self.ancestors_ok(),
@@ -413,7 +414,7 @@ class Bst:
         s.commit = None
         j.write(self.gd)
         self.write_log(j)
-        print('bst: step %d: %s %s%s%s' % (
+        print(_('bst: step %d: %s %s%s%s') % (
             j.applied, label_of(j.meta['mode'], s.role), s.rev[:12],
             ', note' if s.note else '',
             ', %d artifacts' % sum(k.startswith('artifacts/') for k in s.files)
@@ -426,23 +427,23 @@ class Bst:
         """Test `rev` next instead of the suggested commit."""
         j = self.need()
         if self.finished():
-            raise Error('the bisection is finished')
+            raise Error(_('the bisection is finished'))
         full = gitx.run('rev-parse', '-q', '--verify', rev + '^{commit}',
                         check=False).stdout.strip()
         if not full:
-            raise Error('not a commit: %s' % rev)
+            raise Error(_('not a commit: %s') % rev)
         for n, s in enumerate(j.steps[:j.applied], 1):
             if s.rev == full:
-                raise Error('%s was already answered at step %d'
+                raise Error(_('%s was already answered at step %d')
                             % (full[:12], n))
         left = self.range_revs(j)
         if left is not None and full not in left:
-            raise Error('%s is outside the range left to test' % full[:12])
+            raise Error(_('%s is outside the range left to test') % full[:12])
         if j.meta.get('no_checkout'):
             gitx.run('update-ref', 'BISECT_HEAD', full)
         else:
             gitx.run('checkout', '-q', '--detach', full)
-        print('bst: testing %s next' % full[:12])
+        print(_('bst: testing %s next') % full[:12])
 
     def found_rev(self):
         for l in reversed((self.read('BISECT_LOG') or '').splitlines()):
@@ -453,7 +454,7 @@ class Bst:
     def goto(self, n):
         j = self.need()
         if not 0 <= n <= len(j.steps):
-            raise Error('no such state: %d answered steps (have %d)'
+            raise Error(_('no such state: %d answered steps (have %d)')
                         % (n, len(j.steps)))
         j.applied = n
         j.write(self.gd)
@@ -470,7 +471,7 @@ class Bst:
         """Store data (bytes) or the file `src` as artifact of step n."""
         j = self.need()
         if not 1 <= n <= j.applied:
-            raise Error('no such step: %d' % n)
+            raise Error(_('no such step: %d') % n)
         sha = gitx.hash_data(data) if src is None else gitx.hash_file(src)
         j.steps[n - 1].files[tpath] = sha
         j.steps[n - 1].commit = None
@@ -478,17 +479,17 @@ class Bst:
 
     def add_artifact(self, n, path):
         if not os.path.isfile(path):
-            raise Error('not a file: %s' % path)
+            raise Error(_('not a file: %s') % path)
         self.put_artifact(n, self.tree_path(path), src=path)
         return self.tree_path(path)
 
     def edit_artifact(self, n, tpath):
         j = self.need()
         if not 1 <= n <= j.applied:
-            raise Error('no such step: %d' % n)
+            raise Error(_('no such step: %d') % n)
         sha = j.steps[n - 1].files.get(tpath)
         if not sha:
-            raise Error("step has no artifact '%s'" % tpath)
+            raise Error(_("step has no artifact '%s'") % tpath)
         old = gitx.run('cat-file', 'blob', sha, binary=True).stdout
         new = gitx.edit_text(old.decode(errors='replace'),
                              '-' + os.path.basename(tpath))
@@ -500,9 +501,9 @@ class Bst:
     def rm_artifact(self, n, tpath):
         j = self.need()
         if not 1 <= n <= j.applied:
-            raise Error('no such step: %d' % n)
+            raise Error(_('no such step: %d') % n)
         if tpath not in j.steps[n - 1].files:
-            raise Error("step has no artifact '%s'" % tpath)
+            raise Error(_("step has no artifact '%s'") % tpath)
         del j.steps[n - 1].files[tpath]
         j.steps[n - 1].commit = None
         j.write(self.gd)
@@ -510,32 +511,32 @@ class Bst:
     def undo(self, count=1, keep=False):
         j = self.need()
         if count > j.applied:
-            raise Error('only %d steps to undo' % j.applied)
+            raise Error(_('only %d steps to undo') % j.applied)
         j = self.goto(j.applied - count)
         if keep:
             return
         # the commit to test now is normally the one of the first undone step
         s = j.steps[j.applied]
         if s.rev != self.current_rev():
-            print('bst: not restoring files: the checked-out commit was not '
-                  'tested at step %d' % (j.applied + 1))
+            print(_('bst: not restoring files: the checked-out commit was not '
+                  'tested at step %d') % (j.applied + 1))
             return
         for k, sha in sorted(s.files.items()):
             if k.startswith('artifacts/') and \
                     not k.startswith('artifacts/captures/'):
-                print('bst: restored %s (step %d)' %
+                print(_('bst: restored %s (step %d)') %
                       (self.write_artifact(k, sha), j.applied + 1))
 
     def redo(self, count=1):
         j = self.need()
         if j.applied + count > len(j.steps):
-            raise Error('only %d steps to redo' % (len(j.steps) - j.applied))
+            raise Error(_('only %d steps to redo') % (len(j.steps) - j.applied))
         self.goto(j.applied + count)
 
     def amend(self, n, word):
         j = self.need()
         if not 1 <= n <= j.applied:
-            raise Error('no such step: %d' % n)
+            raise Error(_('no such step: %d') % n)
         new, old = j.meta['terms']
         s = j.steps[n - 1]
         s.role = role_for(word, j.meta['mode'], new, old)
@@ -550,7 +551,7 @@ class Bst:
     def set_note(self, n, text):
         j = self.need()
         if not 1 <= n <= j.applied:
-            raise Error('no such step: %d' % n)
+            raise Error(_('no such step: %d') % n)
         j.steps[n - 1].note = text
         j.steps[n - 1].commit = None
         j.write(self.gd)
@@ -559,7 +560,7 @@ class Bst:
     def recapture(self, n):
         j = self.need()
         if not 1 <= n <= j.applied:
-            raise Error('no such step: %d' % n)
+            raise Error(_('no such step: %d') % n)
         j.steps[n - 1].files.update(self.capture(j))
         j.steps[n - 1].commit = None
         j.write(self.gd)
@@ -567,24 +568,24 @@ class Bst:
     def set_meta(self, key, value):
         j = self.need()
         if key == 'mode' and value not in ('regression', 'fix'):
-            raise Error('mode must be regression or fix')
+            raise Error(_('mode must be regression or fix'))
         terms = tuple(j.meta['terms'])
         if key == 'mode' and (value, terms) in (
                 ('fix', ('bad', 'good')), ('regression', ('fixed', 'broken'))):
-            raise Error("mode '%s' doesn't fit the session terms %s/%s "
-                        "(--fix must be given at start)" % ((value,) + terms))
+            raise Error(_("mode '%s' doesn't fit the session terms %s/%s "
+                        "(--fix must be given at start)") % ((value,) + terms))
         if key == 'artifact':
             j.set_meta(artifacts=j.meta.get('artifacts', []) + [value])
         elif key in ('mode', 'desc', 'run'):
             j.set_meta(**{key: value})
         else:
-            raise Error('unknown setting: %s' % key)
+            raise Error(_('unknown setting: %s') % key)
         j.write(self.gd)
 
     def reset(self, args=()):
         rc = gitx.passthru('bisect', 'reset', *args)
         if rc:
-            raise Error('git bisect reset failed')
+            raise Error(_('git bisect reset failed'))
         self.drop_journal()
 
     # -- sessions -------------------------------------------------------
@@ -604,25 +605,25 @@ class Bst:
         name = name or self.auto_name(prefix)
         ref = prefix + name
         if gitx.ref_value(ref) and not force:
-            raise Error("'%s' exists (use --force)" % name)
+            raise Error(_("'%s' exists (use --force)") % name)
         if j.meta['files'] != self.live_files():
             # some files (e.g. BISECT_TERMS) only appear after the start
             j.set_meta(files=self.live_files())
             j.write(self.gd)
         gitx.update_refs({ref: j.tip()})
-        print("bst: saved %d steps as '%s'" % (j.applied, name))
+        print(_("bst: saved %d steps as '%s'") % (j.applied, name))
         if not keep:
             self.reset()
         return name
 
     def restore(self, name, drop=False, prefix=SESS):
         if self.running():
-            raise Error('a bisect session is in progress '
-                        '(save or reset it first)')
+            raise Error(_('a bisect session is in progress '
+                        '(save or reset it first)'))
         ref = prefix + name
         tip = gitx.ref_value(ref)
         if not tip:
-            raise Error("no saved session '%s'" % name)
+            raise Error(_("no saved session '%s'") % name)
         j = load_journal(tip)
         files = dict(j.meta['files'])
         files.setdefault('BISECT_TERMS', '%s\n%s\n' % tuple(j.meta['terms']))
@@ -646,7 +647,7 @@ class Bst:
 
     def push(self, **startargs):
         if not self.running():
-            raise Error('no bisect session to push')
+            raise Error(_('no bisect session to push'))
         self.save(prefix=STACK)
         if startargs.get('revs') or startargs.get('paths'):
             self.start(**startargs)
@@ -654,11 +655,11 @@ class Bst:
     def pop(self, force=False):
         stack = sorted(gitx.refs(STACK))
         if not stack:
-            raise Error('the stack is empty')
+            raise Error(_('the stack is empty'))
         if self.running():
             j = self.sync()
             if j.applied and not self.finished() and not force:
-                raise Error('the current session is unfinished (use --force)')
+                raise Error(_('the current session is unfinished (use --force)'))
             self.reset()
         name = stack[-1][len(STACK):]
         self.restore(name, drop=True, prefix=STACK)
@@ -671,7 +672,7 @@ class Bst:
             if self.finished():
                 return
             if self.exhausted():
-                print('bst: only skipped commits are left; stopping')
+                print(_('bst: only skipped commits are left; stopping'))
                 return
             env = dict(os.environ, BST_STEP=str(j.applied + 1),
                        BST_REV=self.current_rev() or '')
@@ -703,7 +704,7 @@ class Bst:
             elif rc == 125:
                 word, note = 'skip', ''
             elif rc >= 126:
-                raise Error('test exited with %d, aborting' % rc)
+                raise Error(_('test exited with %d, aborting') % rc)
             else:
                 word, note = 'yes', ''
             log = gitx.hash_data(''.join(tail).encode())

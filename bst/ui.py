@@ -484,7 +484,7 @@ class UI:
             seg = []
             for k, l in gr:
                 seg += [(k, a['key']), (' ' + l + '  ', a['text'])]
-            n = sum(len(t) for t, _ in seg)
+            n = sum(len(t) for t, __ in seg)
             if parts:
                 n += len(sep)
             if used + n > w - 2:

@@ -6,6 +6,7 @@ import subprocess
 import sys
 
 from . import __version__, gitx
+from .i18n import _
 from .core import SESS, STACK, Bst
 from .gitx import Error
 from .model import fmt_time, label_of
@@ -20,7 +21,7 @@ def short(rev):
 def pick_step(j, arg):
     n = j.applied if arg is None else arg
     if not 1 <= n <= len(j.steps):
-        raise Error('no such step: %s' % n)
+        raise Error(_('no such step: %s') % n)
     return n, j.steps[n - 1]
 
 
@@ -37,7 +38,7 @@ def cmd_celebrate(b, a):
     import os
     from . import effects
     if not sys.stdout.isatty():
-        raise Error('celebrate needs a terminal')
+        raise Error(_('celebrate needs a terminal'))
     w, h = os.get_terminal_size()
     effects.fireworks(effects.text_cells(['git bst', 'Well done!'], h, w),
                       h, w, secs=a.secs)
@@ -95,14 +96,14 @@ def cmd_restore(b, a):
 def cmd_drop(b, a):
     ref = (STACK if a.stack else SESS) + a.name
     if not gitx.ref_value(ref):
-        raise Error("no such entry '%s'" % a.name)
+        raise Error(_("no such entry '%s'") % a.name)
     gitx.update_refs({ref: None})
 
 
 def cmd_list(b, a):
     for title, prefix in (('stack', STACK), ('saved', SESS)):
         for name, j in b.sessions(prefix):
-            print('%-6s %-8s %3d steps  %-10s %s' % (
+            print(('%-6s %-8s %3d steps  %-10s %s') % (
                 title, name, j.applied, j.meta['mode'], j.meta['desc']))
 
 
@@ -123,44 +124,44 @@ def cmd_run(b, a):
         j = b.need()
         cmd = j.meta.get('run')
         if not cmd:
-            raise Error('no test command (give one, or set it with: '
-                        'git bst set run CMD)')
+            raise Error(_('no test command (give one, or set it with: '
+                        'git bst set run CMD)'))
     b.run_test(cmd, a.timeout)
 
 
 def cmd_status(b, a):
     j = b.sync()
     if not j:
-        print('No bisect session in progress.')
+        print(_('No bisect session in progress.'))
         return
     m = j.meta
     new, old = m['terms']
-    print('Session : %s' % (m['desc'] or '(no description)'))
-    print('Mode    : find-%s  (%s = yes, %s = no)' % (
+    print(_('Session : %s') % (m['desc'] or '(no description)'))
+    print(_('Mode    : find-%s  (%s = yes, %s = no)') % (
         m['mode'], *((old, new) if m['mode'] == 'fix' else (new, old))))
-    print('Steps   : %d answered%s' % (
+    print(_('Steps   : %d answered%s') % (
         j.applied, ', %d undone (redo available)' % (len(j.steps) - j.applied)
         if j.applied < len(j.steps) else ''))
     if b.finished():
-        print('State   : finished')
+        print(_('State   : finished'))
     cur = b.current_rev()
     if cur:
-        print('Current : %s %s' % (short(cur), gitx.subjects([cur]).get(cur, '')))
+        print(_('Current : %s %s') % (short(cur), gitx.subjects([cur]).get(cur, '')))
     left = b.range_left(j)
     if left:
-        print('Range   : ~%s revisions, ~%s steps left' % left)
+        print(_('Range   : ~%s revisions, ~%s steps left') % left)
     if j.applied:
         s = j.steps[j.applied - 1]
-        print('Last    : #%d %s %s%s' % (j.applied, label_of(m['mode'], s.role),
+        print(_('Last    : #%d %s %s%s') % (j.applied, label_of(m['mode'], s.role),
               short(s.rev), '  ' + s.note.splitlines()[0] if s.note else ''))
 
 
 def cmd_log(b, a):
     j = b.need()
     subj = gitx.subjects([s.rev for s in j.steps])
-    print('  #  ans  commit        N A  subject / note')
+    print(_('  #  ans  commit        N A  subject / note'))
     for i, s in enumerate(j.steps, 1):
-        print('%s%3d  %-4s %s  %s %s  %s' % (
+        print(('%s%3d  %-4s %s  %s %s  %s') % (
             ' ' if i <= j.applied else 'x', i, label_of(j.meta['mode'], s.role),
             short(s.rev), 'N' if s.note else '-', 'A' if arts(s) else '-',
             subj.get(s.rev, '')))
@@ -172,21 +173,21 @@ def cmd_log(b, a):
 def cmd_show(b, a):
     j = b.need()
     n, s = pick_step(j, a.step)
-    print('Step    : %d%s' % (n, '  (undone)' if n > j.applied else ''))
-    print('Answer  : %s (%s)' % (label_of(j.meta['mode'], s.role), s.term))
-    print('Commit  : %s %s' % (s.rev, gitx.subjects([s.rev]).get(s.rev, '')))
-    print('Time    : %s' % fmt_time(s.info.get('ts')))
+    print(_('Step    : %d%s') % (n, '  (undone)' if n > j.applied else ''))
+    print(_('Answer  : %s (%s)') % (label_of(j.meta['mode'], s.role), s.term))
+    print(_('Commit  : %s %s') % (s.rev, gitx.subjects([s.rev]).get(s.rev, '')))
+    print(_('Time    : %s') % fmt_time(s.info.get('ts')))
     if 'exit' in s.info:
-        print('Exit    : %s' % s.info['exit'])
+        print(_('Exit    : %s') % s.info['exit'])
     if s.note:
         print('Note    : ' + s.note.replace('\n', '\n          '))
     for k, sha in sorted(s.files.items()):
-        print('File    : %-40s %s bytes' % (k, gitx.out('cat-file', '-s', sha)))
+        print(_('File    : %-40s %s bytes') % (k, gitx.out('cat-file', '-s', sha)))
 
 
 def cmd_capture(b, a):
     j = b.need()
-    n, _ = pick_step(j, a.step)
+    n, __ = pick_step(j, a.step)
     b.recapture(n)
 
 
@@ -195,7 +196,7 @@ def cmd_artifact(b, a):
     if a.what == 'list':
         for i, s in enumerate(j.steps, 1):
             for k in sorted(arts(s)):
-                print('%3d  %s' % (i, k[len('artifacts/'):]))
+                print(('%3d  %s') % (i, k[len('artifacts/'):]))
         return
     if a.what == 'diff':
         s1, s2 = pick_step(j, a.step)[1], pick_step(j, a.step2)[1]
@@ -203,16 +204,16 @@ def cmd_artifact(b, a):
             if a.path and k != 'artifacts/' + a.path:
                 continue
             if s1.files[k] == s2.files[k]:
-                print('%s: unchanged' % k[len('artifacts/'):])
+                print(_('%s: unchanged') % k[len('artifacts/'):])
             else:
-                print('=== %s (step %d -> %d)' % (k[len('artifacts/'):],
+                print(_('=== %s (step %d -> %d)') % (k[len('artifacts/'):],
                                                   a.step, a.step2))
                 gitx.passthru('--no-pager', 'diff', s1.files[k], s2.files[k])
         return
     if a.what == 'add':
         n = pick_step(j, a.step)[0]
         for f in a.files:
-            print('added %s to step %d' % (b.add_artifact(n, f), n))
+            print(_('added %s to step %d') % (b.add_artifact(n, f), n))
         return
     if a.what in ('edit', 'rm'):
         n = pick_step(j, a.step)[0]
@@ -220,39 +221,39 @@ def cmd_artifact(b, a):
         if a.what == 'rm':
             b.rm_artifact(n, k)
         elif not b.edit_artifact(n, k):
-            print('unchanged')
+            print(_('unchanged'))
         return
-    _, s = pick_step(j, a.step)
+    __, s = pick_step(j, a.step)
     k = 'artifacts/' + a.path
     if k not in s.files:
-        raise Error("step has no artifact '%s'" % a.path)
+        raise Error(_("step has no artifact '%s'") % a.path)
     data = subprocess.run(['git', 'cat-file', 'blob', s.files[k]],
                           capture_output=True, check=True).stdout
     if a.what == 'cat':
         sys.stdout.flush()
         sys.stdout.buffer.write(data)
         return
-    print('restored %s' % b.write_artifact(k, s.files[k]))
+    print(_('restored %s') % b.write_artifact(k, s.files[k]))
 
 
 # -- parser ---------------------------------------------------------------
 def start_opts(p):
     p.add_argument('--fix', action='store_true',
-                   help='find a fix instead of a regression')
-    p.add_argument('--desc', help='description of the bisection goal')
-    p.add_argument('--run', help='default test command for "run"')
+                   help=_('find a fix instead of a regression'))
+    p.add_argument('--desc', help=_('description of the bisection goal'))
+    p.add_argument('--run', help=_('default test command for "run"'))
     p.add_argument('--artifact', action='append', default=[],
-                   help='file to save at each step (repeatable)')
+                   help=_('file to save at each step (repeatable)'))
     p.add_argument('--first-parent', action='store_true')
     p.add_argument('--no-checkout', action='store_true')
     p.add_argument('--reset-when-found', nargs='?', const='', metavar='WHERE')
     p.add_argument('revs', nargs='*', metavar='rev',
-                   help='<new> [<old>...]; paths may follow "--"')
+                   help=_('<new> [<old>...]; paths may follow "--"'))
 
 
 def build_parser():
     ap = argparse.ArgumentParser(
-        prog='git bst', description='Enhanced front end for git bisect.')
+        prog='git bst', description=_('Enhanced front end for git bisect.'))
     ap.add_argument('--version', action='version',
                     version='git-bst %s' % __version__)
     sub = ap.add_subparsers(dest='cmd', metavar='<command>')
@@ -268,15 +269,15 @@ def build_parser():
                 else 'same as yes/no, using the git term')
         p.set_defaults(word=w)
         p.add_argument('rev', nargs='?')
-        p.add_argument('-m', '--message', help='note for this step')
+        p.add_argument('-m', '--message', help=_('note for this step'))
         p.add_argument('-f', '--force', action='store_true',
-                       help='allow the opposite answer for a commit already '
-                            'answered')
+                       help=_('allow the opposite answer for a commit already '
+                            'answered'))
     p = add('undo', cmd_undo, 'roll back the last answer(s)')
     p.add_argument('count', nargs='?', type=int, default=1)
     p.add_argument('--keep', action='store_true',
-                   help='leave the files (e.g. .config) alone instead of '
-                        'restoring those of the undone step')
+                   help=_('leave the files (e.g. .config) alone instead of '
+                        'restoring those of the undone step'))
     p = add('redo', cmd_redo, 'redo undone answer(s)')
     p.add_argument('count', nargs='?', type=int, default=1)
     p = add('pick', cmd_pick, 'test the given commit next (instead of the '
@@ -300,20 +301,20 @@ def build_parser():
     p = add('artifact', cmd_artifact, 'list/diff/cat/restore/add/edit/rm saved artifacts')
     asub = p.add_subparsers(dest='what', metavar='<what>', required=True)
     asub.add_parser('list').set_defaults(what='list')
-    q = asub.add_parser('diff', help='diff <step> <step2> [path]')
+    q = asub.add_parser('diff', help=_('diff <step> <step2> [path]'))
     q.add_argument('step', type=int)
     q.add_argument('step2', type=int)
     q.add_argument('path', nargs='?')
-    q = asub.add_parser('add', help='add <step> <file>... from the disk')
+    q = asub.add_parser('add', help=_('add <step> <file>... from the disk'))
     q.add_argument('step', type=int)
     q.add_argument('files', nargs='+', metavar='file')
     for w in ('cat', 'restore', 'edit', 'rm'):
-        q = asub.add_parser(w, help='%s <step> <path>' % w)
+        q = asub.add_parser(w, help=_('%s <step> <path>') % w)
         q.add_argument('step', type=int)
         q.add_argument('path')
     p = add('save', cmd_save, 'save the session and end it')
     p.add_argument('name', nargs='?')
-    p.add_argument('--keep', action='store_true', help='keep it running')
+    p.add_argument('--keep', action='store_true', help=_('keep it running'))
     p.add_argument('-f', '--force', action='store_true')
     p = add('restore', cmd_restore, 'restore a saved session')
     p.add_argument('name')
@@ -327,7 +328,7 @@ def build_parser():
     p.add_argument('-f', '--force', action='store_true')
     p = add('run', cmd_run, 'automate: exit 0 = bug absent, 125 = skip, '
             'else bug present')
-    p.add_argument('--timeout', type=int, help='seconds; a timeout skips')
+    p.add_argument('--timeout', type=int, help=_('seconds; a timeout skips'))
     p.add_argument('cmd', nargs=argparse.REMAINDER)
     p = add('celebrate', cmd_celebrate, 'preview the finish fireworks')
     p.add_argument('--secs', type=float, default=4.0)

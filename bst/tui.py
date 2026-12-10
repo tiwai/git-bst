@@ -17,6 +17,7 @@ from collections import deque
 from . import gitx
 from .core import SESS, STACK, Bst, role_for
 from .gitx import Error
+from .i18n import _
 from .model import INIT_RE, fmt_time, label_of, role_of
 from .ui import (THEME_NAMES, UI, Buttons, Check, Form, Radio, TextField,
                  load_overrides, pick_theme, setup_locale, sgr,
@@ -338,7 +339,7 @@ class Tui:
         if ('c', rev) not in self.cache:
             p = gitx.run('log', '-1', '--format=%an <%ae>%x00%ar', rev,
                          check=False)
-            a, _, r = p.stdout.strip().partition('\0')
+            a, __, r = p.stdout.strip().partition('\0')
             self.cache['c', rev] = (a, r)
         return self.cache['c', rev]
 
@@ -473,7 +474,7 @@ class Tui:
                 if rev:
                     s = self.subj.get(rev) or gitx.subjects([rev]).get(rev, '')
                     right = 'finished: %s %s' % (rev[:12], s)
-                    room = w - 8 - sum(len(t) for t, _ in parts)
+                    room = w - 8 - sum(len(t) for t, __ in parts)
                     right = right[:max(8, room)]
             elif left:
                 right = '~%s steps (%s commits)' % (left[1], left[0])
@@ -700,7 +701,7 @@ class Tui:
         """Scrollable commit list around rev; Enter shows a commit."""
         ui = self.ui
         lst = self.around(rev)
-        st = {'i': next((i for i, (c, _) in enumerate(lst) if c == rev), 0),
+        st = {'i': next((i for i, (c, __) in enumerate(lst) if c == rev), 0),
               'top': 0}
 
         def paint():
@@ -713,7 +714,7 @@ class Tui:
             for r, (c, s) in enumerate(lst[st['top']:st['top'] + page]):
                 parts = self.commit_row(c, s, rev)
                 if st['top'] + r == st['i']:
-                    parts = [(t, ui.t.a['sel']) for t, _ in parts]
+                    parts = [(t, ui.t.a['sel']) for t, __ in parts]
                     parts.append((' ' * w, ui.t.a['sel']))
                 ui.segs(1 + r, 1, parts, w - 1)
             ui.put(h - 1, 2, ' Up/Down/PgUp/PgDn/g/G: move  Enter: show  '
@@ -968,7 +969,7 @@ class Tui:
                 (' (now: %s)' % ', '.join(pats) if pats else '')]
         if have:
             head.append('+ add a file to step %d' % n)
-        _, i = self.ui.listbox('Files' + (' of step %d' % n if have else ''),
+        __, i = self.ui.listbox('Files' + (' of step %d' % n if have else ''),
                                head + names)
         if i is None:
             return
@@ -978,7 +979,7 @@ class Tui:
         if have and i == 1:
             path = self.browse(self.b.top)
             if path:
-                self.do(lambda: print('added', self.b.add_artifact(n, path)))
+                self.do(lambda: print(_('added'), self.b.add_artifact(n, path)))
             return
         k = names[i - len(head)]
         a = self.ui.choice(k, [('v', 'view'), ('d', 'diff with previous'),
@@ -1002,7 +1003,7 @@ class Tui:
                 self.pager('%s: previous -> step %d' % (k, n),
                            p.stdout.splitlines())
         elif a == 'r' and k.startswith('artifacts/'):
-            self.do(lambda: print('restored', self.b.write_artifact(
+            self.do(lambda: print(_('restored'), self.b.write_artifact(
                 k, s.files[k])))
 
     def edit(self, n, k):
@@ -1224,7 +1225,7 @@ class Tui:
                 elif k in (curses.KEY_F2, '\x12'):
                     if cur in (bad, good):
                         names = self.refs_list()
-                        _, i = ui.listbox(
+                        __, i = ui.listbox(
                             'Pick a revision', names, filt=True,
                             hint='type: filter  Enter: pick  Esc: cancel')
                         if i is not None:
@@ -1354,10 +1355,10 @@ class Tui:
         elif k in (curses.KEY_UP, 'k'):
             self.isel = max(0, self.isel - 1)
         elif self.idle and k in ('\n', '\r', curses.KEY_ENTER):
-            p, n, _ = self.idle[self.isel]
+            p, n, __ = self.idle[self.isel]
             self.restore(p, n)
         elif self.idle and k == 'd':
-            p, n, _ = self.idle[self.isel]
+            p, n, __ = self.idle[self.isel]
             self.drop(p, n)
 
     def loop(self):

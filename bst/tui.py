@@ -883,7 +883,7 @@ class Tui:
                               if self.idle else []),
             [('L', 'list'), ('T', 'theme'), ('?', 'help'), ('q', 'quit')]])
         cw = min(w - 6, 78)
-        ch = min(h - 6, max(9, len(self.idle) + 7))
+        ch = min(h - 6, max(9, len(self.idle) + 8))
         cy, cx = (h - 3 - ch) // 2 + 1, (w - cw) // 2
         ui.box(cy, cx, ch, cw, 'Start' if not self.idle else
                'Start or restore')

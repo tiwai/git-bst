@@ -673,8 +673,17 @@ class Tui:
                 rev, [bad] if bad else [])
         return self.cache['n', rev, bad]
 
+    def left(self):
+        """Commits still in the range (cached per set of bisect refs)."""
+        key = ('rng', tuple(sorted(gitx.refs('refs/bisect/').items())))
+        if key not in self.cache:
+            self.cache[key] = self.b.range_revs(self.j)
+        return self.cache[key]
+
     def commit_row(self, c, subj, target):
         a = self.ui.t.a
+        left = self.left()
+        out = left is not None and c not in left
         steps = self.j.steps[:self.j.applied]
         mark = next((label_of(self.j.meta['mode'], s.role) for s in steps
                      if s.rev == c), '')
@@ -684,7 +693,8 @@ class Tui:
               'now': 'now'}.get(mark, 'dim')
         return [('>' if c == target else ' ', a['accent']),
                 (' %s ' % c[:9], a['dim']), ('%-5s ' % mark, a[at]),
-                (subj, a['accent'] if c == target else a['text'])]
+                (subj, a['accent'] if c == target else
+                 a['dim'] if out and not mark else a['text'])]
 
     def commit_browser(self, rev):
         """Scrollable commit list around rev; Enter shows a commit."""

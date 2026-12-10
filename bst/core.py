@@ -343,6 +343,19 @@ class Bst:
                         full[:12], was, n, n,
                         label_of(j.meta['mode'], role)))
 
+    def check_repeat(self, j, at, force=False):
+        """Refuse re-answering a commit once nothing is left to test.
+
+        --force only overrides an earlier skip; a real yes/no stays.
+        """
+        if not (self.finished() or self.exhausted()):
+            return
+        prev = [s for s in j.steps[:j.applied] if s.rev == at]
+        if prev and not (force and all(s.role == 'skip' for s in prev)):
+            raise Error('no more commits to test; %s is already answered.\n'
+                        'Use "git bst undo" or "git bst amend".'
+                        % (at or '')[:12])
+
     def last_testable(self, j, at):
         """True if skipping `at` would leave nothing but skipped commits."""
         new, old = j.meta['terms']
@@ -368,10 +381,7 @@ class Bst:
             self.check_contradiction(j, role, rev)
         term = {'new': new, 'old': old, 'skip': 'skip'}[role]
         at = (gitx.rev_parse(rev) if rev else None) or self.current_rev()
-        if (self.finished() or self.exhausted()) and not force and any(
-                s.rev == at for s in j.steps[:j.applied]):
-            raise Error('no more commits to test; %s is already answered.\n'
-                        'Use "git bst undo" or --force.' % (at or '')[:12])
+        self.check_repeat(j, at, force)
         if role == 'skip' and not force and self.last_testable(j, at):
             raise Error('%s is the last commit that can be tested; '
                         'it cannot be skipped.\nAnswer it, or use --force.'

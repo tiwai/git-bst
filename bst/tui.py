@@ -910,6 +910,11 @@ class Tui:
     def answer(self, word):
         j = self.b.need(False)
         try:
+            self.b.check_repeat(j, self.b.current_rev())
+        except Error:           # nothing left to test: no override
+            self.do(self.b.answer, word)
+            return
+        try:
             self.b.check_contradiction(j, role_for(
                 word, j.meta['mode'], *j.meta['terms']), None)
         except Error as e:

@@ -337,6 +337,18 @@ class T(unittest.TestCase):
             self.assertNotEqual(r.bst(w, check=False).returncode, 0)
         self.assertEqual(r.bst('log').stdout.count('\n'), n)
 
+    def test_force_keeps_answer_when_exhausted(self):
+        r = self.r
+        r.bst('start', r.c[4], r.c[1])
+        r.bst('skip')
+        r.bst('skip', '--force')
+        r.bst('yes', '--force', check=False)
+        n = r.bst('log').stdout.count('\n')
+        for w in ('yes', 'no'):
+            self.assertNotEqual(
+                r.bst(w, '--force', check=False).returncode, 0)
+        self.assertEqual(r.bst('log').stdout.count('\n'), n)
+
     def test_save_restore(self):
         r = self.r
         r.bst('start', '--desc', 'x', r.c[20], r.c[1])

@@ -881,7 +881,7 @@ class Tui:
         ui.keybar(h - 2, 0, w, [
             [('n', 'new')] + ([('Enter', 'restore'), ('d', 'drop')]
                               if self.idle else []),
-            [('L', 'list'), ('T', 'theme'), ('?', 'help'), ('q', 'quit')]])
+            [('T', 'theme'), ('?', 'help'), ('q', 'quit')]])
         cw = min(w - 6, 78)
         ch = min(h - 6, max(9, len(self.idle) + 8))
         cy, cx = (h - 3 - ch) // 2 + 1, (w - cw) // 2
@@ -1399,7 +1399,7 @@ class Tui:
                 return
             if k == '?':
                 self.pager('git bst keys', HELP.splitlines())
-            elif k == 'L':
+            elif j and k == 'L':
                 self.sessions()
             elif not j:
                 self.idle_key(k)

@@ -349,6 +349,19 @@ class T(unittest.TestCase):
                 r.bst(w, '--force', check=False).returncode, 0)
         self.assertEqual(r.bst('log').stdout.count('\n'), n)
 
+    def test_no_answer_when_finished_after_restore(self):
+        r = self.r
+        r.bst('start', r.c[2], r.c[1])      # finishes right away
+        r.bst('save', 'fin')
+        r.bst('reset')
+        r.bst('restore', 'fin')
+        n = r.bst('log').stdout.count('\n')
+        for w in ('yes', 'no', 'skip'):
+            for f in ((), ('--force',)):
+                self.assertNotEqual(
+                    r.bst(w, *f, check=False).returncode, 0)
+        self.assertEqual(r.bst('log').stdout.count('\n'), n)
+
     def test_save_restore(self):
         r = self.r
         r.bst('start', '--desc', 'x', r.c[20], r.c[1])

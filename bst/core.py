@@ -344,11 +344,15 @@ class Bst:
                         label_of(j.meta['mode'], role)))
 
     def check_repeat(self, j, at, force=False):
-        """Refuse re-answering a commit once nothing is left to test.
+        """Refuse answers once nothing is left to test.
 
-        --force only overrides an earlier skip; a real yes/no stays.
+        When finished, nothing is accepted.  When exhausted, --force
+        only overrides an earlier skip; a real yes/no stays.
         """
-        if not (self.finished() or self.exhausted()):
+        if self.finished():
+            raise Error('the bisection is finished; nothing left to test.\n'
+                        'Use "git bst undo" or "git bst amend".')
+        if not self.exhausted():
             return
         prev = [s for s in j.steps[:j.applied] if s.rev == at]
         if prev and not (force and all(s.role == 'skip' for s in prev)):

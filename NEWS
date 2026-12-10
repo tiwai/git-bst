@@ -1,3 +1,10 @@
+git-bst (unreleased)
+====================
+
+* Messages can be translated with gettext (see README, "Translations");
+  a partial Japanese catalog is included as a sample.
+* TUI: text is measured in terminal cells, so wide characters line up.
+
 git-bst 0.2.8
 =============
 

@@ -250,6 +250,19 @@ Being ordinary refs, sessions can be shared with another repository:
     git fetch <remote> +refs/bst/sessions/s1:refs/bst/sessions/s1
     git bst restore s1
 
+## Translations
+
+Messages go through gettext (domain `git-bst`, stdlib only); without a
+catalog the English text is used.  `make install` compiles `po/*.po`
+into `$(localedir)/<lang>/LC_MESSAGES/git-bst.mo`; `BST_LOCALEDIR`
+overrides the search path.  Command names, options, key bindings and
+answer words are not translated, and git is always run with
+`LC_MESSAGES=C`.  The man page is English only.
+
+To add a language: `msginit -i po/git-bst.pot -l xx -o po/xx.po`, edit
+it and add `xx` to `po/LINGUAS`.  After changing strings run
+`make update-po`.
+
 ## Limitations
 
 * `restore` makes the *current* branch/HEAD the point `reset` returns to.

@@ -132,6 +132,15 @@ class T(unittest.TestCase):
         r.bst('yes' if r.has_bug() else 'no')
         self.assertEqual(r.bst('redo', check=False).returncode, 1)
 
+    def test_pick_refuses_answered_or_outside(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        done = r.head()
+        r.bst('yes' if r.has_bug() else 'no')
+        for c in (done, r.c[20], r.c[1]):
+            p = r.bst('pick', c, check=False)
+            self.assertEqual(p.returncode, 1, p.stdout + p.stderr)
+
     def test_wrong_answer_amend(self):
         r = self.r
         r.bst('start', r.c[20], r.c[1])

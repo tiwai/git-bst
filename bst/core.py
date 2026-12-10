@@ -408,6 +408,13 @@ class Bst:
                         check=False).stdout.strip()
         if not full:
             raise Error('not a commit: %s' % rev)
+        for n, s in enumerate(j.steps[:j.applied], 1):
+            if s.rev == full:
+                raise Error('%s was already answered at step %d'
+                            % (full[:12], n))
+        left = self.range_revs(j)
+        if left is not None and full not in left:
+            raise Error('%s is outside the range left to test' % full[:12])
         if j.meta.get('no_checkout'):
             gitx.run('update-ref', 'BISECT_HEAD', full)
         else:

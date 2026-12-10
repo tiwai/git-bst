@@ -1,13 +1,12 @@
 # Japanese translation of git-bst (sample, partial).
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
 # This file is distributed under the same license as the git-bst package.
-
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: git-bst\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 14:58+0100\n"
+"POT-Creation-Date: 2026-12-10 15:10+0100\n"
 "PO-Revision-Date: 2026-12-10 00:00+0000\n"
 "Last-Translator: sample (partial)\n"
 "Language-Team: Japanese\n"
@@ -20,20 +19,20 @@ msgstr ""
 #: bst/cli.py:24
 #, python-format
 msgid "no such step: %s"
-msgstr ""
+msgstr "そのようなステップはありません: %s"
 
 #: bst/cli.py:41
 msgid "celebrate needs a terminal"
-msgstr ""
+msgstr "celebrate にはターミナルが必要です"
 
 #: bst/cli.py:99
 #, python-format
 msgid "no such entry '%s'"
-msgstr ""
+msgstr "'%s' というエントリはありません"
 
 #: bst/cli.py:127
 msgid "no test command (give one, or set it with: git bst set run CMD)"
-msgstr ""
+msgstr "テストコマンドがありません (指定するか、git bst set run CMD で設定してください)"
 
 #: bst/cli.py:135
 msgid "No bisect session in progress."
@@ -42,115 +41,115 @@ msgstr "実行中の bisect セッションがありません。"
 #: bst/cli.py:139
 #, python-format
 msgid "Session : %s"
-msgstr ""
+msgstr "セッション : %s"
 
 #: bst/cli.py:140
 #, python-format
 msgid "Mode    : find-%s  (%s = yes, %s = no)"
-msgstr ""
+msgstr "モード     : find-%s  (%s = yes, %s = no)"
 
 #: bst/cli.py:142
 #, python-format
 msgid "Steps   : %d answered%s"
-msgstr ""
+msgstr "手数       : %d 件回答済み%s"
 
 #: bst/cli.py:146
 msgid "State   : finished"
-msgstr ""
+msgstr "状態       : 終了"
 
 #: bst/cli.py:149
 #, python-format
 msgid "Current : %s %s"
-msgstr ""
+msgstr "現在       : %s %s"
 
 #: bst/cli.py:152
 #, python-format
 msgid "Range   : ~%s revisions, ~%s steps left"
-msgstr ""
+msgstr "範囲       : 残り約 %s リビジョン、約 %s ステップ"
 
 #: bst/cli.py:155
 #, python-format
 msgid "Last    : #%d %s %s%s"
-msgstr ""
+msgstr "直前       : #%d %s %s%s"
 
 #: bst/cli.py:162
 msgid "  #  ans  commit        N A  subject / note"
-msgstr ""
+msgstr "  #  回答 commit        N A  件名 / メモ"
 
 #: bst/cli.py:176
 #, python-format
 msgid "Step    : %d%s"
-msgstr ""
+msgstr "ステップ   : %d%s"
 
 #: bst/cli.py:177
 #, python-format
 msgid "Answer  : %s (%s)"
-msgstr ""
+msgstr "回答       : %s (%s)"
 
 #: bst/cli.py:178
 #, python-format
 msgid "Commit  : %s %s"
-msgstr ""
+msgstr "コミット   : %s %s"
 
 #: bst/cli.py:179
 #, python-format
 msgid "Time    : %s"
-msgstr ""
+msgstr "時刻       : %s"
 
 #: bst/cli.py:181
 #, python-format
 msgid "Exit    : %s"
-msgstr ""
+msgstr "終了       : %s"
 
 #: bst/cli.py:185
 #, python-format
 msgid "File    : %-40s %s bytes"
-msgstr ""
+msgstr "ファイル   : %-40s %s バイト"
 
 #: bst/cli.py:207
 #, python-format
 msgid "%s: unchanged"
-msgstr ""
+msgstr "%s: 変更なし"
 
 #: bst/cli.py:209
 #, python-format
 msgid "=== %s (step %d -> %d)"
-msgstr ""
+msgstr "=== %s (ステップ %d -> %d)"
 
 #: bst/cli.py:216
 #, python-format
 msgid "added %s to step %d"
-msgstr ""
+msgstr "%s をステップ %d に追加しました"
 
-#: bst/cli.py:224 bst/tui.py:1013
+#: bst/cli.py:224 bst/tui.py:1015
 msgid "unchanged"
-msgstr ""
+msgstr "変更なし"
 
 #: bst/cli.py:229 bst/core.py:492 bst/core.py:506
 #, python-format
 msgid "step has no artifact '%s'"
-msgstr ""
+msgstr "ステップにアーティファクト '%s' はありません"
 
 #: bst/cli.py:236
 #, python-format
 msgid "restored %s"
-msgstr ""
+msgstr "%s を復元しました"
 
 #: bst/cli.py:242
 msgid "find a fix instead of a regression"
-msgstr ""
+msgstr "リグレッションではなく修正を探す"
 
 #: bst/cli.py:243
 msgid "description of the bisection goal"
-msgstr ""
+msgstr "bisect の目的の説明"
 
 #: bst/cli.py:244
 msgid "default test command for \"run\""
-msgstr ""
+msgstr "\"run\" のデフォルトのテストコマンド"
 
 #: bst/cli.py:246
 msgid "file to save at each step (repeatable)"
-msgstr ""
+msgstr "各ステップで保存するファイル (複数指定可)"
 
 #: bst/cli.py:251
 msgid "<new> [<old>...]; paths may follow \"--\""
@@ -158,21 +157,78 @@ msgstr ""
 
 #: bst/cli.py:256
 msgid "Enhanced front end for git bisect."
-msgstr ""
+msgstr "git bisect の拡張フロントエンド。"
+
+#: bst/cli.py:266
+msgid "start a bisection"
+msgstr "bisect を開始"
+
+#: bst/cli.py:268
+#, python-format
+msgid "answer \"%s\""
+msgstr "\"%s\" と回答"
+
+#: bst/cli.py:269
+msgid "same as yes/no, using the git term"
+msgstr "yes/no と同じ (git の用語を使用)"
 
 #: bst/cli.py:272
 msgid "note for this step"
-msgstr ""
+msgstr "このステップのメモ"
 
 #: bst/cli.py:274
 msgid "allow the opposite answer for a commit already answered"
-msgstr ""
+msgstr "回答済みのコミットに逆の回答を許可する"
+
+#: bst/cli.py:276
+msgid "roll back the last answer(s)"
+msgstr "直近の回答を取り消す"
 
 #: bst/cli.py:279
 msgid ""
 "leave the files (e.g. .config) alone instead of restoring those of the "
 "undone step"
-msgstr ""
+msgstr "取り消したステップのファイルを復元せず、ファイル (.config など) をそのままにする"
+
+#: bst/cli.py:281
+msgid "redo undone answer(s)"
+msgstr "取り消した回答をやり直す"
+
+#: bst/cli.py:283
+msgid "test the given commit next (instead of the suggested one)"
+msgstr "提案されたコミットの代わりに、指定したコミットを次にテストする"
+
+#: bst/cli.py:286
+msgid "change the answer of a past step"
+msgstr "過去のステップの回答を変更する"
+
+#: bst/cli.py:289
+msgid "set the note of a step (default: last)"
+msgstr "ステップのメモを設定する (デフォルト: 最後のステップ)"
+
+#: bst/cli.py:292
+msgid "change session setting: mode|desc|run|artifact"
+msgstr "セッション設定を変更: mode|desc|run|artifact"
+
+#: bst/cli.py:295
+msgid "show the session status"
+msgstr "セッションの状態を表示"
+
+#: bst/cli.py:296
+msgid "list answered steps"
+msgstr "回答済みのステップを一覧表示"
+
+#: bst/cli.py:297
+msgid "show a step in detail"
+msgstr "ステップの詳細を表示"
+
+#: bst/cli.py:299
+msgid "re-capture artifacts into a step"
+msgstr "アーティファクトをステップに再保存する"
+
+#: bst/cli.py:301
+msgid "list/diff/cat/restore/add/edit/rm saved artifacts"
+msgstr "保存済みアーティファクトの list/diff/cat/restore/add/edit/rm"
 
 #: bst/cli.py:304
 msgid "diff <step> <step2> [path]"
@@ -180,32 +236,68 @@ msgstr ""
 
 #: bst/cli.py:308
 msgid "add <step> <file>... from the disk"
-msgstr ""
+msgstr "ディスク上の <file>... をステップ <step> に追加"
 
 #: bst/cli.py:312
 #, python-format
 msgid "%s <step> <path>"
 msgstr ""
 
+#: bst/cli.py:315
+msgid "save the session and end it"
+msgstr "セッションを保存して終了"
+
 #: bst/cli.py:317
 msgid "keep it running"
-msgstr ""
+msgstr "実行し続ける"
+
+#: bst/cli.py:319
+msgid "restore a saved session"
+msgstr "保存済みセッションを復元"
+
+#: bst/cli.py:322
+msgid "delete a saved session"
+msgstr "保存済みセッションを削除"
+
+#: bst/cli.py:325
+msgid "list saved and stacked sessions"
+msgstr "保存済み・スタック済みのセッションを一覧表示"
+
+#: bst/cli.py:326
+msgid "stack the session; optionally start another"
+msgstr "セッションをスタックする。必要なら別のセッションを開始"
+
+#: bst/cli.py:327
+msgid "end the current session; restore the stacked one"
+msgstr "現在のセッションを終了し、スタックしたものを復元"
+
+#: bst/cli.py:329
+msgid "automate: exit 0 = bug absent, 125 = skip, else bug present"
+msgstr "自動化: 終了コード 0 = バグなし、125 = スキップ、それ以外 = バグあり"
 
 #: bst/cli.py:331
 msgid "seconds; a timeout skips"
-msgstr ""
+msgstr "秒数; タイムアウトするとスキップ"
+
+#: bst/cli.py:333
+msgid "preview the finish fireworks"
+msgstr "完了時の花火をプレビュー"
+
+#: bst/cli.py:335
+msgid "end the session (git bisect reset)"
+msgstr "セッションを終了 (git bisect reset)"
 
 #: bst/core.py:27
 #, python-format
 msgid ""
 "invalid session name '%s': use letters, digits, '_', '-' and '.' only (no "
 "spaces or slashes, not starting with '-' or '.')"
-msgstr ""
+msgstr "セッション名 '%s' は不正です: 使えるのは英数字、'_'、'-'、'.' のみです (空白やスラッシュは不可、'-' や '.' で始めることも不可)"
 
 #: bst/core.py:52
 #, python-format
 msgid "unknown answer '%s' (use yes, no, skip, '%s' or '%s')"
-msgstr ""
+msgstr "不明な回答 '%s' です (yes、no、skip、'%s'、'%s' のいずれかを指定してください)"
 
 #: bst/core.py:192
 msgid "no bisect session in progress (try: git bst start)"
@@ -214,15 +306,15 @@ msgstr "実行中の bisect セッションがありません (git bst start を
 #: bst/core.py:274
 #, python-format
 msgid "bst: hook %s exited with %d"
-msgstr ""
+msgstr "bst: フック %s が %d で終了しました"
 
 #: bst/core.py:307
 msgid "a bisect session is in progress (see: git bst save / push)"
-msgstr ""
+msgstr "bisect セッションが実行中です (git bst save / push を参照)"
 
 #: bst/core.py:324
 msgid "git bisect start failed"
-msgstr ""
+msgstr "git bisect start に失敗しました"
 
 #: bst/core.py:340
 #, python-format
@@ -231,182 +323,179 @@ msgid ""
 "To correct it: \"git bst undo\" (if it is the last steps) and answer again, "
 "or \"git bst amend %d %s\".\n"
 "Use --force to answer anyway."
-msgstr ""
+msgstr "%s は既に \"%s\" と回答済みです (ステップ %d)。\n訂正するには、\"git bst undo\" (直近のステップの場合) で取り消して回答し直すか、\"git bst amend %d %s\" を使ってください。\nそれでも回答する場合は --force を指定してください。"
 
 #: bst/core.py:354
 msgid ""
 "the bisection is finished; nothing left to test.\n"
 "Use \"git bst undo\" or \"git bst amend\"."
-msgstr ""
+msgstr "bisect は完了しました。テストするものは残っていません。\n\"git bst undo\" または \"git bst amend\" を使ってください。"
 
 #: bst/core.py:360
 #, python-format
 msgid ""
 "no more commits to test; %s is already answered.\n"
 "Use \"git bst undo\" or \"git bst amend\"."
-msgstr ""
+msgstr "テストするコミットはもうありません。%s は回答済みです。\n\"git bst undo\" または \"git bst amend\" を使ってください。"
 
 #: bst/core.py:391
 #, python-format
 msgid ""
 "%s is the last commit that can be tested; it cannot be skipped.\n"
 "Answer it, or use --force."
-msgstr ""
+msgstr "%s はテスト可能な最後のコミットなので、スキップできません。\n回答するか、--force を指定してください。"
 
 #: bst/core.py:398
 #, python-format
 msgid "bst: %s is not checked out; saving no files"
-msgstr ""
+msgstr "bst: %s はチェックアウトされていないため、ファイルを保存しません"
 
 #: bst/core.py:407
 #, python-format
 msgid "answer not recorded (git bisect exit %d)"
-msgstr ""
+msgstr "回答は記録されませんでした (git bisect の終了コード %d)"
 
 #: bst/core.py:417
 #, python-format
 msgid "bst: step %d: %s %s%s%s"
-msgstr ""
+msgstr "bst: ステップ %d: %s %s%s%s"
 
-#: bst/core.py:430 bst/tui.py:740 bst/tui.py:1448
+#: bst/core.py:430 bst/tui.py:740 bst/tui.py:1451
 msgid "the bisection is finished"
-msgstr ""
+msgstr "bisect は完了しました"
 
 #: bst/core.py:434
 #, python-format
 msgid "not a commit: %s"
-msgstr ""
+msgstr "コミットではありません: %s"
 
 #: bst/core.py:437
 #, python-format
 msgid "%s was already answered at step %d"
-msgstr ""
+msgstr "%s はステップ %d で回答済みです"
 
 #: bst/core.py:441
 #, python-format
 msgid "%s is outside the range left to test"
-msgstr ""
+msgstr "%s は残りのテスト範囲外です"
 
 #: bst/core.py:446
 #, python-format
 msgid "bst: testing %s next"
-msgstr ""
+msgstr "bst: 次に %s をテストします"
 
 #: bst/core.py:457
 #, python-format
 msgid "no such state: %d answered steps (have %d)"
-msgstr ""
+msgstr "そのような状態はありません: 回答済み %d ステップ (現在 %d)"
 
 #: bst/core.py:474 bst/core.py:489 bst/core.py:504 bst/core.py:542
 #: bst/core.py:557 bst/core.py:566
 #, python-format
 msgid "no such step: %d"
-msgstr ""
+msgstr "そのようなステップはありません: %d"
 
 #: bst/core.py:482
 #, python-format
 msgid "not a file: %s"
-msgstr ""
+msgstr "ファイルではありません: %s"
 
 #: bst/core.py:514
 #, python-format
 msgid "only %d step to undo"
 msgid_plural "only %d steps to undo"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "取り消せるのは %d ステップだけです"
 
 #: bst/core.py:522
 #, python-format
 msgid ""
 "bst: not restoring files: the checked-out commit was not tested at step %d"
-msgstr ""
+msgstr "bst: ファイルを復元しません: チェックアウト中のコミットはステップ %d でテストされていません"
 
 #: bst/core.py:528
 #, python-format
 msgid "bst: restored %s (step %d)"
-msgstr ""
+msgstr "bst: %s を復元しました (ステップ %d)"
 
 #: bst/core.py:535
 #, python-format
 msgid "only %d step to redo"
 msgid_plural "only %d steps to redo"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "やり直せるのは %d ステップだけです"
 
 #: bst/core.py:574
 msgid "mode must be regression or fix"
-msgstr ""
+msgstr "モードは regression または fix でなければなりません"
 
 #: bst/core.py:578
 #, python-format
 msgid ""
 "mode '%s' doesn't fit the session terms %s/%s (--fix must be given at start)"
-msgstr ""
+msgstr "モード '%s' はセッションの用語 %s/%s と合いません (--fix は開始時に指定する必要があります)"
 
 #: bst/core.py:585
 #, python-format
 msgid "unknown setting: %s"
-msgstr ""
+msgstr "不明な設定: %s"
 
 #: bst/core.py:591
 msgid "git bisect reset failed"
-msgstr ""
+msgstr "git bisect reset に失敗しました"
 
 #: bst/core.py:611
 #, python-format
 msgid "'%s' exists (use --force)"
-msgstr ""
+msgstr "'%s' は既に存在します (--force を指定してください)"
 
 #: bst/core.py:617
 #, python-format
 msgid "bst: saved %(n)d step as '%(name)s'"
 msgid_plural "bst: saved %(n)d steps as '%(name)s'"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "bst: %(n)d ステップを '%(name)s' として保存しました"
 
 #: bst/core.py:626
 msgid "a bisect session is in progress (save or reset it first)"
-msgstr ""
+msgstr "bisect セッションが実行中です (先に保存またはリセットしてください)"
 
 #: bst/core.py:631
 #, python-format
 msgid "no saved session '%s'"
-msgstr ""
+msgstr "保存済みセッション '%s' はありません"
 
 #: bst/core.py:655
 msgid "no bisect session to push"
-msgstr ""
+msgstr "push する bisect セッションがありません"
 
 #: bst/core.py:663
 msgid "the stack is empty"
-msgstr ""
+msgstr "スタックは空です"
 
 #: bst/core.py:667
 msgid "the current session is unfinished (use --force)"
-msgstr ""
+msgstr "現在のセッションは未完了です (--force を指定してください)"
 
 #: bst/core.py:680
 msgid "bst: only skipped commits are left; stopping"
-msgstr ""
+msgstr "bst: スキップしたコミットしか残っていないため、停止します"
 
 #: bst/core.py:712
 #, python-format
 msgid "test exited with %d, aborting"
-msgstr ""
+msgstr "テストが %d で終了したため、中止します"
 
-#: bst/gitx.py:22
+#: bst/gitx.py:23
 #, python-format
 msgid "git %s: %s"
 msgstr ""
 
-#: bst/gitx.py:176
+#: bst/gitx.py:177
 #, python-format
 msgid "missing object %s"
-msgstr ""
+msgstr "オブジェクト %s が見つかりません"
 
-#: bst/gitx.py:195
+#: bst/gitx.py:196
 msgid "editor failed"
-msgstr ""
+msgstr "エディタが失敗しました"
 
 #: bst/tui.py:27
 msgid ""
@@ -434,7 +523,7 @@ msgid ""
 "                              mono (remembered in git config bst.theme)\n"
 "                ?             this help\n"
 "                q             quit (the session stays as it is)\n"
-msgstr ""
+msgstr " 回答           y / n / s     yes (バグあり) / no / スキップ\n ロールバック   u             直前の回答を取り消す\n                r             取り消した回答をやり直す\n                e             選択したステップを修正する\n ステップ       Up/Down       ステップを選択\n                Enter         選択したステップの詳細\n                m             そのメモを編集 (回答直後も可)\n                a             保存ファイル (追加・表示・差分・編集・削除)\n 詳細           Tab, 1-5      概要 / 差分 / ファイル / 実行ログ / コミット\n                PgUp/PgDn     詳細ペインをスクロール\n                c             選択したコミット周辺を閲覧\n                              (そこで t: 選んだコミットを次にテスト)\n 自動実行       A             終了までテストコマンドを実行 (ライブ)\n                Esc           実行を停止\n                v             範囲内に残っているコミット\n セッション     S             セッションを保存して終了\n                L             保存済み/スタック済みセッション (復元・破棄)\n                P             push: スタックに積んで新規開始\n                p             pop: スタックしたセッションを復元\n                x             リセット (セッションを終了)\n その他         T             カラーテーマ: auto, dark, light, solarized,\n                              mono (git config bst.theme に記憶)\n                ?             このヘルプ\n                q             終了 (セッションはそのまま)\n"
 
 #: bst/tui.py:56
 msgid "Summary"
@@ -442,9 +531,9 @@ msgstr "概要"
 
 #: bst/tui.py:56
 msgid "Diff"
-msgstr ""
+msgstr "差分"
 
-#: bst/tui.py:56 bst/tui.py:973
+#: bst/tui.py:56 bst/tui.py:975
 msgid "Files"
 msgstr "ファイル"
 
@@ -458,40 +547,90 @@ msgstr "コミット"
 
 #: bst/tui.py:143
 msgid " q: close  Up/Down/PgUp/PgDn/g/G: scroll "
-msgstr ""
+msgstr " q: 閉じる  Up/Down/PgUp/PgDn/g/G: スクロール "
 
 #: bst/tui.py:197
 msgid ""
 " Enter: open/choose  Left: parent  .: hidden  /: type path  Esc: cancel "
-msgstr ""
+msgstr " Enter: 開く/選択  Left: 親  .: 隠しファイル  /: パス入力  Esc: キャンセル "
 
 #: bst/tui.py:220
 msgid "Path: "
-msgstr ""
+msgstr "パス: "
 
 #: bst/tui.py:262
 msgid "Only skipped commits left"
-msgstr ""
+msgstr "スキップしたコミットのみ残っています"
 
 #: bst/tui.py:265
 msgid "Result"
-msgstr ""
+msgstr "結果"
 
 #: bst/tui.py:265
 msgid "Error"
-msgstr ""
+msgstr "エラー"
 
-#: bst/tui.py:435 bst/tui.py:1147
+#: bst/tui.py:285
+msgid "Bisection finished"
+msgstr "bisect 完了"
+
+#: bst/tui.py:289
+#, python-format
+msgid "First %s commit found"
+msgstr "最初の %s コミットが見つかりました"
+
+#: bst/tui.py:435 bst/tui.py:1150
 msgid "terminal too small"
-msgstr ""
+msgstr "ターミナルが小さすぎます"
+
+#: bst/tui.py:442
+#, python-format
+msgid "stack: %d"
+msgstr "スタック: %d"
+
+#: bst/tui.py:442
+#, python-format
+msgid "saved: %d"
+msgstr "保存済み: %d"
+
+#: bst/tui.py:460
+msgid "FIND-FIX"
+msgstr "修正を探索"
+
+#: bst/tui.py:461
+msgid "FIND-REGRESSION"
+msgstr "リグレッションを探索"
+
+#: bst/tui.py:462
+msgid "  (no description)"
+msgstr "  (説明なし)"
+
+#: bst/tui.py:467
+#, python-format
+msgid "%s running %d:%02d"
+msgstr "%s 実行中 %d:%02d"
+
+#: bst/tui.py:473
+msgid "finished"
+msgstr "完了"
+
+#: bst/tui.py:477
+#, python-format
+msgid "finished: %s %s"
+msgstr "完了: %s %s"
+
+#: bst/tui.py:481
+#, python-format
+msgid "~%s steps (%s commits)"
+msgstr "残り約 %s ステップ (%s コミット)"
 
 #: bst/tui.py:528
 msgid "stop the run"
-msgstr ""
+msgstr "実行を停止"
 
 #: bst/tui.py:528 bst/tui.py:535
 msgid "tabs"
-msgstr ""
+msgstr "タブ"
 
 #: bst/tui.py:529 bst/tui.py:535 bst/tui.py:886
 msgid "help"
@@ -499,7 +638,7 @@ msgstr "ヘルプ"
 
 #: bst/tui.py:530
 msgid "skip"
-msgstr ""
+msgstr "スキップ"
 
 #: bst/tui.py:531
 msgid "undo"
@@ -507,35 +646,35 @@ msgstr "元に戻す"
 
 #: bst/tui.py:531
 msgid "redo"
-msgstr ""
+msgstr "やり直し"
 
 #: bst/tui.py:531
 msgid "amend"
-msgstr ""
+msgstr "修正"
 
 #: bst/tui.py:531
 msgid "note"
-msgstr ""
+msgstr "メモ"
 
 #: bst/tui.py:532
 msgid "files"
-msgstr ""
+msgstr "ファイル"
 
 #: bst/tui.py:532
 msgid "commits"
-msgstr ""
+msgstr "コミット"
 
 #: bst/tui.py:533
 msgid "result"
-msgstr ""
+msgstr "結果"
 
 #: bst/tui.py:533
 msgid "run"
-msgstr ""
+msgstr "実行"
 
 #: bst/tui.py:533
 msgid "range"
-msgstr ""
+msgstr "範囲"
 
 #: bst/tui.py:534
 msgid "save"
@@ -543,7 +682,7 @@ msgstr "保存"
 
 #: bst/tui.py:534
 msgid "reset"
-msgstr ""
+msgstr "リセット"
 
 #: bst/tui.py:535 bst/tui.py:886
 msgid "theme"
@@ -555,115 +694,135 @@ msgstr "終了"
 
 #: bst/tui.py:553
 msgid "Steps & redo history"
-msgstr ""
+msgstr "ステップとやり直し履歴"
 
 #: bst/tui.py:596
 msgid " redo buffer "
-msgstr ""
+msgstr " やり直しバッファ "
+
+#: bst/tui.py:660
+msgid "range not set yet"
+msgstr "範囲はまだ設定されていません"
 
 #: bst/tui.py:714
 #, python-format
 msgid "Commits around %s"
-msgstr ""
+msgstr "%s 周辺のコミット"
 
 #: bst/tui.py:721
 msgid " Up/Down/PgUp/PgDn/g/G: move  Enter: show  t: test this next  q: close "
-msgstr ""
+msgstr " Up/Down/PgUp/PgDn/g/G: 移動  Enter: 表示  t: 次にこれをテスト  q: 閉じる "
 
 #: bst/tui.py:741
 #, python-format
 msgid "Check out %s and test it next?"
-msgstr ""
+msgstr "%s をチェックアウトして次にテストしますか?"
 
 #: bst/tui.py:742
 msgid "Test commit"
-msgstr ""
+msgstr "コミットをテスト"
 
 #: bst/tui.py:747
 msgid "Cannot test this commit"
-msgstr ""
+msgstr "このコミットはテストできません"
 
 #: bst/tui.py:751
 #, python-format
 msgid "testing %s next"
-msgstr ""
+msgstr "次に %s をテストします"
 
-#: bst/tui.py:816 bst/tui.py:1111
+#: bst/tui.py:788 bst/tui.py:795 bst/tui.py:1438
+msgid "no commit selected"
+msgstr "コミットが選択されていません"
+
+#: bst/tui.py:803
+msgid "no run log (see A: run a test command)"
+msgstr "実行ログなし (A: テストコマンドの実行を参照)"
+
+#: bst/tui.py:806
+msgid "files belong to answered steps"
+msgstr "ファイルは回答済みのステップに属します"
+
+#: bst/tui.py:809
+msgid "no saved files (a: add one)"
+msgstr "保存ファイルなし (a: 追加)"
+
+#: bst/tui.py:816 bst/tui.py:1114
 msgid "Mode"
-msgstr ""
+msgstr "モード"
 
 #: bst/tui.py:816
 #, python-format
 msgid "find-%s  (yes = %s, no = %s)"
-msgstr ""
+msgstr "find-%s  (yes = %s, no = %s)"
 
 #: bst/tui.py:817
 msgid "Goal"
-msgstr ""
+msgstr "目的"
 
 #: bst/tui.py:818
 msgid "Range"
-msgstr ""
+msgstr "範囲"
 
 #: bst/tui.py:819 bst/tui.py:830
 msgid "Test"
-msgstr ""
+msgstr "テスト"
 
 #: bst/tui.py:822
 msgid "Capture"
-msgstr ""
+msgstr "保存"
 
 #: bst/tui.py:827 bst/tui.py:837
 msgid "Commit"
-msgstr ""
+msgstr "コミット"
 
 #: bst/tui.py:828 bst/tui.py:839
 msgid "Author"
-msgstr ""
+msgstr "作者"
 
 #: bst/tui.py:829
 msgid "Status"
-msgstr ""
+msgstr "状態"
 
 #: bst/tui.py:829
 msgid "checked out, awaiting your answer"
-msgstr ""
+msgstr "チェックアウト済み、回答待ち"
 
 #: bst/tui.py:834
 msgid "Step"
-msgstr ""
+msgstr "ステップ"
 
-#: bst/tui.py:835 bst/tui.py:924
+#: bst/tui.py:835 bst/tui.py:926
 msgid "Answer"
-msgstr ""
+msgstr "回答"
 
 #: bst/tui.py:840
 msgid "Time"
-msgstr ""
+msgstr "時刻"
 
 #: bst/tui.py:842
 msgid "Exit"
-msgstr ""
+msgstr "終了"
 
-#: bst/tui.py:844 bst/tui.py:988
+#: bst/tui.py:844 bst/tui.py:990
 msgid "File"
-msgstr ""
+msgstr "ファイル"
 
 #: bst/tui.py:884
 msgid "new"
-msgstr ""
+msgstr "新規"
 
-#: bst/tui.py:884 bst/tui.py:987
+#: bst/tui.py:884 bst/tui.py:989
 msgid "restore"
-msgstr ""
+msgstr "復元"
 
 #: bst/tui.py:884
 msgid "drop"
-msgstr ""
+msgstr "破棄"
 
-#: bst/tui.py:890 bst/tui.py:1117
+#: bst/tui.py:890 bst/tui.py:1120
 msgid "Start"
-msgstr ""
+msgstr "開始"
 
 #: bst/tui.py:891
 msgid "Start or restore"
@@ -675,318 +834,368 @@ msgstr "bisect セッションは実行されていません。"
 
 #: bst/tui.py:896
 msgid "No saved or stacked sessions."
-msgstr ""
+msgstr "保存済み・スタック済みのセッションはありません。"
 
 #: bst/tui.py:898
 msgid "Saved and stacked sessions:"
-msgstr ""
+msgstr "保存済み・スタック済みのセッション:"
 
-#: bst/tui.py:924
-msgid "  Answer anyway?"
-msgstr ""
+#: bst/tui.py:903
+msgid "stack"
+msgstr "スタック"
 
-#: bst/tui.py:933 bst/tui.py:944
-msgid "select an answered step first"
-msgstr ""
+#: bst/tui.py:903
+msgid "saved"
+msgstr "保存済み"
 
-#: bst/tui.py:935
+#: bst/tui.py:906
 #, python-format
-msgid "Amend step %d to:"
-msgstr ""
+msgid "%3d step"
+msgid_plural "%3d steps"
+msgstr[0] "%3d ステップ"
+
+#: bst/tui.py:926
+msgid "  Answer anyway?"
+msgstr "  それでも回答しますか?"
+
+#: bst/tui.py:935 bst/tui.py:946
+msgid "select an answered step first"
+msgstr "先に回答済みのステップを選択してください"
 
 #: bst/tui.py:937
+#, python-format
+msgid "Amend step %d to:"
+msgstr "ステップ %d の回答を変更:"
+
+#: bst/tui.py:939
 msgid "Amend"
-msgstr ""
+msgstr "修正"
 
-#: bst/tui.py:946
+#: bst/tui.py:948
 msgid "Note"
-msgstr ""
+msgstr "メモ"
 
-#: bst/tui.py:946
+#: bst/tui.py:948
 #, python-format
 msgid "Step %d"
-msgstr ""
+msgstr "ステップ %d"
 
-#: bst/tui.py:973
+#: bst/tui.py:971
+msgid "+ capture a file at every answer"
+msgstr "+ 回答ごとにファイルを保存"
+
+#: bst/tui.py:972
+#, python-format
+msgid " (now: %s)"
+msgstr " (現在: %s)"
+
+#: bst/tui.py:975
 #, python-format
 msgid " of step %d"
-msgstr ""
+msgstr " (ステップ %d)"
 
-#: bst/tui.py:983
+#: bst/tui.py:985
 msgid "added"
-msgstr ""
-
-#: bst/tui.py:986
-msgid "view"
-msgstr ""
-
-#: bst/tui.py:986
-msgid "diff with previous"
-msgstr ""
-
-#: bst/tui.py:987
-msgid "edit"
-msgstr ""
+msgstr "追加しました:"
 
 #: bst/tui.py:988
-msgid "remove"
-msgstr ""
+msgid "view"
+msgstr "表示"
 
-#: bst/tui.py:998
-#, python-format
-msgid "no earlier step has %s"
-msgstr ""
+#: bst/tui.py:988
+msgid "diff with previous"
+msgstr "前との差分"
+
+#: bst/tui.py:989
+msgid "edit"
+msgstr "編集"
+
+#: bst/tui.py:990
+msgid "remove"
+msgstr "削除"
 
 #: bst/tui.py:1000
-msgid "unchanged since the previous step"
-msgstr ""
+#, python-format
+msgid "no earlier step has %s"
+msgstr "%s を持つ前のステップはありません"
 
-#: bst/tui.py:1004
+#: bst/tui.py:1002
+msgid "unchanged since the previous step"
+msgstr "前のステップから変更なし"
+
+#: bst/tui.py:1006
 #, python-format
 msgid "%s: previous -> step %d"
-msgstr ""
+msgstr "%s: 前 -> ステップ %d"
 
-#: bst/tui.py:1007
+#: bst/tui.py:1009
 msgid "restored"
-msgstr ""
+msgstr "復元しました:"
 
-#: bst/tui.py:1024
+#: bst/tui.py:1026
 msgid "no bad revision yet"
-msgstr ""
+msgstr "bad リビジョンがまだありません"
 
-#: bst/tui.py:1028
+#: bst/tui.py:1030
 msgid "Commits still in range"
-msgstr ""
+msgstr "範囲内に残っているコミット"
 
-#: bst/tui.py:1031
+#: bst/tui.py:1033
 msgid ""
 "End the session?\n"
 "Answers are lost unless saved."
-msgstr ""
+msgstr "セッションを終了しますか?\n保存しない限り回答は失われます。"
 
-#: bst/tui.py:1032
+#: bst/tui.py:1034
 msgid "Reset"
-msgstr ""
+msgstr "リセット"
 
-#: bst/tui.py:1036
+#: bst/tui.py:1038
 msgid "Save the session"
-msgstr ""
+msgstr "セッションを保存"
 
-#: bst/tui.py:1036
+#: bst/tui.py:1038
 msgid "Name (empty: auto)"
-msgstr ""
+msgstr "名前 (空: 自動)"
 
-#: bst/tui.py:1037
+#: bst/tui.py:1039
 msgid "A-Z a-z 0-9 _ - .  Enter: ok  Esc: cancel"
-msgstr ""
+msgstr "A-Z a-z 0-9 _ - .  Enter: OK  Esc: キャンセル"
 
-#: bst/tui.py:1052
+#: bst/tui.py:1054
 msgid "Stack the current session first?"
-msgstr ""
+msgstr "先に現在のセッションをスタックしますか?"
 
-#: bst/tui.py:1053
+#: bst/tui.py:1055
 msgid "Restore"
-msgstr ""
+msgstr "復元"
 
-#: bst/tui.py:1060
+#: bst/tui.py:1062
 #, python-format
 msgid "Drop %s?"
-msgstr ""
+msgstr "%s を破棄しますか?"
 
-#: bst/tui.py:1060
+#: bst/tui.py:1062
 msgid "Drop"
-msgstr ""
-
-#: bst/tui.py:1066
-msgid "no saved or stacked sessions"
-msgstr ""
+msgstr "破棄"
 
 #: bst/tui.py:1068
+msgid "no saved or stacked sessions"
+msgstr "保存済み・スタック済みのセッションはありません"
+
+#: bst/tui.py:1070
 msgid "Sessions"
-msgstr ""
+msgstr "セッション"
 
-#: bst/tui.py:1069
+#: bst/tui.py:1071
 msgid "Enter: restore  d: drop  Esc: back"
-msgstr ""
+msgstr "Enter: 復元  d: 破棄  Esc: 戻る"
 
-#: bst/tui.py:1111
-msgid "Find regression"
-msgstr ""
+#: bst/tui.py:1085
+msgid "bad quoting"
+msgstr "引用符が不正です"
 
-#: bst/tui.py:1111
-msgid "Find fix"
-msgstr ""
+#: bst/tui.py:1093
+#, python-format
+msgid "unknown revision: %s"
+msgstr "不明なリビジョン: %s"
 
-#: bst/tui.py:1112
-msgid "Bad"
-msgstr ""
-
-#: bst/tui.py:1112
-msgid "Good"
-msgstr ""
-
-#: bst/tui.py:1113
-msgid "Description"
-msgstr ""
-
-#: bst/tui.py:1113
-msgid "Test command"
-msgstr ""
+#: bst/tui.py:1097
+#, python-format
+msgid "%(n)d revision: %(list)s"
+msgid_plural "%(n)d revisions: %(list)s"
+msgstr[0] "%(n)d リビジョン: %(list)s"
 
 #: bst/tui.py:1114
-msgid "Paths"
-msgstr ""
+msgid "Find regression"
+msgstr "リグレッションを探す"
 
-#: bst/tui.py:1115
-msgid "Save files"
-msgstr ""
+#: bst/tui.py:1114
+msgid "Find fix"
+msgstr "修正を探す"
+
+#: bst/tui.py:1115 bst/tui.py:1147
+msgid "Bad"
+msgstr "Bad (不具合あり)"
+
+#: bst/tui.py:1115 bst/tui.py:1148
+msgid "Good"
+msgstr "Good (正常)"
 
 #: bst/tui.py:1116
-msgid "First parent only"
-msgstr ""
+msgid "Description"
+msgstr "説明"
+
+#: bst/tui.py:1116
+msgid "Test command"
+msgstr "テストコマンド"
 
 #: bst/tui.py:1117
-msgid "Cancel"
-msgstr ""
+msgid "Paths"
+msgstr "パス"
 
-#: bst/tui.py:1152
+#: bst/tui.py:1118
+msgid "Save files"
+msgstr "保存ファイル"
+
+#: bst/tui.py:1119
+msgid "First parent only"
+msgstr "最初の親のみ"
+
+#: bst/tui.py:1120
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: bst/tui.py:1147
+msgid "Fixed"
+msgstr "Fixed (修正済み)"
+
+#: bst/tui.py:1148
+msgid "Broken"
+msgstr "Broken (不具合あり)"
+
+#: bst/tui.py:1155
 msgid "Start a new bisection"
 msgstr "新しい bisect を開始"
 
-#: bst/tui.py:1171
+#: bst/tui.py:1172
+msgid "empty: choose later"
+msgstr "空: 後で選択"
+
+#: bst/tui.py:1173
+msgid "optional"
+msgstr "省略可"
+
+#: bst/tui.py:1174
 msgid "F2 refs"
-msgstr ""
+msgstr "F2 参照"
 
-#: bst/tui.py:1181 bst/tui.py:1182 bst/tui.py:1183
+#: bst/tui.py:1184 bst/tui.py:1185 bst/tui.py:1186
 msgid "F2 browse"
-msgstr ""
+msgstr "F2 参照"
 
-#: bst/tui.py:1186
+#: bst/tui.py:1189
 msgid "Preview"
-msgstr ""
+msgstr "プレビュー"
 
-#: bst/tui.py:1191
+#: bst/tui.py:1194
 msgid " Tab/Up/Down move  Space toggle  F2 pick  Enter next/start  Esc cancel"
-msgstr ""
+msgstr " Tab/Up/Down 移動  Space 切替  F2 選択  Enter 次へ/開始  Esc キャンセル"
 
-#: bst/tui.py:1230
+#: bst/tui.py:1233
 msgid "Pick a revision"
-msgstr ""
+msgstr "リビジョンを選択"
 
-#: bst/tui.py:1231
+#: bst/tui.py:1234
 msgid "type: filter  Enter: pick  Esc: cancel"
-msgstr ""
-
-#: bst/tui.py:1269
-#, python-format
-msgid "theme: %s (BST_THEME is set: not saved)"
-msgstr ""
+msgstr "入力: 絞り込み  Enter: 選択  Esc: キャンセル"
 
 #: bst/tui.py:1272
 #, python-format
-msgid "theme: %s (could not save it)"
-msgstr ""
+msgid "theme: %s (BST_THEME is set: not saved)"
+msgstr "テーマ: %s (BST_THEME が設定されているため保存しません)"
 
-#: bst/tui.py:1274
+#: bst/tui.py:1275
 #, python-format
-msgid "theme: %s"
-msgstr ""
+msgid "theme: %s (could not save it)"
+msgstr "テーマ: %s (保存できませんでした)"
 
 #: bst/tui.py:1277
+#, python-format
+msgid "theme: %s"
+msgstr "テーマ: %s"
+
+#: bst/tui.py:1280
 msgid ""
 "Drop the current session and restore\n"
 "the stacked one?"
-msgstr ""
+msgstr "現在のセッションを破棄して、\nスタックしたものを復元しますか?"
 
-#: bst/tui.py:1278
+#: bst/tui.py:1281
 msgid "Pop"
-msgstr ""
-
-#: bst/tui.py:1283
-msgid "Run a test command until the end"
-msgstr ""
-
-#: bst/tui.py:1284
-msgid "Command"
-msgstr ""
-
-#: bst/tui.py:1285
-msgid "Timeout (s)"
-msgstr ""
+msgstr "Pop"
 
 #: bst/tui.py:1286
+msgid "Run a test command until the end"
+msgstr "終了までテストコマンドを実行"
+
+#: bst/tui.py:1287
+msgid "Command"
+msgstr "コマンド"
+
+#: bst/tui.py:1288
+msgid "Timeout (s)"
+msgstr "タイムアウト (秒)"
+
+#: bst/tui.py:1289
 msgid "exit 0: bug absent  125: skip  other: bug present"
-msgstr ""
+msgstr "終了コード 0: バグなし  125: スキップ  その他: バグあり"
 
-#: bst/tui.py:1291
+#: bst/tui.py:1294
 msgid "timeout must be a number of seconds"
-msgstr ""
+msgstr "タイムアウトは秒数で指定してください"
 
-#: bst/tui.py:1327
+#: bst/tui.py:1330
 msgid "run finished"
-msgstr ""
+msgstr "実行が完了しました"
 
-#: bst/tui.py:1333
+#: bst/tui.py:1336
 msgid "Stop the run?"
-msgstr ""
+msgstr "実行を停止しますか?"
 
-#: bst/tui.py:1333
+#: bst/tui.py:1336
 msgid "Auto-run"
-msgstr ""
+msgstr "自動実行"
 
-#: bst/tui.py:1394
+#: bst/tui.py:1397
 msgid "Stop the run and quit?"
-msgstr ""
+msgstr "実行を停止して終了しますか?"
 
-#: bst/tui.py:1394
+#: bst/tui.py:1397
 msgid "Quit"
-msgstr ""
+msgstr "終了"
 
-#: bst/tui.py:1399 bst/tui.py:1408
+#: bst/tui.py:1402 bst/tui.py:1411
 msgid "git bst keys"
-msgstr ""
+msgstr "git bst キー一覧"
 
-#: bst/tui.py:1403
+#: bst/tui.py:1406
 msgid "auto-run in progress (Esc stops it)"
-msgstr ""
+msgstr "自動実行中です (Esc で停止)"
 
-#: bst/tui.py:1435
-msgid "no commit selected"
-msgstr ""
-
-#: bst/tui.py:1445
+#: bst/tui.py:1448
 msgid "Details"
-msgstr ""
+msgstr "詳細"
 
-#: bst/tui.py:1500
+#: bst/tui.py:1503
 #, python-format
 msgid "ignored bad bst.color setting: %s"
-msgstr ""
+msgstr "不正な bst.color 設定を無視しました: %s"
 
 #: bst/ui.py:579
 msgid "Enter: close"
-msgstr ""
+msgstr "Enter: 閉じる"
 
 #: bst/ui.py:607
 msgid "Confirm"
-msgstr ""
+msgstr "確認"
 
 #: bst/ui.py:619
 msgid "Yes"
-msgstr ""
+msgstr "はい"
 
 #: bst/ui.py:619
 msgid "No"
-msgstr ""
+msgstr "いいえ"
 
 #: bst/ui.py:662
 msgid "Enter: ok  Esc: cancel"
-msgstr ""
+msgstr "Enter: OK  Esc: キャンセル"
 
 #: bst/ui.py:688
 msgid "Enter: choose  Esc: back"
-msgstr ""
+msgstr "Enter: 選択  Esc: 戻る"
 
 #: bst/ui.py:713
 msgid "(nothing)"
-msgstr ""
+msgstr "(なし)"

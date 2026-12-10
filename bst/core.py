@@ -10,7 +10,7 @@ import threading
 from collections import deque
 
 from . import effects, gitx
-from .i18n import _
+from .i18n import _, ngettext
 from .gitx import Error
 from .model import (INIT_RE, JOURNAL_REF, REDO_REF, Journal, label_of,
                     load_journal, now, parse_log)
@@ -511,7 +511,8 @@ class Bst:
     def undo(self, count=1, keep=False):
         j = self.need()
         if count > j.applied:
-            raise Error(_('only %d steps to undo') % j.applied)
+            raise Error(ngettext('only %d step to undo', 'only %d steps to undo',
+                                 j.applied) % j.applied)
         j = self.goto(j.applied - count)
         if keep:
             return
@@ -530,7 +531,9 @@ class Bst:
     def redo(self, count=1):
         j = self.need()
         if j.applied + count > len(j.steps):
-            raise Error(_('only %d steps to redo') % (len(j.steps) - j.applied))
+            n = len(j.steps) - j.applied
+            raise Error(ngettext('only %d step to redo',
+                                 'only %d steps to redo', n) % n)
         self.goto(j.applied + count)
 
     def amend(self, n, word):
@@ -611,7 +614,9 @@ class Bst:
             j.set_meta(files=self.live_files())
             j.write(self.gd)
         gitx.update_refs({ref: j.tip()})
-        print(_("bst: saved %d steps as '%s'") % (j.applied, name))
+        print(ngettext("bst: saved %(n)d step as '%(name)s'",
+                       "bst: saved %(n)d steps as '%(name)s'", j.applied)
+              % {'n': j.applied, 'name': name})
         if not keep:
             self.reset()
         return name

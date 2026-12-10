@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-2.0-only
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from bst.ui import cells, clip
+
+TOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HAVE_MSGFMT = shutil.which('msgfmt') is not None
+
+
+def tr(env, msg):
+    code = 'from bst.i18n import _; print(_(%r))' % msg
+    e = dict(os.environ, **env)
+    return subprocess.run([sys.executable, '-c', code], capture_output=True,
+                          text=True, env=e, cwd=TOP, check=True).stdout.strip()
+
+
+class I18n(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp(prefix='bst-i18n-')
+        self.addCleanup(shutil.rmtree, self.d)
+
+    def catalog(self):
+        d = os.path.join(self.d, 'ja', 'LC_MESSAGES')
+        os.makedirs(d)
+        subprocess.run(['msgfmt', '-o', os.path.join(d, 'git-bst.mo'),
+                        os.path.join(TOP, 'po', 'ja.po')], check=True)
+
+    MSG = 'No bisect session in progress.'
+
+    def test_fallback_english(self):
+        env = {'LANGUAGE': 'ja', 'BST_LOCALEDIR': self.d}
+        self.assertEqual(tr(env, self.MSG), self.MSG)
+
+    @unittest.skipUnless(HAVE_MSGFMT, 'msgfmt not available')
+    def test_translated(self):
+        self.catalog()
+        env = {'LANGUAGE': 'ja', 'BST_LOCALEDIR': self.d}
+        self.assertNotEqual(tr(env, self.MSG), self.MSG)
+        env['LANGUAGE'] = 'C'
+        self.assertEqual(tr(env, self.MSG), self.MSG)
+
+    def test_width(self):
+        self.assertEqual(cells('abc'), 3)
+        self.assertEqual(cells('日本語'), 6)
+        self.assertEqual(cells('é'), 1)
+        self.assertEqual(clip('日本語', 5), '日本')
+        self.assertEqual(clip('abc', 10), 'abc')
+
+
+if __name__ == '__main__':
+    unittest.main()

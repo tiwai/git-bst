@@ -17,7 +17,8 @@ class Repo:
 
     def __init__(self, kind):
         self.dir = tempfile.mkdtemp(prefix='bst-test-')
-        self.env = dict(os.environ, GIT_EDITOR='true', GIT_CONFIG_GLOBAL='/dev/null',
+        self.env = dict(os.environ, LANGUAGE='C', GIT_EDITOR='true',
+                        GIT_CONFIG_GLOBAL='/dev/null',
                         GIT_CONFIG_SYSTEM='/dev/null',
                         GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@e',
                         GIT_COMMITTER_NAME='t', GIT_COMMITTER_EMAIL='t@e')

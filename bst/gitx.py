@@ -14,7 +14,8 @@ class Error(Exception):
 
 
 def run(*args, input=None, check=True, env=None, binary=False):
-    e = dict(os.environ, **env) if env else None
+    # keep git's messages in English: we may parse them
+    e = dict(os.environ, LC_MESSAGES='C', **(env or {}))
     p = subprocess.run(('git',) + args, input=input, capture_output=True,
                        env=e, text=not binary)
     if check and p.returncode:

@@ -353,6 +353,15 @@ class T(unittest.TestCase):
         self.assertIn('keepme', r.bst('log').stdout)
         r.answer_until_done()
 
+    def test_save_bad_name(self):
+        r = self.r
+        r.bst('start', r.c[20], r.c[1])
+        for n in ('a b', 'x/y', 'a..b', 'a.lock', 'a:b'):
+            p = r.bst('save', n, check=False)
+            self.assertNotEqual(p.returncode, 0, n)
+            self.assertIn('invalid session name', p.stderr)
+        r.bst('save', 'ok-1.2')
+
     def test_save_restore_no_revs(self):
         r = self.r
         r.bst('start')                  # BISECT_TERMS appears later

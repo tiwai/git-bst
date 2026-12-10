@@ -4,6 +4,7 @@ import curses
 import locale
 import os
 import re
+import textwrap
 import time
 import unicodedata
 
@@ -559,6 +560,9 @@ class UI:
         pos = 0
         while True:
             H, W = self.size()
+            lines = [p for l in lines for p in
+                     textwrap.wrap(l.expandtabs(8), max(W - 8, 20),
+                                   subsequent_indent='  ') or ['']]
             w = min(max([len(l) for l in lines] + [len(hint), 30]) + 4,
                     W - 2)
             page = max(1, min(len(lines), H - 6))

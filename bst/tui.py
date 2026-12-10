@@ -259,7 +259,7 @@ class Tui:
         elif done and ok:
             self.ui.text_popup('Only skipped commits left', out,
                                self.ui.t.a['err'])
-        elif len(out) > 2 and (not ok or show_all):
+        elif (len(out) > 2 and show_all) or (out and not ok):
             self.ui.text_popup('Result' if ok else 'Error', out,
                                None if ok else self.ui.t.a['err'])
         if out:
@@ -1026,7 +1026,8 @@ class Tui:
             self.do(self.b.reset)
 
     def save(self):
-        r = self.ui.ask('Save the session', [('Name (empty: automatic)', '')])
+        r = self.ui.ask('Save the session', [('Name (empty: auto)', '')],
+                        hint='A-Z a-z 0-9 _ - .  Enter: ok  Esc: cancel')
         if r is not None:
             self.do(self.b.save, r[0] or None)
 

@@ -36,6 +36,7 @@ Without installing, run it in place from a checkout, or link the script
     git bst log | status | show [STEP]
     git bst note [STEP] [-m TEXT]
     git bst save [NAME] [--keep] / restore NAME / list / drop NAME
+                                         # NAME: letters, digits, _ - . only
     git bst push [start args] / pop      # nested bisection
     git bst run [--timeout S] -- CMD...  # automatic
     git bst artifact list | diff A B [PATH] | cat N PATH | restore N PATH

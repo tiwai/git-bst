@@ -17,6 +17,15 @@ from .model import (INIT_RE, JOURNAL_REF, REDO_REF, Journal, label_of,
 FILES = ('BISECT_START', 'BISECT_TERMS', 'BISECT_NAMES',
          'BISECT_FIRST_PARENT', 'BISECT_RESET_WHEN_FOUND')
 SESS = 'refs/bst/sessions/'
+NAME_RE = re.compile(r'[A-Za-z0-9_][A-Za-z0-9_.-]*$')
+
+
+def check_name(name):
+    if (not NAME_RE.match(name) or '..' in name
+            or name.endswith(('.', '.lock'))):
+        raise Error("invalid session name '%s': use letters, digits, "
+                    "'_', '-' and '.' only (no spaces or slashes, "
+                    "not starting with '-' or '.')" % name)
 STACK = 'refs/bst/stack/'
 
 
@@ -576,6 +585,8 @@ class Bst:
 
     def save(self, name=None, keep=False, force=False, prefix=SESS):
         j = self.need()
+        if name:
+            check_name(name)
         name = name or self.auto_name(prefix)
         ref = prefix + name
         if gitx.ref_value(ref) and not force:

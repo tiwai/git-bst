@@ -258,6 +258,20 @@ class TuiTest(unittest.TestCase):
         self.assertIn('saved', r.bst('list').stdout)
         self.assertIn('No bisect session', r.bst('status').stdout)
 
+    def test_save_bad_name_dialog(self):
+        r, t = self.r, self.t
+        r.bst('start', r.c[20], r.c[1])
+        t.close()
+        self.t = t = Term(r)
+        t.read(0.4)
+        t.send('y')
+        t.send('S')
+        s = t.send('a b\n')
+        self.assertIn('Error', s)
+        self.assertIn('invalid session name', s)
+        t.send('\n')              # close the dialog
+        self.assertNotIn('a b', r.bst('list').stdout)
+
     def test_pattern_before_first_answer(self):
         r, t = self.r, self.t
         r.bst('start', r.c[20], r.c[1])

@@ -17,7 +17,7 @@ from collections import deque
 from . import gitx
 from .core import SESS, STACK, Bst, role_for
 from .gitx import Error
-from .i18n import _
+from .i18n import _, ngettext
 from .model import INIT_RE, fmt_time, label_of, role_of
 from .ui import (THEME_NAMES, UI, Buttons, Check, Form, Radio, TextField,
                  cells, clip,
@@ -282,11 +282,11 @@ class Tui:
     def finished_popup(self, fallback=()):
         log = self.b.read('BISECT_LOG') or ''
         m = [l for l in log.splitlines() if l.startswith('# first ')]
-        lines, title = list(fallback), 'Bisection finished'
+        lines, title = list(fallback), _('Bisection finished')
         if m:
             t = re.match(r'# first (\S+) commit', m[-1])
             if t:
-                title = 'First %s commit found' % t.group(1)
+                title = _('First %s commit found') % t.group(1)
             s = re.search(r'\[([0-9a-f]{40,64})\]', m[-1])
             if s:
                 p = gitx.run('show', '--stat', '--format=fuller',
@@ -439,7 +439,7 @@ class Tui:
             self.paint_main(h, w)
 
     def status_label(self):
-        parts = ['stack: %d' % self.nstack, 'saved: %d' % self.nsaved]
+        parts = [_('stack: %d') % self.nstack, _('saved: %d') % self.nsaved]
         return (' %s ' % ' │ '.join(parts)
                 if self.ui.g['v'] != '|' else ' %s ' % ' | '.join(parts))
 
@@ -457,28 +457,28 @@ class Tui:
         ui, a, j = self.ui, self.ui.t.a, self.j
         m = j.meta
         parts = [(' git bst ', a['title']), (' ', a['frame']),
-                 (' %s ' % ('FIND-FIX' if m['mode'] == 'fix'
-                            else 'FIND-REGRESSION'), a['b_now']),
-                 ('  "%s"' % m['desc'] if m['desc'] else '  (no description)',
+                 (' %s ' % (_('FIND-FIX') if m['mode'] == 'fix'
+                            else _('FIND-REGRESSION')), a['b_now']),
+                 ('  "%s"' % m['desc'] if m['desc'] else _('  (no description)'),
                   a['text'])]
         ui.segs(0, 2, parts + [(' ', a['frame'])], w - 2)
         right = ''
         if self.run:
-            right = '%s running %d:%02d' % (
+            right = _('%s running %d:%02d') % (
                 ui.g['spin'][int(time.time() * 8) % len(ui.g['spin'])],
                 *divmod(int(time.time() - self.run['t0']), 60))
         else:
             left = self.b.range_left(j)
             if self.b.finished():
-                right = 'finished'
+                right = _('finished')
                 rev = self.b.found_rev()
                 if rev:
                     s = self.subj.get(rev) or gitx.subjects([rev]).get(rev, '')
-                    right = 'finished: %s %s' % (rev[:12], s)
+                    right = _('finished: %s %s') % (rev[:12], s)
                     room = w - 8 - sum(cells(t) for t, __ in parts)
                     right = clip(right, max(8, room))
             elif left:
-                right = '~%s steps (%s commits)' % (left[1], left[0])
+                right = _('~%s steps (%s commits)') % (left[1], left[0])
         if right:
             ui.put(0, max(2, w - cells(right) - 3), ' %s ' % right,
                    a['accent'])
@@ -657,7 +657,7 @@ class Tui:
         good = [s for t, s in r if t != new]
         if bad and good:
             return '%s..%s' % (' '.join(good), ' '.join(bad))
-        return 'range not set yet'
+        return _('range not set yet')
 
     def ent_rev(self, e):
         kind, n = e
@@ -785,14 +785,14 @@ class Tui:
             L.append([('%-9s' % k, a['label']), (v, a[at])])
         if self.tab == 2:
             if kind == 'start':
-                return [[('no commit selected', a['dim'])]]
+                return [[(_('no commit selected'), a['dim'])]]
             rev = (self.b.current_rev() or '') if kind == 'now' \
                 else j.steps[n - 1].rev
             return self.show_lines(rev, '%h %s%n%an, %ar')
         if self.tab == 5:
             rev = self.ent_rev(e)
             if not rev:
-                return [[('no commit selected', a['dim'])]]
+                return [[(_('no commit selected'), a['dim'])]]
             return [self.commit_row(c, s, rev) for c, s in self.around(rev)]
         if self.tab == 4:
             if self.run:
@@ -800,13 +800,13 @@ class Tui:
             if kind in ('step', 'redo') and 'run.log' in j.steps[n - 1].files:
                 return [[(l, a['text'])] for l in self.blob(
                     j.steps[n - 1].files['run.log']).splitlines()]
-            return [[('no run log (see A: run a test command)', a['dim'])]]
+            return [[(_('no run log (see A: run a test command)'), a['dim'])]]
         if self.tab == 3:
             if kind not in ('step', 'redo'):
-                return [[('files belong to answered steps', a['dim'])]]
+                return [[(_('files belong to answered steps'), a['dim'])]]
             fl = self.file_lines(n)
             if not fl:
-                return [[('no saved files (a: add one)', a['dim'])]]
+                return [[(_('no saved files (a: add one)'), a['dim'])]]
             return [[('%-30s' % k, a['text']), (st, a['dim'])]
                     for k, st in fl]
         m = j.meta
@@ -900,8 +900,10 @@ class Tui:
         top = max(0, self.isel - rows + 1)
         for r, (p, n, s) in enumerate(self.idle[top:top + rows]):
             sel = top + r == self.isel
-            t = '%-6s %-10s %3d steps  %-10s %s' % (
-                'stack' if p == STACK else 'saved', n, s.applied,
+            kind = _('stack') if p == STACK else _('saved')
+            t = '%s %-10s %s  %-10s %s' % (
+                kind + ' ' * (6 - cells(kind)), n,
+                ngettext('%3d step', '%3d steps', s.applied) % s.applied,
                 s.meta['mode'], s.meta['desc'])
             at = a['sel'] if sel else a['text']
             if sel:
@@ -966,8 +968,8 @@ class Tui:
                        if k.startswith('artifacts/') or k == 'run.log') \
             if have else []
         pats = gitx.config_all('bst.artifact') + j.meta.get('artifacts', [])
-        head = ['+ capture a file at every answer' +
-                (' (now: %s)' % ', '.join(pats) if pats else '')]
+        head = [_('+ capture a file at every answer') +
+                (_(' (now: %s)') % ', '.join(pats) if pats else '')]
         if have:
             head.append('+ add a file to step %d' % n)
         __, i = self.ui.listbox(_('Files') + (_(' of step %d') % n if have else ''),
@@ -1080,7 +1082,7 @@ class Tui:
         try:
             toks = shlex.split(text)
         except ValueError:
-            return False, 'bad quoting'
+            return False, _('bad quoting')
         if not toks:
             return None, ''
         shas = []
@@ -1088,12 +1090,13 @@ class Tui:
             try:
                 shas.append(gitx.rev_parse(t))
             except Error:
-                return False, 'unknown revision: %s' % t
+                return False, _('unknown revision: %s') % t
         if len(shas) == 1:
             return True, '%s %s' % (shas[0][:7],
                                     gitx.subjects(shas).get(shas[0], ''))
-        return True, '%d revisions: %s' % (
-            len(shas), ' '.join(s[:7] for s in shas))
+        return True, ngettext('%(n)d revision: %(list)s',
+                              '%(n)d revisions: %(list)s', len(shas)) % {
+            'n': len(shas), 'list': ' '.join(s[:7] for s in shas)}
 
     def refs_list(self):
         p = gitx.run('for-each-ref', '--sort=-creatordate', '--count=500',
@@ -1141,8 +1144,8 @@ class Tui:
         def paint():
             h, w = ui.size()
             fix = mode.sel == 1
-            bad.label = 'Fixed' if fix else 'Bad'
-            good.label = 'Broken' if fix else 'Good'
+            bad.label = _('Fixed') if fix else _('Bad')
+            good.label = _('Broken') if fix else _('Good')
             if h < 19 or w < 60:
                 ui.put(0, 0, _('terminal too small'))
                 return
@@ -1166,8 +1169,8 @@ class Tui:
                 y += 1 if roomy else 0
             row(mode)
             blank()
-            for f, empty in ((bad, 'empty: choose later'),
-                             (good, 'optional')):
+            for f, empty in ((bad, _('empty: choose later')),
+                             (good, _('optional'))):
                 row(f, _('F2 refs'))
                 ok, t = notes.get(f, (None, empty))
                 if ok is None:

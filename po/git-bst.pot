@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: git-bst\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 14:58+0100\n"
+"POT-Creation-Date: 2026-12-10 15:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -123,7 +123,7 @@ msgstr ""
 msgid "added %s to step %d"
 msgstr ""
 
-#: bst/cli.py:224 bst/tui.py:1013
+#: bst/cli.py:224 bst/tui.py:1015
 msgid "unchanged"
 msgstr ""
 
@@ -161,6 +161,19 @@ msgstr ""
 msgid "Enhanced front end for git bisect."
 msgstr ""
 
+#: bst/cli.py:266
+msgid "start a bisection"
+msgstr ""
+
+#: bst/cli.py:268
+#, python-format
+msgid "answer \"%s\""
+msgstr ""
+
+#: bst/cli.py:269
+msgid "same as yes/no, using the git term"
+msgstr ""
+
 #: bst/cli.py:272
 msgid "note for this step"
 msgstr ""
@@ -169,10 +182,54 @@ msgstr ""
 msgid "allow the opposite answer for a commit already answered"
 msgstr ""
 
+#: bst/cli.py:276
+msgid "roll back the last answer(s)"
+msgstr ""
+
 #: bst/cli.py:279
 msgid ""
 "leave the files (e.g. .config) alone instead of restoring those of the "
 "undone step"
+msgstr ""
+
+#: bst/cli.py:281
+msgid "redo undone answer(s)"
+msgstr ""
+
+#: bst/cli.py:283
+msgid "test the given commit next (instead of the suggested one)"
+msgstr ""
+
+#: bst/cli.py:286
+msgid "change the answer of a past step"
+msgstr ""
+
+#: bst/cli.py:289
+msgid "set the note of a step (default: last)"
+msgstr ""
+
+#: bst/cli.py:292
+msgid "change session setting: mode|desc|run|artifact"
+msgstr ""
+
+#: bst/cli.py:295
+msgid "show the session status"
+msgstr ""
+
+#: bst/cli.py:296
+msgid "list answered steps"
+msgstr ""
+
+#: bst/cli.py:297
+msgid "show a step in detail"
+msgstr ""
+
+#: bst/cli.py:299
+msgid "re-capture artifacts into a step"
+msgstr ""
+
+#: bst/cli.py:301
+msgid "list/diff/cat/restore/add/edit/rm saved artifacts"
 msgstr ""
 
 #: bst/cli.py:304
@@ -188,12 +245,48 @@ msgstr ""
 msgid "%s <step> <path>"
 msgstr ""
 
+#: bst/cli.py:315
+msgid "save the session and end it"
+msgstr ""
+
 #: bst/cli.py:317
 msgid "keep it running"
 msgstr ""
 
+#: bst/cli.py:319
+msgid "restore a saved session"
+msgstr ""
+
+#: bst/cli.py:322
+msgid "delete a saved session"
+msgstr ""
+
+#: bst/cli.py:325
+msgid "list saved and stacked sessions"
+msgstr ""
+
+#: bst/cli.py:326
+msgid "stack the session; optionally start another"
+msgstr ""
+
+#: bst/cli.py:327
+msgid "end the current session; restore the stacked one"
+msgstr ""
+
+#: bst/cli.py:329
+msgid "automate: exit 0 = bug absent, 125 = skip, else bug present"
+msgstr ""
+
 #: bst/cli.py:331
 msgid "seconds; a timeout skips"
+msgstr ""
+
+#: bst/cli.py:333
+msgid "preview the finish fireworks"
+msgstr ""
+
+#: bst/cli.py:335
+msgid "end the session (git bisect reset)"
 msgstr ""
 
 #: bst/core.py:27
@@ -269,7 +362,7 @@ msgstr ""
 msgid "bst: step %d: %s %s%s%s"
 msgstr ""
 
-#: bst/core.py:430 bst/tui.py:740 bst/tui.py:1448
+#: bst/core.py:430 bst/tui.py:740 bst/tui.py:1451
 msgid "the bisection is finished"
 msgstr ""
 
@@ -395,17 +488,17 @@ msgstr ""
 msgid "test exited with %d, aborting"
 msgstr ""
 
-#: bst/gitx.py:22
+#: bst/gitx.py:23
 #, python-format
 msgid "git %s: %s"
 msgstr ""
 
-#: bst/gitx.py:176
+#: bst/gitx.py:177
 #, python-format
 msgid "missing object %s"
 msgstr ""
 
-#: bst/gitx.py:195
+#: bst/gitx.py:196
 msgid "editor failed"
 msgstr ""
 
@@ -445,7 +538,7 @@ msgstr ""
 msgid "Diff"
 msgstr ""
 
-#: bst/tui.py:56 bst/tui.py:973
+#: bst/tui.py:56 bst/tui.py:975
 msgid "Files"
 msgstr ""
 
@@ -482,8 +575,58 @@ msgstr ""
 msgid "Error"
 msgstr ""
 
-#: bst/tui.py:435 bst/tui.py:1147
+#: bst/tui.py:285
+msgid "Bisection finished"
+msgstr ""
+
+#: bst/tui.py:289
+#, python-format
+msgid "First %s commit found"
+msgstr ""
+
+#: bst/tui.py:435 bst/tui.py:1150
 msgid "terminal too small"
+msgstr ""
+
+#: bst/tui.py:442
+#, python-format
+msgid "stack: %d"
+msgstr ""
+
+#: bst/tui.py:442
+#, python-format
+msgid "saved: %d"
+msgstr ""
+
+#: bst/tui.py:460
+msgid "FIND-FIX"
+msgstr ""
+
+#: bst/tui.py:461
+msgid "FIND-REGRESSION"
+msgstr ""
+
+#: bst/tui.py:462
+msgid "  (no description)"
+msgstr ""
+
+#: bst/tui.py:467
+#, python-format
+msgid "%s running %d:%02d"
+msgstr ""
+
+#: bst/tui.py:473
+msgid "finished"
+msgstr ""
+
+#: bst/tui.py:477
+#, python-format
+msgid "finished: %s %s"
+msgstr ""
+
+#: bst/tui.py:481
+#, python-format
+msgid "~%s steps (%s commits)"
 msgstr ""
 
 #: bst/tui.py:528
@@ -562,6 +705,10 @@ msgstr ""
 msgid " redo buffer "
 msgstr ""
 
+#: bst/tui.py:660
+msgid "range not set yet"
+msgstr ""
+
 #: bst/tui.py:714
 #, python-format
 msgid "Commits around %s"
@@ -589,7 +736,23 @@ msgstr ""
 msgid "testing %s next"
 msgstr ""
 
-#: bst/tui.py:816 bst/tui.py:1111
+#: bst/tui.py:788 bst/tui.py:795 bst/tui.py:1438
+msgid "no commit selected"
+msgstr ""
+
+#: bst/tui.py:803
+msgid "no run log (see A: run a test command)"
+msgstr ""
+
+#: bst/tui.py:806
+msgid "files belong to answered steps"
+msgstr ""
+
+#: bst/tui.py:809
+msgid "no saved files (a: add one)"
+msgstr ""
+
+#: bst/tui.py:816 bst/tui.py:1114
 msgid "Mode"
 msgstr ""
 
@@ -634,7 +797,7 @@ msgstr ""
 msgid "Step"
 msgstr ""
 
-#: bst/tui.py:835 bst/tui.py:924
+#: bst/tui.py:835 bst/tui.py:926
 msgid "Answer"
 msgstr ""
 
@@ -646,7 +809,7 @@ msgstr ""
 msgid "Exit"
 msgstr ""
 
-#: bst/tui.py:844 bst/tui.py:988
+#: bst/tui.py:844 bst/tui.py:990
 msgid "File"
 msgstr ""
 
@@ -654,7 +817,7 @@ msgstr ""
 msgid "new"
 msgstr ""
 
-#: bst/tui.py:884 bst/tui.py:987
+#: bst/tui.py:884 bst/tui.py:989
 msgid "restore"
 msgstr ""
 
@@ -662,7 +825,7 @@ msgstr ""
 msgid "drop"
 msgstr ""
 
-#: bst/tui.py:890 bst/tui.py:1117
+#: bst/tui.py:890 bst/tui.py:1120
 msgid "Start"
 msgstr ""
 
@@ -682,284 +845,336 @@ msgstr ""
 msgid "Saved and stacked sessions:"
 msgstr ""
 
-#: bst/tui.py:924
+#: bst/tui.py:903
+msgid "stack"
+msgstr ""
+
+#: bst/tui.py:903
+msgid "saved"
+msgstr ""
+
+#: bst/tui.py:906
+#, python-format
+msgid "%3d step"
+msgid_plural "%3d steps"
+msgstr[0] ""
+msgstr[1] ""
+
+#: bst/tui.py:926
 msgid "  Answer anyway?"
 msgstr ""
 
-#: bst/tui.py:933 bst/tui.py:944
+#: bst/tui.py:935 bst/tui.py:946
 msgid "select an answered step first"
 msgstr ""
 
-#: bst/tui.py:935
+#: bst/tui.py:937
 #, python-format
 msgid "Amend step %d to:"
 msgstr ""
 
-#: bst/tui.py:937
+#: bst/tui.py:939
 msgid "Amend"
 msgstr ""
 
-#: bst/tui.py:946
+#: bst/tui.py:948
 msgid "Note"
 msgstr ""
 
-#: bst/tui.py:946
+#: bst/tui.py:948
 #, python-format
 msgid "Step %d"
 msgstr ""
 
-#: bst/tui.py:973
+#: bst/tui.py:971
+msgid "+ capture a file at every answer"
+msgstr ""
+
+#: bst/tui.py:972
+#, python-format
+msgid " (now: %s)"
+msgstr ""
+
+#: bst/tui.py:975
 #, python-format
 msgid " of step %d"
 msgstr ""
 
-#: bst/tui.py:983
+#: bst/tui.py:985
 msgid "added"
 msgstr ""
 
-#: bst/tui.py:986
+#: bst/tui.py:988
 msgid "view"
 msgstr ""
 
-#: bst/tui.py:986
+#: bst/tui.py:988
 msgid "diff with previous"
 msgstr ""
 
-#: bst/tui.py:987
+#: bst/tui.py:989
 msgid "edit"
 msgstr ""
 
-#: bst/tui.py:988
+#: bst/tui.py:990
 msgid "remove"
 msgstr ""
 
-#: bst/tui.py:998
+#: bst/tui.py:1000
 #, python-format
 msgid "no earlier step has %s"
 msgstr ""
 
-#: bst/tui.py:1000
+#: bst/tui.py:1002
 msgid "unchanged since the previous step"
 msgstr ""
 
-#: bst/tui.py:1004
+#: bst/tui.py:1006
 #, python-format
 msgid "%s: previous -> step %d"
 msgstr ""
 
-#: bst/tui.py:1007
+#: bst/tui.py:1009
 msgid "restored"
 msgstr ""
 
-#: bst/tui.py:1024
+#: bst/tui.py:1026
 msgid "no bad revision yet"
 msgstr ""
 
-#: bst/tui.py:1028
+#: bst/tui.py:1030
 msgid "Commits still in range"
 msgstr ""
 
-#: bst/tui.py:1031
+#: bst/tui.py:1033
 msgid ""
 "End the session?\n"
 "Answers are lost unless saved."
 msgstr ""
 
-#: bst/tui.py:1032
+#: bst/tui.py:1034
 msgid "Reset"
 msgstr ""
 
-#: bst/tui.py:1036
+#: bst/tui.py:1038
 msgid "Save the session"
 msgstr ""
 
-#: bst/tui.py:1036
+#: bst/tui.py:1038
 msgid "Name (empty: auto)"
 msgstr ""
 
-#: bst/tui.py:1037
+#: bst/tui.py:1039
 msgid "A-Z a-z 0-9 _ - .  Enter: ok  Esc: cancel"
 msgstr ""
 
-#: bst/tui.py:1052
+#: bst/tui.py:1054
 msgid "Stack the current session first?"
 msgstr ""
 
-#: bst/tui.py:1053
+#: bst/tui.py:1055
 msgid "Restore"
 msgstr ""
 
-#: bst/tui.py:1060
+#: bst/tui.py:1062
 #, python-format
 msgid "Drop %s?"
 msgstr ""
 
-#: bst/tui.py:1060
+#: bst/tui.py:1062
 msgid "Drop"
 msgstr ""
 
-#: bst/tui.py:1066
+#: bst/tui.py:1068
 msgid "no saved or stacked sessions"
 msgstr ""
 
-#: bst/tui.py:1068
+#: bst/tui.py:1070
 msgid "Sessions"
 msgstr ""
 
-#: bst/tui.py:1069
+#: bst/tui.py:1071
 msgid "Enter: restore  d: drop  Esc: back"
 msgstr ""
 
-#: bst/tui.py:1111
+#: bst/tui.py:1085
+msgid "bad quoting"
+msgstr ""
+
+#: bst/tui.py:1093
+#, python-format
+msgid "unknown revision: %s"
+msgstr ""
+
+#: bst/tui.py:1097
+#, python-format
+msgid "%(n)d revision: %(list)s"
+msgid_plural "%(n)d revisions: %(list)s"
+msgstr[0] ""
+msgstr[1] ""
+
+#: bst/tui.py:1114
 msgid "Find regression"
 msgstr ""
 
-#: bst/tui.py:1111
+#: bst/tui.py:1114
 msgid "Find fix"
 msgstr ""
 
-#: bst/tui.py:1112
+#: bst/tui.py:1115 bst/tui.py:1147
 msgid "Bad"
 msgstr ""
 
-#: bst/tui.py:1112
+#: bst/tui.py:1115 bst/tui.py:1148
 msgid "Good"
 msgstr ""
 
-#: bst/tui.py:1113
+#: bst/tui.py:1116
 msgid "Description"
 msgstr ""
 
-#: bst/tui.py:1113
+#: bst/tui.py:1116
 msgid "Test command"
 msgstr ""
 
-#: bst/tui.py:1114
+#: bst/tui.py:1117
 msgid "Paths"
 msgstr ""
 
-#: bst/tui.py:1115
+#: bst/tui.py:1118
 msgid "Save files"
 msgstr ""
 
-#: bst/tui.py:1116
+#: bst/tui.py:1119
 msgid "First parent only"
 msgstr ""
 
-#: bst/tui.py:1117
+#: bst/tui.py:1120
 msgid "Cancel"
 msgstr ""
 
-#: bst/tui.py:1152
+#: bst/tui.py:1147
+msgid "Fixed"
+msgstr ""
+
+#: bst/tui.py:1148
+msgid "Broken"
+msgstr ""
+
+#: bst/tui.py:1155
 msgid "Start a new bisection"
 msgstr ""
 
-#: bst/tui.py:1171
+#: bst/tui.py:1172
+msgid "empty: choose later"
+msgstr ""
+
+#: bst/tui.py:1173
+msgid "optional"
+msgstr ""
+
+#: bst/tui.py:1174
 msgid "F2 refs"
 msgstr ""
 
-#: bst/tui.py:1181 bst/tui.py:1182 bst/tui.py:1183
+#: bst/tui.py:1184 bst/tui.py:1185 bst/tui.py:1186
 msgid "F2 browse"
 msgstr ""
 
-#: bst/tui.py:1186
+#: bst/tui.py:1189
 msgid "Preview"
 msgstr ""
 
-#: bst/tui.py:1191
+#: bst/tui.py:1194
 msgid " Tab/Up/Down move  Space toggle  F2 pick  Enter next/start  Esc cancel"
 msgstr ""
 
-#: bst/tui.py:1230
+#: bst/tui.py:1233
 msgid "Pick a revision"
 msgstr ""
 
-#: bst/tui.py:1231
+#: bst/tui.py:1234
 msgid "type: filter  Enter: pick  Esc: cancel"
-msgstr ""
-
-#: bst/tui.py:1269
-#, python-format
-msgid "theme: %s (BST_THEME is set: not saved)"
 msgstr ""
 
 #: bst/tui.py:1272
 #, python-format
+msgid "theme: %s (BST_THEME is set: not saved)"
+msgstr ""
+
+#: bst/tui.py:1275
+#, python-format
 msgid "theme: %s (could not save it)"
 msgstr ""
 
-#: bst/tui.py:1274
+#: bst/tui.py:1277
 #, python-format
 msgid "theme: %s"
 msgstr ""
 
-#: bst/tui.py:1277
+#: bst/tui.py:1280
 msgid ""
 "Drop the current session and restore\n"
 "the stacked one?"
 msgstr ""
 
-#: bst/tui.py:1278
+#: bst/tui.py:1281
 msgid "Pop"
 msgstr ""
 
-#: bst/tui.py:1283
+#: bst/tui.py:1286
 msgid "Run a test command until the end"
 msgstr ""
 
-#: bst/tui.py:1284
+#: bst/tui.py:1287
 msgid "Command"
 msgstr ""
 
-#: bst/tui.py:1285
+#: bst/tui.py:1288
 msgid "Timeout (s)"
 msgstr ""
 
-#: bst/tui.py:1286
+#: bst/tui.py:1289
 msgid "exit 0: bug absent  125: skip  other: bug present"
 msgstr ""
 
-#: bst/tui.py:1291
+#: bst/tui.py:1294
 msgid "timeout must be a number of seconds"
 msgstr ""
 
-#: bst/tui.py:1327
+#: bst/tui.py:1330
 msgid "run finished"
 msgstr ""
 
-#: bst/tui.py:1333
+#: bst/tui.py:1336
 msgid "Stop the run?"
 msgstr ""
 
-#: bst/tui.py:1333
+#: bst/tui.py:1336
 msgid "Auto-run"
 msgstr ""
 
-#: bst/tui.py:1394
+#: bst/tui.py:1397
 msgid "Stop the run and quit?"
 msgstr ""
 
-#: bst/tui.py:1394
+#: bst/tui.py:1397
 msgid "Quit"
 msgstr ""
 
-#: bst/tui.py:1399 bst/tui.py:1408
+#: bst/tui.py:1402 bst/tui.py:1411
 msgid "git bst keys"
 msgstr ""
 
-#: bst/tui.py:1403
+#: bst/tui.py:1406
 msgid "auto-run in progress (Esc stops it)"
 msgstr ""
 
-#: bst/tui.py:1435
-msgid "no commit selected"
-msgstr ""
-
-#: bst/tui.py:1445
+#: bst/tui.py:1448
 msgid "Details"
 msgstr ""
 
-#: bst/tui.py:1500
+#: bst/tui.py:1503
 #, python-format
 msgid "ignored bad bst.color setting: %s"
 msgstr ""

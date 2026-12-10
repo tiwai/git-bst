@@ -9,6 +9,7 @@ import time
 import unicodedata
 
 from . import gitx
+from .i18n import _
 
 B, D, R, U = (curses.A_BOLD, curses.A_DIM, curses.A_REVERSE,
               curses.A_UNDERLINE)
@@ -101,6 +102,25 @@ ASC = dict(tl='+', tr='+', bl='+', br='+', h='-', v='|', lt='+', rt='+',
            tt='+', bt='+', hh='=', dot='o', on='#', off='.', cur='>', hit='*',
            ok='+', no='x', bar='#', bar0='-', redo='-', undo='<',
            arrow='<', bullet='*', ell='~', spin='|/-\\')
+
+
+
+def cells(s):
+    """Display width of s in terminal cells."""
+    return sum(0 if unicodedata.combining(c) else
+               2 if unicodedata.east_asian_width(c) in 'WF' else 1
+               for c in s)
+
+
+def clip(s, n):
+    """Longest prefix of s that fits in n cells."""
+    w = 0
+    for i, c in enumerate(s):
+        d = cells(c)
+        if w + d > n:
+            return s[:i]
+        w += d
+    return s
 
 
 class Theme:
@@ -332,7 +352,7 @@ class Radio:
             txt = '(%s) %s' % (ui.g['bullet'] if on else ' ', o)
             ui.put(y, x, txt, ui.t.a['field_on' if on and focus else
                                     'accent' if on else 'dim'])
-            x += len(txt) + 3
+            x += cells(txt) + 3
 
 
 class Check:
@@ -371,7 +391,7 @@ class Buttons:
             txt = '[ %s ]' % l
             ui.put(y, x, txt, ui.t.a['field_on' if focus and n == self.sel
                                     else 'accent'])
-            x += len(txt) + 3
+            x += cells(txt) + 3
 
 
 class Form:
@@ -451,9 +471,9 @@ class UI:
         """Draw [(text, attr)...]; returns the x after the last one."""
         maxx = maxx or self.size()[1]
         for text, attr in parts:
-            text = text[:max(0, maxx - x)]
+            text = clip(text, max(0, maxx - x))
             self.put(y, x, text, attr)
-            x += len(text)
+            x += cells(text)
         return x
 
     def fill(self, y, x, w, attr=0):
@@ -484,9 +504,9 @@ class UI:
             seg = []
             for k, l in gr:
                 seg += [(k, a['key']), (' ' + l + '  ', a['text'])]
-            n = sum(len(t) for t, __ in seg)
+            n = sum(cells(t) for t, __ in seg)
             if parts:
-                n += len(sep)
+                n += cells(sep)
             if used + n > w - 2:
                 break
             if parts:
@@ -556,21 +576,21 @@ class UI:
         self.box(y, x, h, w, title, attr)
         return y, x, h, w
 
-    def text_popup(self, title, lines, attr=None, hint='Enter: close'):
+    def text_popup(self, title, lines, attr=None, hint=_('Enter: close')):
         pos = 0
         while True:
             H, W = self.size()
             lines = [p for l in lines for p in
                      textwrap.wrap(l.expandtabs(8), max(W - 8, 20),
                                    subsequent_indent='  ') or ['']]
-            w = min(max([len(l) for l in lines] + [len(hint), 30]) + 4,
+            w = min(max([cells(l) for l in lines] + [cells(hint), 30]) + 4,
                     W - 2)
             page = max(1, min(len(lines), H - 6))
             pos = max(0, min(pos, len(lines) - page))
             self.frame()
             y, x, h, w = self.popup(page + 4, w, title, attr)
             for i, l in enumerate(lines[pos:pos + page]):
-                self.put(y + 2 + i, x + 2, l.expandtabs(8)[:w - 4])
+                self.put(y + 2 + i, x + 2, clip(l.expandtabs(8), w - 4))
             more = ' (%d/%d)' % (pos + page, len(lines)) \
                 if len(lines) > page else ''
             self.put(y + h - 1, x + 2, ' %s%s ' % (hint, more),
@@ -584,19 +604,19 @@ class UI:
                     curses.KEY_PPAGE: -page, 'g': -len(lines),
                     'G': len(lines)}.get(k, 0)
 
-    def confirm(self, text, title='Confirm', danger=False):
+    def confirm(self, text, title=_('Confirm'), danger=False):
         """Yes/No popup; the default is No.  True for Yes."""
         sel = 1
         lines = text.split('\n')
         while True:
             self.frame()
-            w = max(max(len(l) for l in lines) + 6, 30)
+            w = max(max(cells(l) for l in lines) + 6, 30)
             y, x, h, w = self.popup(len(lines) + 5, w, title,
                                     self.t.a['err'] if danger else None)
             for i, l in enumerate(lines):
                 self.put(y + 2 + i, x + 3, l)
             bx = x + (w - 20) // 2
-            for n, l in enumerate(('Yes', 'No')):
+            for n, l in enumerate((_('Yes'), _('No'))):
                 self.put(y + h - 2, bx + n * 10, '[ %s ]' % l,
                          self.t.a['field_on' if n == sel else 'accent'])
             self.flush()
@@ -616,7 +636,7 @@ class UI:
         while True:
             self.frame()
             row = '   '.join('[%s] %s' % o for o in options)
-            w = max(len(text), len(row)) + 6
+            w = max(cells(text), cells(row)) + 6
             y, x, h, w = self.popup(6, w, title)
             self.put(y + 2, x + 3, text)
             cx = x + 3
@@ -624,7 +644,7 @@ class UI:
                 t = '[%s] %s' % (k, l)
                 self.put(y + 4, cx, t,
                          self.t.a['field_on' if n == sel else 'accent'])
-                cx += len(t) + 3
+                cx += cells(t) + 3
             self.flush()
             k = self.key()
             if k in ('\x1b', 'q'):
@@ -639,15 +659,15 @@ class UI:
             elif k in (curses.KEY_RIGHT, '\t'):
                 sel = min(len(options) - 1, sel + 1)
 
-    def ask(self, title, fields, hint='Enter: ok  Esc: cancel'):
+    def ask(self, title, fields, hint=_('Enter: ok  Esc: cancel')):
         """Popup form of text fields [(label, default)]; list or None."""
         fs = [TextField(l, d) for l, d in fields]
         form = Form(fs)
         while True:
             self.frame()
-            lw = max(len(f.label) for f in fs) + 2
+            lw = max(cells(f.label) for f in fs) + 2
             H, W = self.size()
-            w = min(max(60, len(title) + 8), W - 2)
+            w = min(max(60, cells(title) + 8), W - 2)
             y, x, h, w = self.popup(len(fs) + 4, w, title)
             for n, f in enumerate(fs):
                 self.put(y + 2 + n, x + 2, f.label, self.t.a['label'])
@@ -665,7 +685,7 @@ class UI:
             else:
                 form.handle(k)
 
-    def listbox(self, title, items, i=0, hint='Enter: choose  Esc: back',
+    def listbox(self, title, items, i=0, hint=_('Enter: choose  Esc: back'),
                 keys='', filt=False, attrs=None):
         """Choose from `items`; returns (key, index) or (None, None).
         key is '\\n' for Enter, or one of `keys`.  With `filt` typing
@@ -679,7 +699,7 @@ class UI:
             page = max(1, min(max(len(shown), 1), H - 6))
             top = max(0, min(i - page + 1, len(shown) - page)) \
                 if i >= page else 0
-            w = min(max([len(t) for t in items] + [len(hint), 30]) + 6,
+            w = min(max([cells(t) for t in items] + [cells(hint), 30]) + 6,
                     W - 2)
             self.frame()
             y, x, h, w = self.popup(page + 4, w, title)
@@ -688,9 +708,9 @@ class UI:
                 a = self.t.a['sel'] if sel else \
                     (attrs[n] if attrs else self.t.a['text'])
                 self.fill(y + 2 + r, x + 1, w - 2, a if sel else 0)
-                self.put(y + 2 + r, x + 2, items[n][:w - 4], a)
+                self.put(y + 2 + r, x + 2, clip(items[n], w - 4), a)
             if not shown:
-                self.put(y + 2, x + 2, '(nothing)', self.t.a['dim'])
+                self.put(y + 2, x + 2, _('(nothing)'), self.t.a['dim'])
             self.put(y + h - 1, x + 2, ' %s%s ' % (
                 ('/' + q + '  ') if q else '', hint), self.t.a['dim'])
             self.flush()

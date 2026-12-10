@@ -20,10 +20,11 @@ from .gitx import Error
 from .i18n import _
 from .model import INIT_RE, fmt_time, label_of, role_of
 from .ui import (THEME_NAMES, UI, Buttons, Check, Form, Radio, TextField,
+                 cells, clip,
                  load_overrides, pick_theme, setup_locale, sgr,
                  theme_pref)
 
-HELP = """\
+HELP = _("""\
  Answer         y / n / s     yes (bug present) / no / skip
  Rollback       u             undo the last answer
                 r             redo an undone answer
@@ -48,11 +49,11 @@ HELP = """\
                               mono (remembered in git config bst.theme)
                 ?             this help
                 q             quit (the session stays as it is)
-"""
+""")
 
 CHILD = ('import sys; sys.path.insert(0, %r); '
          'from bst.cli import main; sys.exit(main())')
-TABS = ('Summary', 'Diff', 'Files', 'Run log', 'Commits')
+TABS = (_('Summary'), _('Diff'), _('Files'), _('Run log'), _('Commits'))
 
 
 @contextlib.contextmanager
@@ -139,7 +140,7 @@ class Tui:
                 if isinstance(l, str):
                     l = [(l, ui.t.a['text'])]
                 ui.segs(1 + i, 2, l, w - 2)
-            ui.put(h - 1, 2, ' q: close  Up/Down/PgUp/PgDn/g/G: scroll ',
+            ui.put(h - 1, 2, _(' q: close  Up/Down/PgUp/PgDn/g/G: scroll '),
                    ui.t.a['dim'])
             st['page'] = page
         old, ui.bg = ui.bg, paint
@@ -193,8 +194,8 @@ class Tui:
                 if sel:
                     ui.fill(1 + r, 1, w - 2, a)
                 ui.put(1 + r, 2, n + ('/' if isd and n != '..' else ''), a)
-            ui.put(h - 1, 2, ' Enter: open/choose  Left: parent  '
-                   '.: hidden  /: type path  Esc: cancel ', ui.t.a['dim'])
+            ui.put(h - 1, 2, _(' Enter: open/choose  Left: parent  '
+                   '.: hidden  /: type path  Esc: cancel '), ui.t.a['dim'])
         old, ui.bg = ui.bg, paint
         try:
             while True:
@@ -216,7 +217,7 @@ class Tui:
                 elif k == '.':
                     st['hidden'] = not st['hidden']
                 elif k == '/':
-                    t = self.prompt('Path: ', d + os.sep)
+                    t = self.prompt(_('Path: '), d + os.sep)
                     if t:
                         return os.path.expanduser(t)
                 elif k in (curses.KEY_LEFT, curses.KEY_BACKSPACE, '\x7f',
@@ -258,10 +259,10 @@ class Tui:
         if done and ok and self.b.finished():
             self.finished_popup(out)
         elif done and ok:
-            self.ui.text_popup('Only skipped commits left', out,
+            self.ui.text_popup(_('Only skipped commits left'), out,
                                self.ui.t.a['err'])
         elif (len(out) > 2 and show_all) or (out and not ok):
-            self.ui.text_popup('Result' if ok else 'Error', out,
+            self.ui.text_popup(_('Result') if ok else _('Error'), out,
                                None if ok else self.ui.t.a['err'])
         if out:
             self.say(out[-1] if ok else out[0], 0 if ok else 1)
@@ -431,7 +432,7 @@ class Tui:
     def paint(self):
         h, w = self.ui.size()
         if h < 12 or w < 40:
-            self.ui.put(0, 0, 'terminal too small')
+            self.ui.put(0, 0, _('terminal too small'))
         elif not self.j:
             self.paint_idle(h, w)
         else:
@@ -449,7 +450,7 @@ class Tui:
         if text:
             mark = ui.g['no'] if lvl else ui.g['ok']
             t = ' %s %s ' % (mark, text)
-            ui.put(h - 3, max(2, w - len(t) - 2), t[:w - 4],
+            ui.put(h - 3, max(2, w - cells(t) - 2), clip(t, w - 4),
                    a['err'] if lvl else a['ok'])
 
     def paint_head(self, w):
@@ -474,12 +475,12 @@ class Tui:
                 if rev:
                     s = self.subj.get(rev) or gitx.subjects([rev]).get(rev, '')
                     right = 'finished: %s %s' % (rev[:12], s)
-                    room = w - 8 - sum(len(t) for t, __ in parts)
-                    right = right[:max(8, room)]
+                    room = w - 8 - sum(cells(t) for t, __ in parts)
+                    right = clip(right, max(8, room))
             elif left:
                 right = '~%s steps (%s commits)' % (left[1], left[0])
         if right:
-            ui.put(0, max(2, w - len(right) - 3), ' %s ' % right,
+            ui.put(0, max(2, w - cells(right) - 3), ' %s ' % right,
                    a['accent'])
 
     def paint_map(self, y, w):
@@ -524,15 +525,15 @@ class Tui:
         yes, no = (m['terms'][1], m['terms'][0]) if m['mode'] == 'fix' \
             else (m['terms'][0], m['terms'][1])
         if self.run:
-            return [[('Esc', 'stop the run')], [('Tab', 'tabs')],
-                    [('?', 'help')]]
-        g = [] if fin or self.b.exhausted() else [[('y', yes), ('n', no), ('s', 'skip')]]
-        g += [[('u', 'undo'), ('r', 'redo'), ('e', 'amend'), ('m', 'note')],
-              [('a', 'files'), ('c', 'commits')] +
-              ([('v', 'result')] if fin else [('A', 'run'), ('v', 'range')]),
-              [('S', 'save'), ('x', 'reset')],
-              [('Tab', 'tabs'), ('T', 'theme'), ('?', 'help'),
-               ('q', 'quit')]]
+            return [[('Esc', _('stop the run'))], [('Tab', _('tabs'))],
+                    [('?', _('help'))]]
+        g = [] if fin or self.b.exhausted() else [[('y', yes), ('n', no), ('s', _('skip'))]]
+        g += [[('u', _('undo')), ('r', _('redo')), ('e', _('amend')), ('m', _('note'))],
+              [('a', _('files')), ('c', _('commits'))] +
+              ([('v', _('result'))] if fin else [('A', _('run')), ('v', _('range'))]),
+              [('S', _('save')), ('x', _('reset'))],
+              [('Tab', _('tabs')), ('T', _('theme')), ('?', _('help')),
+               ('q', _('quit'))]]
         return g
 
     def paint_main(self, h, w):
@@ -549,7 +550,7 @@ class Tui:
         e = self.ents[self.sel]
         if kind == 'wide':
             xs = int(w * 0.45)
-            ui.hsep(y, 0, w, 'Steps & redo history')
+            ui.hsep(y, 0, w, _('Steps & redo history'))
             ui.segs(y, xs + 2, self.tab_parts(), w - 2)
             ui.put(y, xs, g['tt'], a['frame'])
             for r in range(y + 1, ystat):
@@ -592,8 +593,8 @@ class Tui:
                 break
             kd, n, i = vis[self.top + r]
             if kd == 'sep':
-                t = g['redo'] * 3 + ' redo buffer '
-                ui.put(y + r, x + 1, t + g['redo'] * max(0, w - len(t) - 2),
+                t = g['redo'] * 3 + _(' redo buffer ')
+                ui.put(y + r, x + 1, t + g['redo'] * max(0, w - cells(t) - 2),
                        a['dim'])
             else:
                 self.paint_row(y + r, x, w, kd, n, i == self.sel, compact)
@@ -635,8 +636,8 @@ class Tui:
             tags = ' '.join(tg)
         tw = 0 if compact else 10
         sw = max(0, w - 1 - 4 - 1 - 7 - 1 - 8 - 2 - tw)
-        if len(subj) > sw:
-            subj = subj[:max(0, sw - 1)] + g['ell']
+        if cells(subj) > sw:
+            subj = clip(subj, max(0, sw - 1)) + g['ell']
         x = ui.segs(y, x, [('%s%3s ' % (mark, num), base),
                            (badge + ' ', battr), (' ', base),
                            ('%-8s  ' % rev, base),
@@ -710,15 +711,15 @@ class Tui:
             st['i'] = max(0, min(st['i'], len(lst) - 1))
             st['top'] = max(0, min(st['top'], len(lst) - page))
             st['top'] = min(max(st['top'], st['i'] - page + 1), st['i'])
-            ui.box(0, 0, h, w, 'Commits around %s' % rev[:12])
+            ui.box(0, 0, h, w, _('Commits around %s') % rev[:12])
             for r, (c, s) in enumerate(lst[st['top']:st['top'] + page]):
                 parts = self.commit_row(c, s, rev)
                 if st['top'] + r == st['i']:
                     parts = [(t, ui.t.a['sel']) for t, __ in parts]
                     parts.append((' ' * w, ui.t.a['sel']))
                 ui.segs(1 + r, 1, parts, w - 1)
-            ui.put(h - 1, 2, ' Up/Down/PgUp/PgDn/g/G: move  Enter: show  '
-                   't: test this next  q: close ', ui.t.a['dim'])
+            ui.put(h - 1, 2, _(' Up/Down/PgUp/PgDn/g/G: move  Enter: show  '
+                   't: test this next  q: close '), ui.t.a['dim'])
             st['page'] = page
         old, ui.bg = ui.bg, paint
         try:
@@ -736,18 +737,18 @@ class Tui:
                 if k == 't':
                     c = lst[st['i']][0]
                     if self.b.finished():
-                        self.say('the bisection is finished', 1)
-                    elif self.ui.confirm('Check out %s and test it next?'
-                                         % c[:12], 'Test commit'):
+                        self.say(_('the bisection is finished'), 1)
+                    elif self.ui.confirm(_('Check out %s and test it next?')
+                                         % c[:12], _('Test commit')):
                         try:
                             with quiet():
                                 self.b.pick(c)
                         except Error as e:
-                            self.ui.text_popup('Cannot test this commit',
+                            self.ui.text_popup(_('Cannot test this commit'),
                                                str(e).splitlines(),
                                                self.ui.t.a['err'])
                         else:
-                            self.say('testing %s next' % c[:12])
+                            self.say(_('testing %s next') % c[:12])
                             self.sel = 10 ** 6
                             return
                     continue
@@ -812,35 +813,35 @@ class Tui:
         new, old = m['terms']
         if kind == 'start':
             yes, no = (old, new) if m['mode'] == 'fix' else (new, old)
-            kv('Mode', 'find-%s  (yes = %s, no = %s)' % (m['mode'], yes, no))
-            kv('Goal', m['desc'] or '-')
-            kv('Range', self.start_text())
-            kv('Test', m.get('run') or 'not set (A asks for it)')
+            kv(_('Mode'), _('find-%s  (yes = %s, no = %s)') % (m['mode'], yes, no))
+            kv(_('Goal'), m['desc'] or '-')
+            kv(_('Range'), self.start_text())
+            kv(_('Test'), m.get('run') or 'not set (A asks for it)')
             pats = gitx.config_all('bst.artifact') + m.get('artifacts', [])
             if pats:
-                kv('Capture', ', '.join(pats))
+                kv(_('Capture'), ', '.join(pats))
             return L
         if kind == 'now':
             cur = self.b.current_rev() or ''
             who, when = self.cinfo(cur)
-            kv('Commit', '%s  %s' % (cur[:12], self.subj.get(cur, '')))
-            kv('Author', '%s, %s' % (who, when))
-            kv('Status', 'checked out, awaiting your answer', 'now')
-            kv('Test', m.get('run') or 'not set (A asks for it)')
+            kv(_('Commit'), '%s  %s' % (cur[:12], self.subj.get(cur, '')))
+            kv(_('Author'), '%s, %s' % (who, when))
+            kv(_('Status'), _('checked out, awaiting your answer'), 'now')
+            kv(_('Test'), m.get('run') or 'not set (A asks for it)')
             return L
         s = j.steps[n - 1]
         ans = label_of(m['mode'], s.role)
-        kv('Step', '%d%s' % (n, '  (undone)' if kind == 'redo' else ''))
-        kv('Answer', '%s (%s)' % (ans, s.term),
+        kv(_('Step'), '%d%s' % (n, '  (undone)' if kind == 'redo' else ''))
+        kv(_('Answer'), '%s (%s)' % (ans, s.term),
            {'yes': 'bad', 'no': 'good', 'skip': 'skip'}[ans])
-        kv('Commit', '%s  %s' % (s.rev[:12], self.subj.get(s.rev, '')))
+        kv(_('Commit'), '%s  %s' % (s.rev[:12], self.subj.get(s.rev, '')))
         who, when = self.cinfo(s.rev)
-        kv('Author', '%s, %s' % (who, when))
-        kv('Time', fmt_time(s.info.get('ts')))
+        kv(_('Author'), '%s, %s' % (who, when))
+        kv(_('Time'), fmt_time(s.info.get('ts')))
         if 'exit' in s.info:
-            kv('Exit', str(s.info['exit']))
+            kv(_('Exit'), str(s.info['exit']))
         for k, st in self.file_lines(n):
-            kv('File', '%s  (%s)' % (k, st))
+            kv(_('File'), '%s  (%s)' % (k, st))
         if s.note:
             first = True
             for l in s.note.splitlines():
@@ -865,7 +866,7 @@ class Tui:
             ui.segs(y + r, x, parts, x + w)
         if len(lines) > h:
             t = ' %d/%d ' % (off + h, len(lines))
-            ui.put(y + h - 1, x + w - len(t), t, a['dim'])
+            ui.put(y + h - 1, x + w - cells(t), t, a['dim'])
 
     def scroll_detail(self, d):
         top = max(0, self.dlen - self.dh)
@@ -880,21 +881,21 @@ class Tui:
                        ('  no bisect in progress ', a['text'])], w - 2)
         self.paint_status(h, w)
         ui.keybar(h - 2, 0, w, [
-            [('n', 'new')] + ([('Enter', 'restore'), ('d', 'drop')]
+            [('n', _('new'))] + ([('Enter', _('restore')), ('d', _('drop'))]
                               if self.idle else []),
-            [('T', 'theme'), ('?', 'help'), ('q', 'quit')]])
+            [('T', _('theme')), ('?', _('help')), ('q', _('quit'))]])
         cw = min(w - 6, 78)
         ch = min(h - 6, max(9, len(self.idle) + 8))
         cy, cx = (h - 3 - ch) // 2 + 1, (w - cw) // 2
-        ui.box(cy, cx, ch, cw, 'Start' if not self.idle else
-               'Start or restore')
-        ui.put(cy + 2, cx + 3, 'No bisect session is running.', a['text'])
+        ui.box(cy, cx, ch, cw, _('Start') if not self.idle else
+               _('Start or restore'))
+        ui.put(cy + 2, cx + 3, _('No bisect session is running.'), a['text'])
         ui.segs(cy + 3, cx + 3, [('n', a['key']),
                                  ('  start a new bisection', a['text'])])
         if not self.idle:
-            ui.put(cy + 5, cx + 3, 'No saved or stacked sessions.', a['dim'])
+            ui.put(cy + 5, cx + 3, _('No saved or stacked sessions.'), a['dim'])
             return
-        ui.put(cy + 5, cx + 3, 'Saved and stacked sessions:', a['label'])
+        ui.put(cy + 5, cx + 3, _('Saved and stacked sessions:'), a['label'])
         rows = ch - 8
         top = max(0, self.isel - rows + 1)
         for r, (p, n, s) in enumerate(self.idle[top:top + rows]):
@@ -905,7 +906,7 @@ class Tui:
             at = a['sel'] if sel else a['text']
             if sel:
                 ui.fill(cy + 6 + r, cx + 2, cw - 4, at)
-            ui.put(cy + 6 + r, cx + 3, t[:cw - 6], at)
+            ui.put(cy + 6 + r, cx + 3, clip(t, cw - 6), at)
 
     # -- actions --------------------------------------------------------
     def answer(self, word):
@@ -920,7 +921,7 @@ class Tui:
                 word, j.meta['mode'], *j.meta['terms']), None)
         except Error as e:
             msg = str(e).splitlines()[0].rstrip('.')+'.'
-            if not self.ui.confirm(msg + '  Answer anyway?', 'Answer'):
+            if not self.ui.confirm(msg + _('  Answer anyway?'), _('Answer')):
                 return
             self.do(self.b.answer, word, force=True)
             return
@@ -929,20 +930,20 @@ class Tui:
     def amend(self):
         n = self.target()
         if not n:
-            self.say('select an answered step first', 1)
+            self.say(_('select an answered step first'), 1)
             return
-        k = self.ui.choice('Amend step %d to:' % n,
+        k = self.ui.choice(_('Amend step %d to:') % n,
                            [('y', 'yes'), ('n', 'no'), ('s', 'skip')],
-                           'Amend')
+                           _('Amend'))
         if k:
             self.do(self.b.amend, n, {'y': 'yes', 'n': 'no', 's': 'skip'}[k])
 
     def note(self):
         n = self.target()
         if not n:
-            self.say('select an answered step first', 1)
+            self.say(_('select an answered step first'), 1)
             return
-        r = self.ui.ask('Note', [('Step %d' % n,
+        r = self.ui.ask(_('Note'), [(_('Step %d') % n,
                                   self.j.steps[n - 1].note.replace('\n', ' '))])
         if r is not None:
             self.do(self.b.set_note, n, r[0])
@@ -969,7 +970,7 @@ class Tui:
                 (' (now: %s)' % ', '.join(pats) if pats else '')]
         if have:
             head.append('+ add a file to step %d' % n)
-        __, i = self.ui.listbox('Files' + (' of step %d' % n if have else ''),
+        __, i = self.ui.listbox(_('Files') + (_(' of step %d') % n if have else ''),
                                head + names)
         if i is None:
             return
@@ -982,9 +983,9 @@ class Tui:
                 self.do(lambda: print(_('added'), self.b.add_artifact(n, path)))
             return
         k = names[i - len(head)]
-        a = self.ui.choice(k, [('v', 'view'), ('d', 'diff with previous'),
-                               ('e', 'edit'), ('r', 'restore'),
-                               ('m', 'remove')], 'File')
+        a = self.ui.choice(k, [('v', _('view')), ('d', _('diff with previous')),
+                               ('e', _('edit')), ('r', _('restore')),
+                               ('m', _('remove'))], _('File'))
         if a == 'e' and k.startswith('artifacts/'):
             self.suspended(lambda: self.edit(n, k))
         elif a == 'm' and k.startswith('artifacts/'):
@@ -994,13 +995,13 @@ class Tui:
         elif a == 'd':
             prev = [t for t in self.j.steps[:n - 1] if k in t.files]
             if not prev:
-                self.say('no earlier step has %s' % k, 1)
+                self.say(_('no earlier step has %s') % k, 1)
             elif prev[-1].files[k] == s.files[k]:
-                self.say('unchanged since the previous step')
+                self.say(_('unchanged since the previous step'))
             else:
                 p = gitx.run('diff', prev[-1].files[k], s.files[k],
                              check=False)
-                self.pager('%s: previous -> step %d' % (k, n),
+                self.pager(_('%s: previous -> step %d') % (k, n),
                            p.stdout.splitlines())
         elif a == 'r' and k.startswith('artifacts/'):
             self.do(lambda: print(_('restored'), self.b.write_artifact(
@@ -1009,7 +1010,7 @@ class Tui:
     def edit(self, n, k):
         try:
             if not self.b.edit_artifact(n, k):
-                self.say('unchanged')
+                self.say(_('unchanged'))
         except Error as e:
             self.say(str(e).splitlines()[0], 1)
 
@@ -1020,20 +1021,20 @@ class Tui:
         goods = [v for k, v in r.items()
                  if k.startswith('refs/bisect/%s-' % j.meta['terms'][1])]
         if not bad:
-            self.say('no bad revision yet', 1)
+            self.say(_('no bad revision yet'), 1)
             return
         p = gitx.run('log', '--oneline', '--decorate=no', bad, '--not',
                      *goods, check=False)
-        self.pager('Commits still in range', p.stdout.splitlines())
+        self.pager(_('Commits still in range'), p.stdout.splitlines())
 
     def reset(self):
-        if self.ui.confirm('End the session?\nAnswers are lost unless '
-                           'saved.', 'Reset', True):
+        if self.ui.confirm(_('End the session?\nAnswers are lost unless '
+                           'saved.'), _('Reset'), True):
             self.do(self.b.reset)
 
     def save(self):
-        r = self.ui.ask('Save the session', [('Name (empty: auto)', '')],
-                        hint='A-Z a-z 0-9 _ - .  Enter: ok  Esc: cancel')
+        r = self.ui.ask(_('Save the session'), [(_('Name (empty: auto)'), '')],
+                        hint=_('A-Z a-z 0-9 _ - .  Enter: ok  Esc: cancel'))
         if r is not None:
             self.do(self.b.save, r[0] or None)
 
@@ -1048,24 +1049,24 @@ class Tui:
 
     def restore(self, prefix, name):
         if self.b.running():
-            if not self.ui.confirm('Stack the current session first?',
-                                   'Restore'):
+            if not self.ui.confirm(_('Stack the current session first?'),
+                                   _('Restore')):
                 return
             if not self.do(self.b.save, prefix=STACK):
                 return
         self.do(self.b.restore, name, drop=prefix == STACK, prefix=prefix)
 
     def drop(self, prefix, name):
-        if self.ui.confirm('Drop %s?' % name, 'Drop', True):
+        if self.ui.confirm(_('Drop %s?') % name, _('Drop'), True):
             self.do(lambda: gitx.update_refs({prefix + name: None}))
 
     def sessions(self):
         items, keys = self.session_items()
         if not items:
-            self.say('no saved or stacked sessions', 1)
+            self.say(_('no saved or stacked sessions'), 1)
             return
-        k, i = self.ui.listbox('Sessions', items, keys='d',
-                               hint='Enter: restore  d: drop  Esc: back')
+        k, i = self.ui.listbox(_('Sessions'), items, keys='d',
+                               hint=_('Enter: restore  d: drop  Esc: back'))
         if i is None:
             return
         if k == 'd':
@@ -1107,13 +1108,13 @@ class Tui:
     def new(self):
         """The start form; True if a session was started."""
         ui, g, a = self.ui, self.ui.g, self.ui.t.a
-        mode = Radio('Mode', ['Find regression', 'Find fix'])
-        bad, good = TextField('Bad'), TextField('Good')
-        desc, run = TextField('Description'), TextField('Test command')
-        paths = TextField('Paths')
-        arts = TextField('Save files')
-        fp = Check('', False, 'First parent only')
-        btn = Buttons(['Start', 'Cancel'])
+        mode = Radio(_('Mode'), [_('Find regression'), _('Find fix')])
+        bad, good = TextField(_('Bad')), TextField(_('Good'))
+        desc, run = TextField(_('Description')), TextField(_('Test command'))
+        paths = TextField(_('Paths'))
+        arts = TextField(_('Save files'))
+        fp = Check('', False, _('First parent only'))
+        btn = Buttons([_('Start'), _('Cancel')])
         form = Form([mode, bad, good, desc, run, paths, arts, fp, btn])
         notes = {}
         st = {'last': 0}
@@ -1143,12 +1144,12 @@ class Tui:
             bad.label = 'Fixed' if fix else 'Bad'
             good.label = 'Broken' if fix else 'Good'
             if h < 19 or w < 60:
-                ui.put(0, 0, 'terminal too small')
+                ui.put(0, 0, _('terminal too small'))
                 return
             roomy = h >= 22
             bw, bh = min(78, w - 2), 22 if roomy else 19
             x0, y0 = (w - bw) // 2, max(0, (h - bh) // 2)
-            ui.box(y0, x0, bh, bw, 'Start a new bisection')
+            ui.box(y0, x0, bh, bw, _('Start a new bisection'))
             fx, fw = x0 + 16, bw - 16 - 12
             y = y0 + (2 if roomy else 1)
 
@@ -1167,7 +1168,7 @@ class Tui:
             blank()
             for f, empty in ((bad, 'empty: choose later'),
                              (good, 'optional')):
-                row(f, 'F2 refs')
+                row(f, _('F2 refs'))
                 ok, t = notes.get(f, (None, empty))
                 if ok is None:
                     ui.put(y, fx + 2, t, a['dim'])
@@ -1177,18 +1178,18 @@ class Tui:
                            a['ok'] if ok else a['err'])
                 y += 1
             row(desc)
-            row(run, 'F2 browse')
-            row(paths, 'F2 browse')
-            row(arts, 'F2 browse')
+            row(run, _('F2 browse'))
+            row(paths, _('F2 browse'))
+            row(arts, _('F2 browse'))
             row(fp)
             blank()
-            ui.box(y, x0 + 2, 5, bw - 4, 'Preview')
+            ui.box(y, x0 + 2, 5, bw - 4, _('Preview'))
             for i, l in enumerate(preview(bw - 8)):
                 ui.put(y + 1 + i, x0 + 4, l, a['accent'])
             y += 5
             btn.draw(ui, y, x0 + (bw - 24) // 2, bw, btn is form.cur)
-            ui.put(y + 1, x0 + 2, ' Tab/Up/Down move  Space toggle  F2 pick  '
-                   'Enter next/start  Esc cancel'[:bw - 4], a['dim'])
+            ui.put(y + 1, x0 + 2, clip(_(' Tab/Up/Down move  Space toggle  F2 pick  '
+                         'Enter next/start  Esc cancel'), bw - 4), a['dim'])
 
         def validate(f):
             if f in (bad, good):
@@ -1226,8 +1227,8 @@ class Tui:
                     if cur in (bad, good):
                         names = self.refs_list()
                         __, i = ui.listbox(
-                            'Pick a revision', names, filt=True,
-                            hint='type: filter  Enter: pick  Esc: cancel')
+                            _('Pick a revision'), names, filt=True,
+                            hint=_('type: filter  Enter: pick  Esc: cancel'))
                         if i is not None:
                             cur.set(names[i] if cur is bad or not cur.text
                                     else cur.text + ' ' + names[i])
@@ -1265,29 +1266,29 @@ class Tui:
         self.ui.t.apply(name)
         self.scr.clear()
         if os.environ.get('BST_THEME'):
-            self.say('theme: %s (BST_THEME is set: not saved)' % self.pref)
+            self.say(_('theme: %s (BST_THEME is set: not saved)') % self.pref)
         elif gitx.run('config', '--global', 'bst.theme', self.pref,
                       check=False).returncode:
-            self.say('theme: %s (could not save it)' % self.pref, 1)
+            self.say(_('theme: %s (could not save it)') % self.pref, 1)
         else:
-            self.say('theme: %s' % self.pref)
+            self.say(_('theme: %s') % self.pref)
 
     def pop(self):
-        if self.ui.confirm('Drop the current session and restore\nthe '
-                           'stacked one?', 'Pop', True):
+        if self.ui.confirm(_('Drop the current session and restore\nthe '
+                           'stacked one?'), _('Pop'), True):
             self.do(self.b.pop, force=True)
 
     # -- live auto-run ---------------------------------------------------
     def autorun(self):
-        r = self.ui.ask('Run a test command until the end', [
-            ('Command', self.j.meta.get('run') or ''),
-            ('Timeout (s)', '')],
-            hint='exit 0: bug absent  125: skip  other: bug present')
+        r = self.ui.ask(_('Run a test command until the end'), [
+            (_('Command'), self.j.meta.get('run') or ''),
+            (_('Timeout (s)'), '')],
+            hint=_('exit 0: bug absent  125: skip  other: bug present'))
         if not r or not r[0].strip():
             return
         cmd, t = r[0].strip(), r[1].strip()
         if t and not t.isdigit():
-            self.say('timeout must be a number of seconds', 1)
+            self.say(_('timeout must be a number of seconds'), 1)
             return
         top = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         argv = [sys.executable, '-c', CHILD % top, 'run'] + \
@@ -1323,13 +1324,13 @@ class Tui:
         self.run = None
         last = next((l for l in reversed(r['buf']) if l.strip()), '')
         if rc == 0:
-            self.say('run finished')
+            self.say(_('run finished'))
         else:
             self.say(last or 'run exited with %d' % rc, 1)
         return True
 
     def stop_run(self):
-        if self.run and self.ui.confirm('Stop the run?', 'Auto-run', True):
+        if self.run and self.ui.confirm(_('Stop the run?'), _('Auto-run'), True):
             try:
                 os.killpg(self.run['p'].pid, signal.SIGINT)
             except OSError:
@@ -1390,21 +1391,21 @@ class Tui:
                 if k in ('\x1b', '\x03'):
                     self.stop_run()
                 elif k == 'q':
-                    if self.ui.confirm('Stop the run and quit?', 'Quit',
+                    if self.ui.confirm(_('Stop the run and quit?'), _('Quit'),
                                        True):
                         self.kill_run()
                         return
                 elif k == '?':
-                    self.pager('git bst keys', HELP.splitlines())
+                    self.pager(_('git bst keys'), HELP.splitlines())
                 elif self.nav(k):
                     pass
                 elif isinstance(k, str) and k.isalpha():
-                    self.say('auto-run in progress (Esc stops it)', 1)
+                    self.say(_('auto-run in progress (Esc stops it)'), 1)
                 continue
             if k == 'q':
                 return
             if k == '?':
-                self.pager('git bst keys', HELP.splitlines())
+                self.pager(_('git bst keys'), HELP.splitlines())
             elif j and k == 'L':
                 self.sessions()
             elif not j:
@@ -1431,7 +1432,7 @@ class Tui:
                 if rev:
                     self.commit_browser(rev)
                 else:
-                    self.say('no commit selected', 1)
+                    self.say(_('no commit selected'), 1)
             elif k in ('\n', '\r', curses.KEY_ENTER):
                 e = self.ents[self.sel]
                 L = self.detail_lines(e) if self.tab != 2 else []
@@ -1441,10 +1442,10 @@ class Tui:
                     else ''
                 if rev:
                     L = L + [[]] + self.show_lines(rev, '%B')
-                self.pager('Details', L)
+                self.pager(_('Details'), L)
             elif k == 'A':
                 if self.b.finished():
-                    self.say('the bisection is finished', 1)
+                    self.say(_('the bisection is finished'), 1)
                 else:
                     self.autorun()
             elif k == 'v':
@@ -1496,7 +1497,7 @@ def main(b=None):
         b.defer = True
         t = Tui(scr, b, pref, theme, overrides)
         if bad:
-            t.say('ignored bad bst.color setting: %s' % ', '.join(bad), 1)
+            t.say(_('ignored bad bst.color setting: %s') % ', '.join(bad), 1)
         try:
             t.loop()
         finally:

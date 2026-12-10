@@ -44,6 +44,14 @@ class I18n(unittest.TestCase):
         env['LANGUAGE'] = 'C'
         self.assertEqual(tr(env, self.MSG), self.MSG)
 
+    @unittest.skipUnless(HAVE_MSGFMT, 'msgfmt not available')
+    def test_catalogs_valid(self):
+        po = os.path.join(TOP, 'po')
+        for f in sorted(os.listdir(po)):
+            if f.endswith('.po'):
+                subprocess.run(['msgfmt', '-c', '--check-format', '-o',
+                                os.devnull, os.path.join(po, f)], check=True)
+
     def test_width(self):
         self.assertEqual(cells('abc'), 3)
         self.assertEqual(cells('日本語'), 6)

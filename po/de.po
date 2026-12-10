@@ -1,0 +1,1205 @@
+# German translation of git-bst.
+# This file is distributed under the same license as the git-bst package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: git-bst\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 15:10+0100\n"
+"PO-Revision-Date: 2026-12-10 00:00+0000\n"
+"Last-Translator: unreviewed draft\n"
+"Language-Team: German\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: bst/cli.py:24
+#, python-format
+msgid "no such step: %s"
+msgstr "Kein solcher Schritt: %s"
+
+#: bst/cli.py:41
+msgid "celebrate needs a terminal"
+msgstr "celebrate benötigt ein Terminal"
+
+#: bst/cli.py:99
+#, python-format
+msgid "no such entry '%s'"
+msgstr "Kein Eintrag '%s'"
+
+#: bst/cli.py:127
+msgid "no test command (give one, or set it with: git bst set run CMD)"
+msgstr "Kein Testbefehl (einen angeben oder mit »git bst set run BEFEHL« setzen)"
+
+#: bst/cli.py:135
+msgid "No bisect session in progress."
+msgstr "Keine Bisect-Sitzung aktiv."
+
+#: bst/cli.py:139
+#, python-format
+msgid "Session : %s"
+msgstr "Sitzung  : %s"
+
+#: bst/cli.py:140
+#, python-format
+msgid "Mode    : find-%s  (%s = yes, %s = no)"
+msgstr "Modus    : find-%s  (%s = yes, %s = no)"
+
+#: bst/cli.py:142
+#, python-format
+msgid "Steps   : %d answered%s"
+msgstr "Schritte : %d beantwortet%s"
+
+#: bst/cli.py:146
+msgid "State   : finished"
+msgstr "Status   : beendet"
+
+#: bst/cli.py:149
+#, python-format
+msgid "Current : %s %s"
+msgstr "Aktuell  : %s %s"
+
+#: bst/cli.py:152
+#, python-format
+msgid "Range   : ~%s revisions, ~%s steps left"
+msgstr "Bereich  : noch ca. %s Revisionen, ca. %s Schritte"
+
+#: bst/cli.py:155
+#, python-format
+msgid "Last    : #%d %s %s%s"
+msgstr "Zuletzt  : #%d %s %s%s"
+
+#: bst/cli.py:162
+msgid "  #  ans  commit        N A  subject / note"
+msgstr "  #  Antw commit        N A  Betreff / Notiz"
+
+#: bst/cli.py:176
+#, python-format
+msgid "Step    : %d%s"
+msgstr "Schritt  : %d%s"
+
+#: bst/cli.py:177
+#, python-format
+msgid "Answer  : %s (%s)"
+msgstr "Antwort  : %s (%s)"
+
+#: bst/cli.py:178
+#, python-format
+msgid "Commit  : %s %s"
+msgstr "Commit   : %s %s"
+
+#: bst/cli.py:179
+#, python-format
+msgid "Time    : %s"
+msgstr "Zeit     : %s"
+
+#: bst/cli.py:181
+#, python-format
+msgid "Exit    : %s"
+msgstr "Exit     : %s"
+
+#: bst/cli.py:185
+#, python-format
+msgid "File    : %-40s %s bytes"
+msgstr "Datei    : %-40s %s Bytes"
+
+#: bst/cli.py:207
+#, python-format
+msgid "%s: unchanged"
+msgstr "%s: unverändert"
+
+#: bst/cli.py:209
+#, python-format
+msgid "=== %s (step %d -> %d)"
+msgstr "=== %s (Schritt %d -> %d)"
+
+#: bst/cli.py:216
+#, python-format
+msgid "added %s to step %d"
+msgstr "%s zu Schritt %d hinzugefügt"
+
+#: bst/cli.py:224 bst/tui.py:1015
+msgid "unchanged"
+msgstr "unverändert"
+
+#: bst/cli.py:229 bst/core.py:492 bst/core.py:506
+#, python-format
+msgid "step has no artifact '%s'"
+msgstr "Schritt hat kein Artefakt '%s'"
+
+#: bst/cli.py:236
+#, python-format
+msgid "restored %s"
+msgstr "%s wiederhergestellt"
+
+#: bst/cli.py:242
+msgid "find a fix instead of a regression"
+msgstr "einen Fix statt einer Regression suchen"
+
+#: bst/cli.py:243
+msgid "description of the bisection goal"
+msgstr "Beschreibung des Bisect-Ziels"
+
+#: bst/cli.py:244
+msgid "default test command for \"run\""
+msgstr "Standard-Testbefehl für \"run\""
+
+#: bst/cli.py:246
+msgid "file to save at each step (repeatable)"
+msgstr "bei jedem Schritt zu speichernde Datei (wiederholbar)"
+
+#: bst/cli.py:251
+msgid "<new> [<old>...]; paths may follow \"--\""
+msgstr ""
+
+#: bst/cli.py:256
+msgid "Enhanced front end for git bisect."
+msgstr "Erweitertes Frontend für git bisect."
+
+#: bst/cli.py:266
+msgid "start a bisection"
+msgstr "eine Bisection starten"
+
+#: bst/cli.py:268
+#, python-format
+msgid "answer \"%s\""
+msgstr "mit \"%s\" antworten"
+
+#: bst/cli.py:269
+msgid "same as yes/no, using the git term"
+msgstr "wie yes/no, aber mit dem git-Begriff"
+
+#: bst/cli.py:272
+msgid "note for this step"
+msgstr "Notiz zu diesem Schritt"
+
+#: bst/cli.py:274
+msgid "allow the opposite answer for a commit already answered"
+msgstr "die gegenteilige Antwort für einen bereits beantworteten Commit zulassen"
+
+#: bst/cli.py:276
+msgid "roll back the last answer(s)"
+msgstr "letzte Antwort(en) zurückrollen"
+
+#: bst/cli.py:279
+msgid ""
+"leave the files (e.g. .config) alone instead of restoring those of the "
+"undone step"
+msgstr "Dateien (z. B. .config) unangetastet lassen, statt die des rückgängig gemachten Schritts wiederherzustellen"
+
+#: bst/cli.py:281
+msgid "redo undone answer(s)"
+msgstr "zurückgerollte Antwort(en) wiederholen"
+
+#: bst/cli.py:283
+msgid "test the given commit next (instead of the suggested one)"
+msgstr "den angegebenen Commit als Nächstes testen (statt des vorgeschlagenen)"
+
+#: bst/cli.py:286
+msgid "change the answer of a past step"
+msgstr "die Antwort eines früheren Schritts ändern"
+
+#: bst/cli.py:289
+msgid "set the note of a step (default: last)"
+msgstr "die Notiz eines Schritts setzen (Vorgabe: letzter)"
+
+#: bst/cli.py:292
+msgid "change session setting: mode|desc|run|artifact"
+msgstr "Sitzungseinstellung ändern: mode|desc|run|artifact"
+
+#: bst/cli.py:295
+msgid "show the session status"
+msgstr "Sitzungsstatus anzeigen"
+
+#: bst/cli.py:296
+msgid "list answered steps"
+msgstr "beantwortete Schritte auflisten"
+
+#: bst/cli.py:297
+msgid "show a step in detail"
+msgstr "einen Schritt im Detail anzeigen"
+
+#: bst/cli.py:299
+msgid "re-capture artifacts into a step"
+msgstr "Artefakte erneut in einem Schritt erfassen"
+
+#: bst/cli.py:301
+msgid "list/diff/cat/restore/add/edit/rm saved artifacts"
+msgstr "gespeicherte Artefakte: list/diff/cat/restore/add/edit/rm"
+
+#: bst/cli.py:304
+msgid "diff <step> <step2> [path]"
+msgstr ""
+
+#: bst/cli.py:308
+msgid "add <step> <file>... from the disk"
+msgstr "<Datei>... von der Platte zu <Schritt> hinzufügen"
+
+#: bst/cli.py:312
+#, python-format
+msgid "%s <step> <path>"
+msgstr ""
+
+#: bst/cli.py:315
+msgid "save the session and end it"
+msgstr "Sitzung speichern und beenden"
+
+#: bst/cli.py:317
+msgid "keep it running"
+msgstr "weiterlaufen lassen"
+
+#: bst/cli.py:319
+msgid "restore a saved session"
+msgstr "gespeicherte Sitzung wiederherstellen"
+
+#: bst/cli.py:322
+msgid "delete a saved session"
+msgstr "gespeicherte Sitzung löschen"
+
+#: bst/cli.py:325
+msgid "list saved and stacked sessions"
+msgstr "gespeicherte und gestapelte Sitzungen auflisten"
+
+#: bst/cli.py:326
+msgid "stack the session; optionally start another"
+msgstr "Sitzung stapeln; optional eine weitere starten"
+
+#: bst/cli.py:327
+msgid "end the current session; restore the stacked one"
+msgstr "aktuelle Sitzung beenden; die gestapelte wiederherstellen"
+
+#: bst/cli.py:329
+msgid "automate: exit 0 = bug absent, 125 = skip, else bug present"
+msgstr "automatisieren: Exit 0 = Fehler fehlt, 125 = überspringen, sonst Fehler vorhanden"
+
+#: bst/cli.py:331
+msgid "seconds; a timeout skips"
+msgstr "Sekunden; bei Zeitüberschreitung wird übersprungen"
+
+#: bst/cli.py:333
+msgid "preview the finish fireworks"
+msgstr "Abschluss-Feuerwerk ansehen"
+
+#: bst/cli.py:335
+msgid "end the session (git bisect reset)"
+msgstr "Sitzung beenden (git bisect reset)"
+
+#: bst/core.py:27
+#, python-format
+msgid ""
+"invalid session name '%s': use letters, digits, '_', '-' and '.' only (no "
+"spaces or slashes, not starting with '-' or '.')"
+msgstr "Ungültiger Sitzungsname '%s': nur Buchstaben, Ziffern, '_', '-' und '.' erlaubt (keine Leer- oder Schrägstriche, kein '-' oder '.' am Anfang)"
+
+#: bst/core.py:52
+#, python-format
+msgid "unknown answer '%s' (use yes, no, skip, '%s' or '%s')"
+msgstr "Unbekannte Antwort '%s' (yes, no, skip, '%s' oder '%s' verwenden)"
+
+#: bst/core.py:192
+msgid "no bisect session in progress (try: git bst start)"
+msgstr "Keine Bisect-Sitzung aktiv (versuchen Sie: git bst start)"
+
+#: bst/core.py:274
+#, python-format
+msgid "bst: hook %s exited with %d"
+msgstr "bst: Hook %s wurde mit %d beendet"
+
+#: bst/core.py:307
+msgid "a bisect session is in progress (see: git bst save / push)"
+msgstr "Eine Bisect-Sitzung ist aktiv (siehe: git bst save / push)"
+
+#: bst/core.py:324
+msgid "git bisect start failed"
+msgstr "git bisect start ist fehlgeschlagen"
+
+#: bst/core.py:340
+#, python-format
+msgid ""
+"%s was already answered \"%s\" at step %d.\n"
+"To correct it: \"git bst undo\" (if it is the last steps) and answer again, "
+"or \"git bst amend %d %s\".\n"
+"Use --force to answer anyway."
+msgstr "%s wurde bereits mit \"%s\" beantwortet (Schritt %d).\nZum Korrigieren: \"git bst undo\" (bei den letzten Schritten) und erneut antworten, oder \"git bst amend %d %s\".\nMit --force trotzdem antworten."
+
+#: bst/core.py:354
+msgid ""
+"the bisection is finished; nothing left to test.\n"
+"Use \"git bst undo\" or \"git bst amend\"."
+msgstr "Die Bisection ist beendet; es gibt nichts mehr zu testen.\n\"git bst undo\" oder \"git bst amend\" verwenden."
+
+#: bst/core.py:360
+#, python-format
+msgid ""
+"no more commits to test; %s is already answered.\n"
+"Use \"git bst undo\" or \"git bst amend\"."
+msgstr "Keine Commits mehr zu testen; %s ist bereits beantwortet.\n\"git bst undo\" oder \"git bst amend\" verwenden."
+
+#: bst/core.py:391
+#, python-format
+msgid ""
+"%s is the last commit that can be tested; it cannot be skipped.\n"
+"Answer it, or use --force."
+msgstr "%s ist der letzte testbare Commit und kann nicht übersprungen werden.\nBeantworten Sie ihn oder verwenden Sie --force."
+
+#: bst/core.py:398
+#, python-format
+msgid "bst: %s is not checked out; saving no files"
+msgstr "bst: %s ist nicht ausgecheckt; es werden keine Dateien gespeichert"
+
+#: bst/core.py:407
+#, python-format
+msgid "answer not recorded (git bisect exit %d)"
+msgstr "Antwort nicht aufgezeichnet (git bisect beendet mit %d)"
+
+#: bst/core.py:417
+#, python-format
+msgid "bst: step %d: %s %s%s%s"
+msgstr "bst: Schritt %d: %s %s%s%s"
+
+#: bst/core.py:430 bst/tui.py:740 bst/tui.py:1451
+msgid "the bisection is finished"
+msgstr "Die Bisection ist beendet"
+
+#: bst/core.py:434
+#, python-format
+msgid "not a commit: %s"
+msgstr "Kein Commit: %s"
+
+#: bst/core.py:437
+#, python-format
+msgid "%s was already answered at step %d"
+msgstr "%s wurde bereits in Schritt %d beantwortet"
+
+#: bst/core.py:441
+#, python-format
+msgid "%s is outside the range left to test"
+msgstr "%s liegt außerhalb des verbleibenden Testbereichs"
+
+#: bst/core.py:446
+#, python-format
+msgid "bst: testing %s next"
+msgstr "bst: als Nächstes wird %s getestet"
+
+#: bst/core.py:457
+#, python-format
+msgid "no such state: %d answered steps (have %d)"
+msgstr "Kein solcher Zustand: %d beantwortete Schritte (vorhanden: %d)"
+
+#: bst/core.py:474 bst/core.py:489 bst/core.py:504 bst/core.py:542
+#: bst/core.py:557 bst/core.py:566
+#, python-format
+msgid "no such step: %d"
+msgstr "Kein solcher Schritt: %d"
+
+#: bst/core.py:482
+#, python-format
+msgid "not a file: %s"
+msgstr "Keine Datei: %s"
+
+#: bst/core.py:514
+#, python-format
+msgid "only %d step to undo"
+msgid_plural "only %d steps to undo"
+msgstr[0] "nur %d Schritt zum Zurückrollen"
+msgstr[1] "nur %d Schritte zum Zurückrollen"
+
+#: bst/core.py:522
+#, python-format
+msgid ""
+"bst: not restoring files: the checked-out commit was not tested at step %d"
+msgstr "bst: Dateien werden nicht wiederhergestellt: der ausgecheckte Commit wurde in Schritt %d nicht getestet"
+
+#: bst/core.py:528
+#, python-format
+msgid "bst: restored %s (step %d)"
+msgstr "bst: %s wiederhergestellt (Schritt %d)"
+
+#: bst/core.py:535
+#, python-format
+msgid "only %d step to redo"
+msgid_plural "only %d steps to redo"
+msgstr[0] "nur %d Schritt zum Wiederholen"
+msgstr[1] "nur %d Schritte zum Wiederholen"
+
+#: bst/core.py:574
+msgid "mode must be regression or fix"
+msgstr "Der Modus muss regression oder fix sein"
+
+#: bst/core.py:578
+#, python-format
+msgid ""
+"mode '%s' doesn't fit the session terms %s/%s (--fix must be given at start)"
+msgstr "Modus '%s' passt nicht zu den Begriffen %s/%s der Sitzung (--fix muss beim Start angegeben werden)"
+
+#: bst/core.py:585
+#, python-format
+msgid "unknown setting: %s"
+msgstr "Unbekannte Einstellung: %s"
+
+#: bst/core.py:591
+msgid "git bisect reset failed"
+msgstr "git bisect reset ist fehlgeschlagen"
+
+#: bst/core.py:611
+#, python-format
+msgid "'%s' exists (use --force)"
+msgstr "'%s' existiert bereits (--force verwenden)"
+
+#: bst/core.py:617
+#, python-format
+msgid "bst: saved %(n)d step as '%(name)s'"
+msgid_plural "bst: saved %(n)d steps as '%(name)s'"
+msgstr[0] "bst: %(n)d Schritt als '%(name)s' gespeichert"
+msgstr[1] "bst: %(n)d Schritte als '%(name)s' gespeichert"
+
+#: bst/core.py:626
+msgid "a bisect session is in progress (save or reset it first)"
+msgstr "Eine Bisect-Sitzung ist aktiv (zuerst speichern oder zurücksetzen)"
+
+#: bst/core.py:631
+#, python-format
+msgid "no saved session '%s'"
+msgstr "Keine gespeicherte Sitzung '%s'"
+
+#: bst/core.py:655
+msgid "no bisect session to push"
+msgstr "Keine Bisect-Sitzung zum Pushen"
+
+#: bst/core.py:663
+msgid "the stack is empty"
+msgstr "Der Stapel ist leer"
+
+#: bst/core.py:667
+msgid "the current session is unfinished (use --force)"
+msgstr "Die aktuelle Sitzung ist unvollendet (--force verwenden)"
+
+#: bst/core.py:680
+msgid "bst: only skipped commits are left; stopping"
+msgstr "bst: Es sind nur übersprungene Commits übrig; Abbruch"
+
+#: bst/core.py:712
+#, python-format
+msgid "test exited with %d, aborting"
+msgstr "Test wurde mit %d beendet, Abbruch"
+
+#: bst/gitx.py:23
+#, python-format
+msgid "git %s: %s"
+msgstr ""
+
+#: bst/gitx.py:177
+#, python-format
+msgid "missing object %s"
+msgstr "Objekt %s fehlt"
+
+#: bst/gitx.py:196
+msgid "editor failed"
+msgstr "Editor ist fehlgeschlagen"
+
+#: bst/tui.py:27
+msgid ""
+" Answer         y / n / s     yes (bug present) / no / skip\n"
+" Rollback       u             undo the last answer\n"
+"                r             redo an undone answer\n"
+"                e             amend the selected step\n"
+" Steps          Up/Down       select a step\n"
+"                Enter         details of the selected step\n"
+"                m             edit its note (also right after an answer)\n"
+"                a             saved files (add, view, diff, edit, remove)\n"
+" Details        Tab, 1-5      summary / diff / files / run log / commits\n"
+"                PgUp/PgDn     scroll the detail pane\n"
+"                c             browse the commits around the selected one\n"
+"                              (t there: test the chosen commit next)\n"
+" Automation     A             run a test command until the end (live)\n"
+"                Esc           stop the run\n"
+"                v             commits still in range\n"
+" Sessions       S             save the session and end it\n"
+"                L             saved/stacked sessions (restore, drop)\n"
+"                P             push: stack it and start a new one\n"
+"                p             pop: restore the stacked one\n"
+"                x             reset (end the session)\n"
+" Other          T             color theme: auto, dark, light, solarized,\n"
+"                              mono (remembered in git config bst.theme)\n"
+"                ?             this help\n"
+"                q             quit (the session stays as it is)\n"
+msgstr " Antwort        y / n / s     yes (Fehler vorhanden) / no / überspringen\n Zurückrollen   u             letzte Antwort rückgängig machen\n                r             rückgängig gemachte Antwort wiederholen\n                e             gewählten Schritt ändern\n Schritte       Up/Down       Schritt auswählen\n                Enter         Details des gewählten Schritts\n                m             Notiz bearbeiten (auch direkt nach einer Antwort)\n                a             gespeicherte Dateien (hinzufügen, Ansicht, Diff, ...)\n Details        Tab, 1-5      Übersicht / Diff / Dateien / Lauf-Log / Commits\n                PgUp/PgDn     Detailbereich scrollen\n                c             Commits um den gewählten herum durchsehen\n                              (dort t: gewählten Commit als Nächstes testen)\n Automatik      A             Testbefehl bis zum Ende ausführen (live)\n                Esc           Lauf stoppen\n                v             Commits, die noch im Bereich liegen\n Sitzungen      S             Sitzung speichern und beenden\n                L             gespeicherte/gestapelte Sitzungen (laden, löschen)\n                P             push: stapeln und neue Sitzung starten\n                p             pop: gestapelte Sitzung wiederherstellen\n                x             Zurücksetzen (Sitzung beenden)\n Sonstiges      T             Farbschema: auto, dark, light, solarized,\n                              mono (gemerkt in git config bst.theme)\n                ?             diese Hilfe\n                q             beenden (die Sitzung bleibt unverändert)\n"
+
+#: bst/tui.py:56
+msgid "Summary"
+msgstr "Übersicht"
+
+#: bst/tui.py:56
+msgid "Diff"
+msgstr "Diff"
+
+#: bst/tui.py:56 bst/tui.py:975
+msgid "Files"
+msgstr "Dateien"
+
+#: bst/tui.py:56
+msgid "Run log"
+msgstr "Lauf-Log"
+
+#: bst/tui.py:56
+msgid "Commits"
+msgstr "Commits"
+
+#: bst/tui.py:143
+msgid " q: close  Up/Down/PgUp/PgDn/g/G: scroll "
+msgstr " q: schließen  Up/Down/PgUp/PgDn/g/G: scrollen "
+
+#: bst/tui.py:197
+msgid ""
+" Enter: open/choose  Left: parent  .: hidden  /: type path  Esc: cancel "
+msgstr " Enter: öffnen/wählen  Left: übergeordnet  .: versteckte  /: Pfad eingeben  Esc: abbrechen "
+
+#: bst/tui.py:220
+msgid "Path: "
+msgstr "Pfad: "
+
+#: bst/tui.py:262
+msgid "Only skipped commits left"
+msgstr "Nur übersprungene Commits übrig"
+
+#: bst/tui.py:265
+msgid "Result"
+msgstr "Ergebnis"
+
+#: bst/tui.py:265
+msgid "Error"
+msgstr "Fehler"
+
+#: bst/tui.py:285
+msgid "Bisection finished"
+msgstr "Bisection beendet"
+
+#: bst/tui.py:289
+#, python-format
+msgid "First %s commit found"
+msgstr "Erster %s-Commit gefunden"
+
+#: bst/tui.py:435 bst/tui.py:1150
+msgid "terminal too small"
+msgstr "Terminal zu klein"
+
+#: bst/tui.py:442
+#, python-format
+msgid "stack: %d"
+msgstr "Stapel: %d"
+
+#: bst/tui.py:442
+#, python-format
+msgid "saved: %d"
+msgstr "gespeichert: %d"
+
+#: bst/tui.py:460
+msgid "FIND-FIX"
+msgstr "FIX SUCHEN"
+
+#: bst/tui.py:461
+msgid "FIND-REGRESSION"
+msgstr "REGRESSION SUCHEN"
+
+#: bst/tui.py:462
+msgid "  (no description)"
+msgstr "  (keine Beschreibung)"
+
+#: bst/tui.py:467
+#, python-format
+msgid "%s running %d:%02d"
+msgstr "%s läuft %d:%02d"
+
+#: bst/tui.py:473
+msgid "finished"
+msgstr "beendet"
+
+#: bst/tui.py:477
+#, python-format
+msgid "finished: %s %s"
+msgstr "beendet: %s %s"
+
+#: bst/tui.py:481
+#, python-format
+msgid "~%s steps (%s commits)"
+msgstr "noch ca. %s Schritte (%s Commits)"
+
+#: bst/tui.py:528
+msgid "stop the run"
+msgstr "Lauf stoppen"
+
+#: bst/tui.py:528 bst/tui.py:535
+msgid "tabs"
+msgstr "Reiter"
+
+#: bst/tui.py:529 bst/tui.py:535 bst/tui.py:886
+msgid "help"
+msgstr "Hilfe"
+
+#: bst/tui.py:530
+msgid "skip"
+msgstr "überspr."
+
+#: bst/tui.py:531
+msgid "undo"
+msgstr "zurück"
+
+#: bst/tui.py:531
+msgid "redo"
+msgstr "wiederh."
+
+#: bst/tui.py:531
+msgid "amend"
+msgstr "ändern"
+
+#: bst/tui.py:531
+msgid "note"
+msgstr "Notiz"
+
+#: bst/tui.py:532
+msgid "files"
+msgstr "Dateien"
+
+#: bst/tui.py:532
+msgid "commits"
+msgstr "Commits"
+
+#: bst/tui.py:533
+msgid "result"
+msgstr "Ergebnis"
+
+#: bst/tui.py:533
+msgid "run"
+msgstr "Lauf"
+
+#: bst/tui.py:533
+msgid "range"
+msgstr "Bereich"
+
+#: bst/tui.py:534
+msgid "save"
+msgstr "speichern"
+
+#: bst/tui.py:534
+msgid "reset"
+msgstr "Reset"
+
+#: bst/tui.py:535 bst/tui.py:886
+msgid "theme"
+msgstr "Schema"
+
+#: bst/tui.py:536 bst/tui.py:886
+msgid "quit"
+msgstr "beenden"
+
+#: bst/tui.py:553
+msgid "Steps & redo history"
+msgstr "Schritte und Wiederholungsverlauf"
+
+#: bst/tui.py:596
+msgid " redo buffer "
+msgstr " Wiederholungspuffer "
+
+#: bst/tui.py:660
+msgid "range not set yet"
+msgstr "Bereich noch nicht festgelegt"
+
+#: bst/tui.py:714
+#, python-format
+msgid "Commits around %s"
+msgstr "Commits um %s"
+
+#: bst/tui.py:721
+msgid " Up/Down/PgUp/PgDn/g/G: move  Enter: show  t: test this next  q: close "
+msgstr " Up/Down/PgUp/PgDn/g/G: bewegen  Enter: anzeigen  t: als Nächstes testen  q: schließen "
+
+#: bst/tui.py:741
+#, python-format
+msgid "Check out %s and test it next?"
+msgstr "%s auschecken und als Nächstes testen?"
+
+#: bst/tui.py:742
+msgid "Test commit"
+msgstr "Commit testen"
+
+#: bst/tui.py:747
+msgid "Cannot test this commit"
+msgstr "Dieser Commit kann nicht getestet werden"
+
+#: bst/tui.py:751
+#, python-format
+msgid "testing %s next"
+msgstr "als Nächstes wird %s getestet"
+
+#: bst/tui.py:788 bst/tui.py:795 bst/tui.py:1438
+msgid "no commit selected"
+msgstr "Kein Commit gewählt"
+
+#: bst/tui.py:803
+msgid "no run log (see A: run a test command)"
+msgstr "kein Lauf-Log (siehe A: Testbefehl ausführen)"
+
+#: bst/tui.py:806
+msgid "files belong to answered steps"
+msgstr "Dateien gehören zu beantworteten Schritten"
+
+#: bst/tui.py:809
+msgid "no saved files (a: add one)"
+msgstr "keine gespeicherten Dateien (a: hinzufügen)"
+
+#: bst/tui.py:816 bst/tui.py:1114
+msgid "Mode"
+msgstr "Modus"
+
+#: bst/tui.py:816
+#, python-format
+msgid "find-%s  (yes = %s, no = %s)"
+msgstr "find-%s  (yes = %s, no = %s)"
+
+#: bst/tui.py:817
+msgid "Goal"
+msgstr "Ziel"
+
+#: bst/tui.py:818
+msgid "Range"
+msgstr "Bereich"
+
+#: bst/tui.py:819 bst/tui.py:830
+msgid "Test"
+msgstr "Test"
+
+#: bst/tui.py:822
+msgid "Capture"
+msgstr "Erfassen"
+
+#: bst/tui.py:827 bst/tui.py:837
+msgid "Commit"
+msgstr "Commit"
+
+#: bst/tui.py:828 bst/tui.py:839
+msgid "Author"
+msgstr "Autor"
+
+#: bst/tui.py:829
+msgid "Status"
+msgstr "Status"
+
+#: bst/tui.py:829
+msgid "checked out, awaiting your answer"
+msgstr "ausgecheckt, wartet auf Ihre Antwort"
+
+#: bst/tui.py:834
+msgid "Step"
+msgstr "Schritt"
+
+#: bst/tui.py:835 bst/tui.py:926
+msgid "Answer"
+msgstr "Antwort"
+
+#: bst/tui.py:840
+msgid "Time"
+msgstr "Zeit"
+
+#: bst/tui.py:842
+msgid "Exit"
+msgstr "Exit"
+
+#: bst/tui.py:844 bst/tui.py:990
+msgid "File"
+msgstr "Datei"
+
+#: bst/tui.py:884
+msgid "new"
+msgstr "neu"
+
+#: bst/tui.py:884 bst/tui.py:989
+msgid "restore"
+msgstr "laden"
+
+#: bst/tui.py:884
+msgid "drop"
+msgstr "löschen"
+
+#: bst/tui.py:890 bst/tui.py:1120
+msgid "Start"
+msgstr "Start"
+
+#: bst/tui.py:891
+msgid "Start or restore"
+msgstr "Starten oder wiederherstellen"
+
+#: bst/tui.py:892
+msgid "No bisect session is running."
+msgstr "Es läuft keine Bisect-Sitzung."
+
+#: bst/tui.py:896
+msgid "No saved or stacked sessions."
+msgstr "Keine gespeicherten oder gestapelten Sitzungen."
+
+#: bst/tui.py:898
+msgid "Saved and stacked sessions:"
+msgstr "Gespeicherte und gestapelte Sitzungen:"
+
+#: bst/tui.py:903
+msgid "stack"
+msgstr "Stapel"
+
+#: bst/tui.py:903
+msgid "saved"
+msgstr "Gesp."
+
+#: bst/tui.py:906
+#, python-format
+msgid "%3d step"
+msgid_plural "%3d steps"
+msgstr[0] "%3d Schritt"
+msgstr[1] "%3d Schritte"
+
+#: bst/tui.py:926
+msgid "  Answer anyway?"
+msgstr "  Trotzdem antworten?"
+
+#: bst/tui.py:935 bst/tui.py:946
+msgid "select an answered step first"
+msgstr "Zuerst einen beantworteten Schritt wählen"
+
+#: bst/tui.py:937
+#, python-format
+msgid "Amend step %d to:"
+msgstr "Schritt %d ändern in:"
+
+#: bst/tui.py:939
+msgid "Amend"
+msgstr "Ändern"
+
+#: bst/tui.py:948
+msgid "Note"
+msgstr "Notiz"
+
+#: bst/tui.py:948
+#, python-format
+msgid "Step %d"
+msgstr "Schritt %d"
+
+#: bst/tui.py:971
+msgid "+ capture a file at every answer"
+msgstr "+ bei jeder Antwort eine Datei erfassen"
+
+#: bst/tui.py:972
+#, python-format
+msgid " (now: %s)"
+msgstr " (derzeit: %s)"
+
+#: bst/tui.py:975
+#, python-format
+msgid " of step %d"
+msgstr " von Schritt %d"
+
+#: bst/tui.py:985
+msgid "added"
+msgstr "hinzugefügt:"
+
+#: bst/tui.py:988
+msgid "view"
+msgstr "anzeigen"
+
+#: bst/tui.py:988
+msgid "diff with previous"
+msgstr "Diff zum vorherigen"
+
+#: bst/tui.py:989
+msgid "edit"
+msgstr "bearbeiten"
+
+#: bst/tui.py:990
+msgid "remove"
+msgstr "entfernen"
+
+#: bst/tui.py:1000
+#, python-format
+msgid "no earlier step has %s"
+msgstr "Kein früherer Schritt hat %s"
+
+#: bst/tui.py:1002
+msgid "unchanged since the previous step"
+msgstr "seit dem vorherigen Schritt unverändert"
+
+#: bst/tui.py:1006
+#, python-format
+msgid "%s: previous -> step %d"
+msgstr "%s: vorher -> Schritt %d"
+
+#: bst/tui.py:1009
+msgid "restored"
+msgstr "wiederhergestellt:"
+
+#: bst/tui.py:1026
+msgid "no bad revision yet"
+msgstr "Noch keine bad-Revision"
+
+#: bst/tui.py:1030
+msgid "Commits still in range"
+msgstr "Commits, die noch im Bereich liegen"
+
+#: bst/tui.py:1033
+msgid ""
+"End the session?\n"
+"Answers are lost unless saved."
+msgstr "Sitzung beenden?\nAntworten gehen verloren, wenn sie nicht gespeichert werden."
+
+#: bst/tui.py:1034
+msgid "Reset"
+msgstr "Reset"
+
+#: bst/tui.py:1038
+msgid "Save the session"
+msgstr "Sitzung speichern"
+
+#: bst/tui.py:1038
+msgid "Name (empty: auto)"
+msgstr "Name (leer: automatisch)"
+
+#: bst/tui.py:1039
+msgid "A-Z a-z 0-9 _ - .  Enter: ok  Esc: cancel"
+msgstr "A-Z a-z 0-9 _ - .  Enter: OK  Esc: abbrechen"
+
+#: bst/tui.py:1054
+msgid "Stack the current session first?"
+msgstr "Die aktuelle Sitzung zuerst stapeln?"
+
+#: bst/tui.py:1055
+msgid "Restore"
+msgstr "Wiederherstellen"
+
+#: bst/tui.py:1062
+#, python-format
+msgid "Drop %s?"
+msgstr "%s löschen?"
+
+#: bst/tui.py:1062
+msgid "Drop"
+msgstr "Löschen"
+
+#: bst/tui.py:1068
+msgid "no saved or stacked sessions"
+msgstr "keine gespeicherten oder gestapelten Sitzungen"
+
+#: bst/tui.py:1070
+msgid "Sessions"
+msgstr "Sitzungen"
+
+#: bst/tui.py:1071
+msgid "Enter: restore  d: drop  Esc: back"
+msgstr "Enter: wiederherstellen  d: löschen  Esc: zurück"
+
+#: bst/tui.py:1085
+msgid "bad quoting"
+msgstr "fehlerhafte Anführungszeichen"
+
+#: bst/tui.py:1093
+#, python-format
+msgid "unknown revision: %s"
+msgstr "Unbekannte Revision: %s"
+
+#: bst/tui.py:1097
+#, python-format
+msgid "%(n)d revision: %(list)s"
+msgid_plural "%(n)d revisions: %(list)s"
+msgstr[0] "%(n)d Revision: %(list)s"
+msgstr[1] "%(n)d Revisionen: %(list)s"
+
+#: bst/tui.py:1114
+msgid "Find regression"
+msgstr "Regression suchen"
+
+#: bst/tui.py:1114
+msgid "Find fix"
+msgstr "Fix suchen"
+
+#: bst/tui.py:1115 bst/tui.py:1147
+msgid "Bad"
+msgstr "Bad (fehlerhaft)"
+
+#: bst/tui.py:1115 bst/tui.py:1148
+msgid "Good"
+msgstr "Good (fehlerfrei)"
+
+#: bst/tui.py:1116
+msgid "Description"
+msgstr "Beschreibung"
+
+#: bst/tui.py:1116
+msgid "Test command"
+msgstr "Testbefehl"
+
+#: bst/tui.py:1117
+msgid "Paths"
+msgstr "Pfade"
+
+#: bst/tui.py:1118
+msgid "Save files"
+msgstr "Dateien speichern"
+
+#: bst/tui.py:1119
+msgid "First parent only"
+msgstr "Nur erster Elternteil"
+
+#: bst/tui.py:1120
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: bst/tui.py:1147
+msgid "Fixed"
+msgstr "Fixed (behoben)"
+
+#: bst/tui.py:1148
+msgid "Broken"
+msgstr "Broken (fehlerhaft)"
+
+#: bst/tui.py:1155
+msgid "Start a new bisection"
+msgstr "Neue Bisection starten"
+
+#: bst/tui.py:1172
+msgid "empty: choose later"
+msgstr "leer: später wählen"
+
+#: bst/tui.py:1173
+msgid "optional"
+msgstr "optional"
+
+#: bst/tui.py:1174
+msgid "F2 refs"
+msgstr "F2 Refs"
+
+#: bst/tui.py:1184 bst/tui.py:1185 bst/tui.py:1186
+msgid "F2 browse"
+msgstr "F2 Suchen"
+
+#: bst/tui.py:1189
+msgid "Preview"
+msgstr "Vorschau"
+
+#: bst/tui.py:1194
+msgid " Tab/Up/Down move  Space toggle  F2 pick  Enter next/start  Esc cancel"
+msgstr " Tab/Up/Down bewegen  Space umschalten  F2 wählen  Enter weiter/Start  Esc abbrechen"
+
+#: bst/tui.py:1233
+msgid "Pick a revision"
+msgstr "Revision wählen"
+
+#: bst/tui.py:1234
+msgid "type: filter  Enter: pick  Esc: cancel"
+msgstr "Tippen: filtern  Enter: wählen  Esc: abbrechen"
+
+#: bst/tui.py:1272
+#, python-format
+msgid "theme: %s (BST_THEME is set: not saved)"
+msgstr "Schema: %s (BST_THEME ist gesetzt: nicht gespeichert)"
+
+#: bst/tui.py:1275
+#, python-format
+msgid "theme: %s (could not save it)"
+msgstr "Schema: %s (konnte nicht gespeichert werden)"
+
+#: bst/tui.py:1277
+#, python-format
+msgid "theme: %s"
+msgstr "Schema: %s"
+
+#: bst/tui.py:1280
+msgid ""
+"Drop the current session and restore\n"
+"the stacked one?"
+msgstr "Die aktuelle Sitzung löschen und die\ngestapelte wiederherstellen?"
+
+#: bst/tui.py:1281
+msgid "Pop"
+msgstr "Pop"
+
+#: bst/tui.py:1286
+msgid "Run a test command until the end"
+msgstr "Testbefehl bis zum Ende ausführen"
+
+#: bst/tui.py:1287
+msgid "Command"
+msgstr "Befehl"
+
+#: bst/tui.py:1288
+msgid "Timeout (s)"
+msgstr "Zeitlimit (s)"
+
+#: bst/tui.py:1289
+msgid "exit 0: bug absent  125: skip  other: bug present"
+msgstr "Exit 0: Fehler fehlt  125: überspringen  sonst: Fehler vorhanden"
+
+#: bst/tui.py:1294
+msgid "timeout must be a number of seconds"
+msgstr "Das Zeitlimit muss in Sekunden angegeben werden"
+
+#: bst/tui.py:1330
+msgid "run finished"
+msgstr "Lauf beendet"
+
+#: bst/tui.py:1336
+msgid "Stop the run?"
+msgstr "Lauf stoppen?"
+
+#: bst/tui.py:1336
+msgid "Auto-run"
+msgstr "Automatik"
+
+#: bst/tui.py:1397
+msgid "Stop the run and quit?"
+msgstr "Lauf stoppen und beenden?"
+
+#: bst/tui.py:1397
+msgid "Quit"
+msgstr "Beenden"
+
+#: bst/tui.py:1402 bst/tui.py:1411
+msgid "git bst keys"
+msgstr "git bst Tasten"
+
+#: bst/tui.py:1406
+msgid "auto-run in progress (Esc stops it)"
+msgstr "Automatiklauf aktiv (Esc stoppt ihn)"
+
+#: bst/tui.py:1448
+msgid "Details"
+msgstr "Details"
+
+#: bst/tui.py:1503
+#, python-format
+msgid "ignored bad bst.color setting: %s"
+msgstr "Ungültige bst.color-Einstellung ignoriert: %s"
+
+#: bst/ui.py:579
+msgid "Enter: close"
+msgstr "Enter: schließen"
+
+#: bst/ui.py:607
+msgid "Confirm"
+msgstr "Bestätigen"
+
+#: bst/ui.py:619
+msgid "Yes"
+msgstr "Ja"
+
+#: bst/ui.py:619
+msgid "No"
+msgstr "Nein"
+
+#: bst/ui.py:662
+msgid "Enter: ok  Esc: cancel"
+msgstr "Enter: OK  Esc: abbrechen"
+
+#: bst/ui.py:688
+msgid "Enter: choose  Esc: back"
+msgstr "Enter: wählen  Esc: zurück"
+
+#: bst/ui.py:713
+msgid "(nothing)"
+msgstr "(nichts)"

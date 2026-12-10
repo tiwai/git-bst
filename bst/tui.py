@@ -728,7 +728,15 @@ class Tui:
                         self.say('the bisection is finished', 1)
                     elif self.ui.confirm('Check out %s and test it next?'
                                          % c[:12], 'Test commit'):
-                        if self.do(self.b.pick, c):
+                        try:
+                            with quiet():
+                                self.b.pick(c)
+                        except Error as e:
+                            self.ui.text_popup('Cannot test this commit',
+                                               str(e).splitlines(),
+                                               self.ui.t.a['err'])
+                        else:
+                            self.say('testing %s next' % c[:12])
                             self.sel = 10 ** 6
                             return
                     continue

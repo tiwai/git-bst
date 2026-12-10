@@ -1,3 +1,11 @@
+git-bst 0.2.8
+=============
+
+* Once the bisection is finished, any answer is refused (--force
+  does not override), also right after restoring a finished session.
+* Once only skipped commits are left, --force no longer repeats a
+  real yes/no answer.
+
 git-bst 0.2.7
 =============
 

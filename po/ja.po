@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: git-bst\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 15:10+0100\n"
+"POT-Creation-Date: 2026-12-10 15:29+0100\n"
 "PO-Revision-Date: 2026-12-10 00:00+0000\n"
 "Last-Translator: sample (partial)\n"
 "Language-Team: Japanese\n"
@@ -360,7 +360,7 @@ msgstr "回答は記録されませんでした (git bisect の終了コード %
 msgid "bst: step %d: %s %s%s%s"
 msgstr "bst: ステップ %d: %s %s%s%s"
 
-#: bst/core.py:430 bst/tui.py:740 bst/tui.py:1451
+#: bst/core.py:430 bst/tui.py:740 bst/tui.py:1457
 msgid "the bisection is finished"
 msgstr "bisect は完了しました"
 
@@ -731,7 +731,7 @@ msgstr "このコミットはテストできません"
 msgid "testing %s next"
 msgstr "次に %s をテストします"
 
-#: bst/tui.py:788 bst/tui.py:795 bst/tui.py:1438
+#: bst/tui.py:788 bst/tui.py:795 bst/tui.py:1444
 msgid "no commit selected"
 msgstr "コミットが選択されていません"
 
@@ -1016,11 +1016,11 @@ msgstr "修正を探す"
 
 #: bst/tui.py:1115 bst/tui.py:1147
 msgid "Bad"
-msgstr "Bad (不具合あり)"
+msgstr "Bad"
 
 #: bst/tui.py:1115 bst/tui.py:1148
 msgid "Good"
-msgstr "Good (正常)"
+msgstr "Good"
 
 #: bst/tui.py:1116
 msgid "Description"
@@ -1048,154 +1048,162 @@ msgstr "キャンセル"
 
 #: bst/tui.py:1147
 msgid "Fixed"
-msgstr "Fixed (修正済み)"
+msgstr "Fixed"
 
 #: bst/tui.py:1148
 msgid "Broken"
-msgstr "Broken (不具合あり)"
+msgstr "Broken"
 
 #: bst/tui.py:1155
 msgid "Start a new bisection"
 msgstr "新しい bisect を開始"
 
-#: bst/tui.py:1172
+#: bst/tui.py:1175
 msgid "empty: choose later"
 msgstr "空: 後で選択"
 
-#: bst/tui.py:1173
+#: bst/tui.py:1176 bst/tui.py:1178
+msgid "bug absent"
+msgstr "バグなし"
+
+#: bst/tui.py:1176 bst/tui.py:1178
+msgid "bug present"
+msgstr "バグあり"
+
+#: bst/tui.py:1177
 msgid "optional"
 msgstr "省略可"
 
-#: bst/tui.py:1174
+#: bst/tui.py:1179
 msgid "F2 refs"
 msgstr "F2 参照"
 
-#: bst/tui.py:1184 bst/tui.py:1185 bst/tui.py:1186
+#: bst/tui.py:1190 bst/tui.py:1191 bst/tui.py:1192
 msgid "F2 browse"
 msgstr "F2 参照"
 
-#: bst/tui.py:1189
+#: bst/tui.py:1195
 msgid "Preview"
 msgstr "プレビュー"
 
-#: bst/tui.py:1194
+#: bst/tui.py:1200
 msgid " Tab/Up/Down move  Space toggle  F2 pick  Enter next/start  Esc cancel"
 msgstr " Tab/Up/Down 移動  Space 切替  F2 選択  Enter 次へ/開始  Esc キャンセル"
 
-#: bst/tui.py:1233
+#: bst/tui.py:1239
 msgid "Pick a revision"
 msgstr "リビジョンを選択"
 
-#: bst/tui.py:1234
+#: bst/tui.py:1240
 msgid "type: filter  Enter: pick  Esc: cancel"
 msgstr "入力: 絞り込み  Enter: 選択  Esc: キャンセル"
 
-#: bst/tui.py:1272
+#: bst/tui.py:1278
 #, python-format
 msgid "theme: %s (BST_THEME is set: not saved)"
 msgstr "テーマ: %s (BST_THEME が設定されているため保存しません)"
 
-#: bst/tui.py:1275
+#: bst/tui.py:1281
 #, python-format
 msgid "theme: %s (could not save it)"
 msgstr "テーマ: %s (保存できませんでした)"
 
-#: bst/tui.py:1277
+#: bst/tui.py:1283
 #, python-format
 msgid "theme: %s"
 msgstr "テーマ: %s"
 
-#: bst/tui.py:1280
+#: bst/tui.py:1286
 msgid ""
 "Drop the current session and restore\n"
 "the stacked one?"
 msgstr "現在のセッションを破棄して、\nスタックしたものを復元しますか?"
 
-#: bst/tui.py:1281
+#: bst/tui.py:1287
 msgid "Pop"
 msgstr "Pop"
 
-#: bst/tui.py:1286
+#: bst/tui.py:1292
 msgid "Run a test command until the end"
 msgstr "終了までテストコマンドを実行"
 
-#: bst/tui.py:1287
+#: bst/tui.py:1293
 msgid "Command"
 msgstr "コマンド"
 
-#: bst/tui.py:1288
+#: bst/tui.py:1294
 msgid "Timeout (s)"
 msgstr "タイムアウト (秒)"
 
-#: bst/tui.py:1289
+#: bst/tui.py:1295
 msgid "exit 0: bug absent  125: skip  other: bug present"
 msgstr "終了コード 0: バグなし  125: スキップ  その他: バグあり"
 
-#: bst/tui.py:1294
+#: bst/tui.py:1300
 msgid "timeout must be a number of seconds"
 msgstr "タイムアウトは秒数で指定してください"
 
-#: bst/tui.py:1330
+#: bst/tui.py:1336
 msgid "run finished"
 msgstr "実行が完了しました"
 
-#: bst/tui.py:1336
+#: bst/tui.py:1342
 msgid "Stop the run?"
 msgstr "実行を停止しますか?"
 
-#: bst/tui.py:1336
+#: bst/tui.py:1342
 msgid "Auto-run"
 msgstr "自動実行"
 
-#: bst/tui.py:1397
+#: bst/tui.py:1403
 msgid "Stop the run and quit?"
 msgstr "実行を停止して終了しますか?"
 
-#: bst/tui.py:1397
+#: bst/tui.py:1403
 msgid "Quit"
 msgstr "終了"
 
-#: bst/tui.py:1402 bst/tui.py:1411
+#: bst/tui.py:1408 bst/tui.py:1417
 msgid "git bst keys"
 msgstr "git bst キー一覧"
 
-#: bst/tui.py:1406
+#: bst/tui.py:1412
 msgid "auto-run in progress (Esc stops it)"
 msgstr "自動実行中です (Esc で停止)"
 
-#: bst/tui.py:1448
+#: bst/tui.py:1454
 msgid "Details"
 msgstr "詳細"
 
-#: bst/tui.py:1503
+#: bst/tui.py:1509
 #, python-format
 msgid "ignored bad bst.color setting: %s"
 msgstr "不正な bst.color 設定を無視しました: %s"
 
-#: bst/ui.py:579
+#: bst/ui.py:602
 msgid "Enter: close"
 msgstr "Enter: 閉じる"
 
-#: bst/ui.py:607
+#: bst/ui.py:629
 msgid "Confirm"
 msgstr "確認"
 
-#: bst/ui.py:619
+#: bst/ui.py:641
 msgid "Yes"
 msgstr "はい"
 
-#: bst/ui.py:619
+#: bst/ui.py:641
 msgid "No"
 msgstr "いいえ"
 
-#: bst/ui.py:662
+#: bst/ui.py:684
 msgid "Enter: ok  Esc: cancel"
 msgstr "Enter: OK  Esc: キャンセル"
 
-#: bst/ui.py:688
+#: bst/ui.py:710
 msgid "Enter: choose  Esc: back"
 msgstr "Enter: 選択  Esc: 戻る"
 
-#: bst/ui.py:713
+#: bst/ui.py:735
 msgid "(nothing)"
 msgstr "(なし)"

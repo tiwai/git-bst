@@ -1153,7 +1153,9 @@ class Tui:
             bw, bh = min(78, w - 2), 22 if roomy else 19
             x0, y0 = (w - bw) // 2, max(0, (h - bh) // 2)
             ui.box(y0, x0, bh, bw, _('Start a new bisection'))
-            fx, fw = x0 + 16, bw - 16 - 12
+            lw = min(22, max(cells(f.label) for f in form.items) + 2)
+            fx, fw = x0 + 2 + max(12, lw), 0
+            fw = bw - (fx - x0) - 12
             y = y0 + (2 if roomy else 1)
 
             def row(f, hint=''):
@@ -1169,9 +1171,13 @@ class Tui:
                 y += 1 if roomy else 0
             row(mode)
             blank()
-            for f, empty in ((bad, _('empty: choose later')),
-                             (good, _('optional'))):
+            for f, empty, gloss in (
+                    (bad, _('empty: choose later'),
+                     _('bug absent') if fix else _('bug present')),
+                    (good, _('optional'),
+                     _('bug present') if fix else _('bug absent'))):
                 row(f, _('F2 refs'))
+                ui.put(y, x0 + 2, clip('(%s)' % gloss, fx - x0 - 3), a['dim'])
                 ok, t = notes.get(f, (None, empty))
                 if ok is None:
                     ui.put(y, fx + 2, t, a['dim'])

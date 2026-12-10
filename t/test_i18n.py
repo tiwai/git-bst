@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from bst.ui import cells, clip
+from bst.ui import cells, clip, wrap
 
 TOP = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HAVE_MSGFMT = shutil.which('msgfmt') is not None
@@ -50,6 +50,17 @@ class I18n(unittest.TestCase):
         self.assertEqual(cells('é'), 1)
         self.assertEqual(clip('日本語', 5), '日本')
         self.assertEqual(clip('abc', 10), 'abc')
+
+    def test_wrap(self):
+        self.assertEqual(wrap('aaa bbb ccc', 8, '  '), ['aaa bbb', '  ccc'])
+        self.assertEqual(wrap('', 10), [''])
+        self.assertEqual(wrap('x' * 25, 10), ['x' * 10, 'x' * 10, 'x' * 5])
+        text = '使えるのは英数字、のみです (空白やスラッシュは不可)'
+        lines = wrap(text, 20, '  ')
+        self.assertGreater(len(lines), 1)
+        self.assertTrue(all(cells(l) <= 20 for l in lines))
+        self.assertEqual(''.join(l.strip() for l in lines).replace(' ', ''),
+                         text.replace(' ', ''))
 
 
 if __name__ == '__main__':

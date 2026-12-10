@@ -4,7 +4,6 @@ import curses
 import locale
 import os
 import re
-import textwrap
 import time
 import unicodedata
 
@@ -121,6 +120,30 @@ def clip(s, n):
             return s[:i]
         w += d
     return s
+
+
+def wrap(text, width, indent=''):
+    """Wrap text to width cells; break at spaces, else between any chars."""
+    out, line, lw, sp = [], '', 0, -1     # sp: index of last space in line
+    for ch in text:
+        d = cells(ch)
+        if lw + d > width and line.strip():
+            if sp > 0 and ch != ' ':
+                out.append(line[:sp].rstrip())
+                line = indent + line[sp:].lstrip()
+            else:
+                out.append(line.rstrip())
+                line = indent
+            lw, sp = cells(line), -1
+            if ch == ' ':
+                continue
+        if ch == ' ':
+            sp = len(line)
+        line += ch
+        lw += d
+    if line.strip() or not out:
+        out.append(line.rstrip())
+    return out
 
 
 class Theme:
@@ -581,8 +604,7 @@ class UI:
         while True:
             H, W = self.size()
             lines = [p for l in lines for p in
-                     textwrap.wrap(l.expandtabs(8), max(W - 8, 20),
-                                   subsequent_indent='  ') or ['']]
+                     wrap(l.expandtabs(8), max(W - 8, 20), '  ') or ['']]
             w = min(max([cells(l) for l in lines] + [cells(hint), 30]) + 4,
                     W - 2)
             page = max(1, min(len(lines), H - 6))

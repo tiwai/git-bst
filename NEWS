@@ -1,3 +1,12 @@
+git-bst 0.2.7
+=============
+
+* Picking an answered or out-of-range commit is refused; the TUI
+  shows a popup and dims out-of-range commits in the commit list.
+* Session names are validated on save.
+* TUI: the start dialog lists all saved sessions, and the redundant
+  L key is gone from the idle view.
+
 git-bst 0.2.6
 =============
 

@@ -1,9 +1,13 @@
-git-bst (unreleased)
-====================
+git-bst 0.3.0
+=============
 
 * Messages can be translated with gettext (see README, "Translations");
-  a partial Japanese catalog is included as a sample.
-* TUI: text is measured in terminal cells, so wide characters line up.
+  Japanese and German catalogs are included.
+* TUI: text is measured and wrapped in terminal cells, so wide
+  characters line up and popups no longer lose the end of a line.
+* TUI: the start dialog shows "bug present/absent" under the revision
+  fields and sizes its label column to fit the language.
+* git is run with LC_MESSAGES=C, since its output may be parsed.
 
 git-bst 0.2.8
 =============
